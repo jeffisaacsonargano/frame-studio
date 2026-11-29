@@ -1,4 +1,4 @@
-/* Framecraft — app shell: panes, tuning, Claude, versions, compare, loading. */
+/* Live Frame — app shell: panes, tuning, Claude, versions, compare, loading. */
 (function () {
   'use strict';
   const S = window.Strata;
@@ -44,15 +44,15 @@
     seRequests: [],
   });
 
-  /* ---------- links to the other apps in Frame Studio ---------- */
+  /* ---------- links to the other apps in Framecraft ---------- */
   function canvasBridge() { try { return window.parent !== window ? window.parent.__canvas : null; } catch (e) { return null; } }
   function crossLink(target, key) {
     const snap = app.snap;
     const m = E.blockMeta(snap, key) || (snap.upstream && snap.upstream[key]) || { name: key };
-    const block = { name: m.name, kind: m.kind, formula: m.formula || null, dims: m.dims || [], folder: m.folder || null, app: (snap.frame && snap.frame.application) || null, from: 'Framecraft' };
+    const block = { name: m.name, kind: m.kind, formula: m.formula || null, dims: m.dims || [], folder: m.folder || null, app: (snap.frame && snap.frame.application) || null, from: 'Live Frame' };
     const c = canvasBridge();
-    if (c && c.open) { c.open(target, { block, from: 'Framecraft' }); return; }
-    toast(target === 'pigment' ? 'Pigment links connect once the Pigment connector is authorized.' : 'Formula Studio opens from here inside Frame Studio.');
+    if (c && c.open) { c.open(target, { block, from: 'Live Frame' }); return; }
+    toast(target === 'pigment' ? 'Pigment links connect once the Pigment connector is authorized.' : 'Formula Lens opens from here inside Framecraft.');
   }
   S.crossLink = crossLink;
 
@@ -184,7 +184,7 @@
       const fp = document.querySelector('[data-layer="flow"]');
       S.flowmap.render(fp, snap, (id) => V.select(id));
       const ob = fp && fp.querySelector('[data-fm-open]');
-      if (ob) ob.onclick = (e) => { e.stopPropagation(); const c = canvasBridge(); if (c && c.open) c.open('blockflow', { block: { name: snap.frame.name }, from: 'Framecraft' }); else toast('Blockflow opens from here inside Frame Studio.'); };
+      if (ob) ob.onclick = (e) => { e.stopPropagation(); const c = canvasBridge(); if (c && c.open) c.open('blockflow', { block: { name: snap.frame.name }, from: 'Live Frame' }); else toast('Blockflow opens from here inside Framecraft.'); };
     }
     $('#pickerName').textContent = snap.frame.name;
     $('#pickerMeta').textContent = [snap.frame.workspace, snap.frame.application, snap.version.label].filter(Boolean).join(' › ');
@@ -485,7 +485,7 @@
       const m = n.meta;
       h += '<div class="hero-num">' + esc(m.name) + '</div><div class="ctl-row"><span class="pill" style="--k:var(' + (GROUP_K[n.group] || '--c-metric') + ')"><i></i>' + esc(m.kind) + '</span>' + (m.folder ? '<span class="muted small">' + esc(m.folder) + '</span>' : '') +
         '<span class="xlinks"><button type="button" class="xlink" data-act="xl-pigment" data-key="' + esc(n.key) + '" title="Open this block in Pigment">Pigment ↗</button></span></div></div>';
-      if (m.formula || m.input) h += '<div class="sec"><div class="sec-title">Formula' + (m.formula ? '<button type="button" class="xlink" data-act="xl-studio" data-key="' + esc(n.key) + '" title="Step through this formula in Formula Studio">ƒx Formula Studio</button>' : '') + '</div><div class="formula-box">' + (m.input ? 'Input metric. Values are entered, not calculated.' : esc(m.formula)) + '</div></div>';
+      if (m.formula || m.input) h += '<div class="sec"><div class="sec-title">Formula' + (m.formula ? '<button type="button" class="xlink" data-act="xl-studio" data-key="' + esc(n.key) + '" title="Step through this formula in Formula Lens">ƒx Formula Lens</button>' : '') + '</div><div class="formula-box">' + (m.input ? 'Input metric. Values are entered, not calculated.' : esc(m.formula)) + '</div></div>';
       const facts = [];
       if (m.dims && m.dims.length) facts.push(['Dimensions', m.dims.join(' × ')]);
       if (m.format) facts.push(['Format', E.describeFormat(m.format)]);
@@ -1021,7 +1021,7 @@
     renderClaude();
     const bubbles = $$('#chatLog .msg.claude');
     const bubble = bubbles[bubbles.length - 1];
-    const rules = 'You are Claude, embedded in Framecraft, a lineage explorer for a Pigment Frame. A Pigment Frame is custom JavaScript that reads Pigment blocks (metrics, dimensions) through data sources. Framecraft replays the frame and matches every number on screen to the data the frame received, so each number is classified as from a block, computed in the frame, hardcoded in code, a chart scale, or not traced. Answer the viewer in plain, short paragraphs or bullets. Cite numbers and blocks with their ids in square brackets exactly as given, for example [t12] or [block:arr], so the page can link them. Use the highlight tool to point at what you are talking about. Never invent blocks or numbers that are not in the context.\n\nCONTEXT\n' + contextForClaude().slice(0, 90000);
+    const rules = 'You are Claude, embedded in Live Frame, a lineage explorer for a Pigment Frame. A Pigment Frame is custom JavaScript that reads Pigment blocks (metrics, dimensions) through data sources. Live Frame replays the frame and matches every number on screen to the data the frame received, so each number is classified as from a block, computed in the frame, hardcoded in code, a chart scale, or not traced. Answer the viewer in plain, short paragraphs or bullets. Cite numbers and blocks with their ids in square brackets exactly as given, for example [t12] or [block:arr], so the page can link them. Use the highlight tool to point at what you are talking about. Never invent blocks or numbers that are not in the context.\n\nCONTEXT\n' + contextForClaude().slice(0, 90000);
     const turns = [{ role: 'user', content: rules }];
     app.chat.filter((m) => !m.pending).slice(-12).forEach((m) => turns.push({ role: m.role, content: m.content }));
     const tools = [
@@ -1139,14 +1139,14 @@
     let h = '<div class="sec" style="margin-top:6px"><div class="sec-title">Push to Pigment</div>';
     if (isSample) return h + '<div class="small muted">The sample frame is not in Pigment. Pull a real frame to push edits back.</div></div>';
     h += '<div class="ctl-row"><button type="button" class="chipbtn" data-pushmode="update" aria-pressed="' + (mode === 'update') + '"' + (hasId ? '' : ' disabled title="This frame has no Pigment frame id"') + '>Update this frame</button><button type="button" class="chipbtn" data-pushmode="copy" aria-pressed="' + (mode === 'copy') + '">Save as a new frame</button></div>';
-    if (mode === 'copy') h += '<input type="text" id="pushName" value="' + esc((s.frame.name || 'Frame') + ' (Framecraft copy)') + '" style="border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);border-radius:7px;padding:6px 8px" aria-label="New frame name">';
+    if (mode === 'copy') h += '<input type="text" id="pushName" value="' + esc((s.frame.name || 'Frame') + ' (Live Frame copy)') + '" style="border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);border-radius:7px;padding:6px 8px" aria-label="New frame name">';
     h += '<div class="small muted">' + (mode === 'update' ? 'Replaces the code, bindings and data sources of “' + esc(s.frame.name) + '” in ' + esc(s.frame.application || 'its application') + ' with the open version.' : 'Creates a new frame in ' + esc(s.frame.application || 'the same application') + ' with the same bindings and data sources. The original stays untouched.') + ' Claude carries it out with your Pigment access.</div>';
     h += '<button class="btn btn-primary" data-act="push"' + (canSave ? '' : ' disabled') + '>Queue push of “' + esc(s.version.label) + '”</button>';
     const mine = app.pushes.filter((p) => p.frameKey === s.key).slice(0, 5);
     if (mine.length) h += mine.map((p) => '<div class="note small"><b>' + esc(p.mode === 'update' ? 'Update' : 'New frame “' + (p.newName || '') + '”') + '</b> · ' + esc(p.versionLabel || p.versionId) + '<br><span class="pill" style="--k:var(' + (p.status === 'done' ? '--good' : p.status === 'failed' ? '--bad' : '--warn') + ')"><i></i>' + esc(p.status === 'done' ? 'Pushed' : p.status === 'failed' ? 'Failed' : 'Waiting for Claude') + '</span> ' + esc(p.message || fmtDate(p.requestedAt)) + (p.status === 'pending' ? '<br><button class="btn btn-sm" data-copypush="' + esc(p.id) + '" style="margin-top:6px">Copy request for Claude</button>' : '') + '</div>').join('');
     return h + '</div>';
   }
-  function pushPrompt(id) { return 'Run the pending Framecraft push request "' + id + '" in my Framecraft artifact (https://claude.ai/artifact/Y93SwSChoLVXBDW84FkE3F): read pushes/' + id + ', load that frame version, push it to Pigment, then mark the request done.'; }
+  function pushPrompt(id) { return 'Run the pending Live Frame push request "' + id + '" in my Live Frame artifact (https://claude.ai/artifact/Y93SwSChoLVXBDW84FkE3F): read pushes/' + id + ', load that frame version, push it to Pigment, then mark the request done.'; }
   async function requestPush() {
     const db = app.caps.db;
     if (!db) { toast('Pushing works on the published artifact.'); return; }
@@ -1314,10 +1314,10 @@
   /* ---------- load modal ---------- */
   function renderLoad() {
     const m = $('#loadModal');
-    const prompt = 'Use the Pigment connector to find the Frame "<frame name>" in my <application> application, then pull it into Framecraft: its code, bindings, data sources, block formulas and formats, upstream lineage, and a data snapshot for each data source. Save it as a new version.';
+    const prompt = 'Use the Pigment connector to find the Frame "<frame name>" in my <application> application, then pull it into Live Frame: its code, bindings, data sources, block formulas and formats, upstream lineage, and a data snapshot for each data source. Save it as a new version.';
     m.innerHTML = '<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="loadTitle"><h2 id="loadTitle">Load a frame</h2>' +
       '<div class="sec"><div class="sec-title">From Pigment, through Claude</div><div class="note">Claude connects to Pigment over MCP, reads the frame definition and the blocks it binds, queries a data snapshot, and saves it here as a version. Ask Claude in your Claude session:</div><div class="copybox"><pre id="loadPrompt">' + esc(prompt) + '</pre><button class="btn btn-sm" data-act="copy-prompt">Copy</button></div></div>' +
-      '<div class="sec"><div class="sec-title">Or paste it yourself</div><label class="small muted" for="pasteCode">Frame JavaScript, or a full Framecraft snapshot as JSON</label><textarea id="pasteCode" placeholder="(function () { … })();"></textarea>' +
+      '<div class="sec"><div class="sec-title">Or paste it yourself</div><label class="small muted" for="pasteCode">Frame JavaScript, or a full Live Frame snapshot as JSON</label><textarea id="pasteCode" placeholder="(function () { … })();"></textarea>' +
       '<label class="small muted" for="pasteBindings">Bindings JSON (from create_frame / search_frames)</label><textarea id="pasteBindings" placeholder=\'[{"name":"revMetric","type":"Metric","metric_id":"…","can_read":true}]\' style="min-height:70px"></textarea>' +
       '<label class="small muted" for="pasteDs">Data sources JSON</label><textarea id="pasteDs" placeholder=\'[{"name":"revenueByTime","values":[{"binding":"revMetric","aggregator":"Sum"}],"labels":[{"binding":"monthList"}],"selectors":[]}]\' style="min-height:70px"></textarea>' +
       '<label class="small muted" for="pasteData">Data snapshot JSON (optional): { "dataSourceName": [ { "labels": [...], "values": [...] } ] }</label><textarea id="pasteData" style="min-height:70px"></textarea>' +

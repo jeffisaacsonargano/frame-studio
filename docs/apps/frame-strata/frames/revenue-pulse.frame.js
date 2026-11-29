@@ -61,7 +61,7 @@ var PG_CSS = __PIGMENT_CSS__;
   var TARGET_COVERAGE = 3.0;
   //#endif
 
-  // Optional presentation hints. Pigment ignores this; Framecraft sends it.
+  // Optional presentation hints. Pigment ignores this; Live Frame sends it.
   var DEFAULT_TUNING = { color: 0.5, detail: 0.5, horizon: 0.5, specificity: 0.5, audience: 0.5, emphasis: 0.5, certainty: 0, round: 0.5, depth: 0.5, space: 0.5, precision: 0.5, alert: 0, headline: '', hide: [], highlights: [] };
   function withDefaults(t) { var o = {}; for (var key in DEFAULT_TUNING) o[key] = t && t[key] != null ? t[key] : DEFAULT_TUNING[key]; return o; }
   var tuning = withDefaults(window.StrataTuning ? window.StrataTuning.get() : null);

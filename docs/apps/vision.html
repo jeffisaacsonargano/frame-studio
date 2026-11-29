@@ -95,10 +95,10 @@ section { padding-top: 72px; padding-bottom: 72px; }
 <body>
 
 <header class="hero wrap">
-  <div class="eyebrow">Frame Studio · the vision</div>
+  <div class="eyebrow">Framecraft · the vision</div>
   <h1>Planning at<br>the frontier</h1>
   <p class="lede">Keep the math defensible. Make everything around it extraordinary.</p>
-  <p class="sub">Frame Studio is a working sketch of what planning and decision making could feel like when a defensible, deterministic engine stays at the centre, and the experience around it is lit up, imaginative, and yours to explore.</p>
+  <p class="sub">Framecraft is a working sketch of what planning and decision making could feel like when a defensible, deterministic engine stays at the centre, and the experience around it is lit up, imaginative, and yours to explore.</p>
 </header>
 <hr class="rule">
 
@@ -148,7 +148,7 @@ section { padding-top: 72px; padding-bottom: 72px; }
         <div class="num">Door 1 · Formulas</div>
         <h3>Watch a formula think</h3>
         <p>A formula is usually a line of text you squint at. Here it is a small animation: cells move, dimensions fold away, a cube reshapes as BY, REMOVE and FILTER do their work. Understanding a model stops being a privilege of whoever built it.</p>
-        <div class="go"><a class="btn" href="../#formula-lens" data-view="formula-lens">Open Formula Studio →</a></div>
+        <div class="go"><a class="btn" href="../#formula-lens" data-view="formula-lens">Open Formula Lens →</a></div>
       </article>
       <article class="step" data-door="1">
         <div class="num">Door 2 · The model map</div>
@@ -165,8 +165,8 @@ section { padding-top: 72px; padding-bottom: 72px; }
       <article class="step" data-door="3">
         <div class="num">Door 4 · The layers</div>
         <h3>Take it apart to trust it</h3>
-        <p>Framecraft lifts the page off the model: the dashboard on top, the frame’s logic beneath, then the blocks it reads and the systems that feed them. Click any block and see its formula and its neighbours. Trust comes from seeing the parts, not from being told.</p>
-        <div class="go"><a class="btn" href="../#framecraft" data-view="frame-strata">Open Framecraft →</a></div>
+        <p>Live Frame lifts the page off the model: the dashboard on top, the frame’s logic beneath, then the blocks it reads and the systems that feed them. Click any block and see its formula and its neighbours. Trust comes from seeing the parts, not from being told.</p>
+        <div class="go"><a class="btn" href="../#live-frame" data-view="frame-strata">Open Live Frame →</a></div>
       </article>
       <article class="step" data-door="4">
         <div class="num">Door 5 · The world</div>
@@ -177,7 +177,7 @@ section { padding-top: 72px; padding-bottom: 72px; }
       <article class="step" data-door="5">
         <div class="num">Door 6 · Agents</div>
         <h3>Machines propose, people decide</h3>
-        <p>Claude reads the governed model like any other reader. It drafts build plans, tags a call transcript to the blocks it implies, sketches a new view. Nothing is written without approval. In Frame World the model offers to run the business on its own, and the answer is no. That answer is part of the design.</p>
+        <p>Claude reads the governed model like any other reader. It drafts build plans, tags a call transcript to the blocks it implies, sketches a new view. Nothing is written without approval. In Walk the Frame the model offers to run the business on its own, and the answer is no. That answer is part of the design.</p>
         <div class="go"><a class="btn" href="../#lumina" data-view="lumina">See it in the frame →</a></div>
       </article>
       <article class="step" data-door="6">
@@ -300,7 +300,7 @@ section { padding-top: 72px; padding-bottom: 72px; }
   window.addEventListener('resize', pick);
   pick();
 
-  /* links open the app inside Frame Studio when embedded; on their own they go to the site */
+  /* links open the app inside Framecraft when embedded; on their own they go to the site */
   Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (a) {
     a.addEventListener('click', function (e) { try { var P = window.parent; if (P !== window && P.__atlas && P.__atlas.show) { e.preventDefault(); P.__atlas.show(a.getAttribute('data-view')); } } catch (x) {} });
   });

@@ -55,7 +55,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
   <button id="redo" title="Redo (Ctrl or Cmd Shift Z)">Redo</button>
   <button id="clear" title="Clear; Undo brings it back">Clear</button>
   <span class="sep"></span>
-  <label class="op">Behind <select id="bk" title="Call a part of Frame Studio in behind the paper"></select></label>
+  <label class="op">Behind <select id="bk" title="Call a part of Framecraft in behind the paper"></select></label>
   <label class="op" title="How solid the paper is: 0 shows what is behind, 100 hides it">Paper <input id="op" type="range" min="0" max="100" step="5"></label>
   <button id="mv" title="Let clicks through to pan, zoom or orbit what is behind">Move it</button>
   <span class="sep"></span>
@@ -74,7 +74,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 (function () {
   var COL = ['#1F2A44', '#C2407E', '#2F7DE1', '#2E9E6B', '#E5A33B', '#E5484D', '#FFFFFF'];
   var SIZES = [2, 5, 12];
-  var BK = [['', 'Nothing behind'], ['lumina-frame.html', 'The Lumina frame'], ['blockflow.html', 'Blockflow'], ['frame-strata/index.html', 'Framecraft'], ['formula-lens.html', 'Formula Studio'], ['graphite.html', 'Graphite'], ['frame-world.html', 'Frame World'], ['vision.html', 'The vision']];
+  var BK = [['', 'Nothing behind'], ['lumina-frame.html', 'The Lumina frame'], ['blockflow.html', 'Blockflow'], ['frame-strata/index.html', 'Live Frame'], ['formula-lens.html', 'Formula Lens'], ['graphite.html', 'Graphite'], ['frame-world.html', 'Walk the Frame'], ['vision.html', 'The vision']];
   var KEY = 'frame-studio:whiteboard';
   var S = { s: [], b: '', o: 100 }, redo = [], tool = 'pen', c = 0, w = 1, cur = null, mv = false, ok = true;
   var $ = function (id) { return document.getElementById(id); };

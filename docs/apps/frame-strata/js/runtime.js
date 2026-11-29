@@ -1,4 +1,4 @@
-/* Framecraft — frame runtime.
+/* Live Frame — frame runtime.
    Replays a Pigment Frame's own JavaScript in a sandboxed iframe (allow-scripts, opaque
    origin, like Pigment's host) against a PigmentSDK stand-in that serves the snapshot. */
 (function () {
@@ -73,7 +73,7 @@
       subscribeToVizualization: function (alias, opts) {
         opts = opts || {};
         post({ type: 'legacy', alias: String(alias) });
-        setTimeout(function () { if (opts.onError) opts.onError({ message: 'Legacy View subscriptions are not replayed in Framecraft.' }); }, 20);
+        setTimeout(function () { if (opts.onError) opts.onError({ message: 'Legacy View subscriptions are not replayed in Live Frame.' }); }, 20);
         return { unsubscribe: function () {}, updatePageDefinitions: function () {}, updateScroll: function () {} };
       },
       addItem: function (alias, values) {

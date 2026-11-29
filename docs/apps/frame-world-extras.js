@@ -1,4 +1,4 @@
-/* Frame World: material cut from the default script when Acts 2 and 3 were tightened.
+/* Walk the Frame: material cut from the default script when Acts 2 and 3 were tightened.
    Plain data, NOT loaded by apps/frame-world.html. Each entry is a named array of beats in playing order:
      { who, text }            a subtitle line (who: null = narrator, 'You', or a character name)
      { choice, options }      a dialogue choice
@@ -122,16 +122,16 @@ window.FrameWorldExtras = {
   },
 
   act3_closing_long: {
-    fits: 'Act 3, around the Frame Studio menu and the loop back to the start.',
+    fits: 'Act 3, around the Framecraft menu and the loop back to the start.',
     beats: [
-      { who: 'The model', text: 'So here are a few tabs I drafted for Frame Studio. Nothing ships until you approve it.' },
+      { who: 'The model', text: 'So here are a few tabs I drafted for Framecraft. Nothing ships until you approve it.' },
       { stage: 'Four tabs fly in; each shows IN REVIEW, then APPROVED.' },
       { who: 'The model', text: 'The last one is yours. Shall we go around again?' },
       { who: null, text: 'Every frame starts as someone\'s question. Back to the start.' }
     ]
   },
 
-  /* ---- retired when Frame World was restructured around the loop (Requirements -> Build -> Decide in the world -> Learn -> Update frame).
+  /* ---- retired when Walk the Frame was restructured around the loop (Requirements -> Build -> Decide in the world -> Learn -> Update frame).
      The scenes below are no longer on the chapter bar. Their code is still in frame-world.html (act2, act3, handover) and can be
      played with window.__frameWorld.go(2) and go(3); the office, the CFO's corner and the data center are still built. ---- */
   retired_office_cfo_pitch: {
@@ -176,7 +176,7 @@ window.FrameWorldExtras = {
       { who: 'You', text: 'You propose, people decide. Someone has to answer for what happens next.' },
       { stage: 'Warm light returns, the core shrinks back, a wink.' },
       { who: 'The model', text: 'Understood. That is the answer I would want you to give.' },
-      { stage: 'The Frame Studio menu rises; four new tabs arrive IN REVIEW and flip to APPROVED.' },
+      { stage: 'The Framecraft menu rises; four new tabs arrive IN REVIEW and flip to APPROVED.' },
       { who: 'The model', text: 'Here are a few tabs I drafted. Nothing ships until you approve it.' },
       { who: 'The model', text: 'Shall we go around again?' }
     ]

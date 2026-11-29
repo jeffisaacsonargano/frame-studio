@@ -1,4 +1,4 @@
-/* Framecraft — self-edit kit.
+/* Live Frame — self-edit kit.
    A prelude that runs inside a Pigment Frame, before the frame's own code. It adds an
    "Edit frame" button and a pop-out pane. Everything it does is allowed in a real Frame:
    DOM only, no network, no storage. Apply writes through the PigmentSDK:
@@ -228,7 +228,7 @@
         inputs: inputs.slice(0, 1),
         requests: { list: 'frameChangeRequests', listName: 'Frame Change Requests' },
       };
-      const prefix = '/* Self-edit kit (Framecraft): in-frame edit pane. */\n(' + strataSelfEditKit.toString() + ')(' + JSON.stringify(cfg) + ');';
+      const prefix = '/* Self-edit kit (Live Frame): in-frame edit pane. */\n(' + strataSelfEditKit.toString() + ')(' + JSON.stringify(cfg) + ');';
       const defs = (snap.dataSources || []).concat([{ name: 'frameConfig', values: [{ binding: 'frameConfigValue' }], labels: [{ binding: 'frameSettingList' }], selectors: [] }]);
       return { cfg, prefix, defs, data: { frameConfig: { default: { rows: configRows(tuning), rowOffset: 0, totalRowCount: 6 }, filters: {} } }, items: { frameChangeRequests: [] }, hideDs: ['frameConfig'] };
     },

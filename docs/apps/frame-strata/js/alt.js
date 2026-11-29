@@ -1,4 +1,4 @@
-/* Framecraft — reimagined views of how a frame comes to be (Studio option, off by default).
+/* Live Frame — reimagined views of how a frame comes to be (Studio option, off by default).
    They replace the stacked 3D strata while in Layers mode; stacked layers stay the default.
    - Loom: every block is a horizontal thread; each number on the frame is a vertical thread
      woven up from the blocks it comes from, knotted where they meet.

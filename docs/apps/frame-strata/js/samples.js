@@ -1,4 +1,4 @@
-/* Framecraft — sample frames for the Studio (gallery, flipbook, journey).
+/* Live Frame — sample frames for the Studio (gallery, flipbook, journey).
    Every frame here is example data with no Pigment back-end. A small factory turns each spec into a
    real snapshot (frame code + bindings + data sources + synthetic data + block metadata), so picking
    one replays it with full lineage like the built-in Revenue Pulse. */
@@ -418,14 +418,14 @@
       tableTitle: spec.table.title, tableList: tableList[1], cols: spec.table.cols.map((e) => ({ short: short(e[1]), format: e[2] })),
     };
     const constLine = spec.constant ? 'var ' + spec.constant.name + ' = ' + spec.constant.value + '; // hardcoded presentation threshold\n' : '';
-    const code = '/* ' + spec.name + ' — Framecraft sample frame (example data, no Pigment back-end). */\nvar PG_CSS = ' + JSON.stringify(pigmentCss || '') + ';\n' + constLine +
+    const code = '/* ' + spec.name + ' — Live Frame sample frame (example data, no Pigment back-end). */\nvar PG_CSS = ' + JSON.stringify(pigmentCss || '') + ';\n' + constLine +
       '(' + sampleFrame.toString() + ')(' + JSON.stringify(CFG) + ');\n';
 
     return {
       schema: 1,
       key: spec.key,
       frame: { id: 'frm-' + spec.key, name: spec.name, application: spec.app, workspace: 'Sample workspace', isSample: true, room: spec.room },
-      version: { id: 'v1', n: 1, label: 'Sample', createdAt: '2026-11-20T09:00:00Z', author: 'Framecraft', note: 'Example frame with synthetic data.', source: 'sample' },
+      version: { id: 'v1', n: 1, label: 'Sample', createdAt: '2026-11-20T09:00:00Z', author: 'Live Frame', note: 'Example frame with synthetic data.', source: 'sample' },
       code, bindings, dataSources: defs, data,
       items: { regionList: items.slice(), monthList: MONTHS.slice(), [tableList[0]]: tableList[2].slice() },
       blocks, upstream, tunable: false,

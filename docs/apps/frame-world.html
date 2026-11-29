@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Frame World</title>
+<title>Walk the Frame</title>
 <style>
-/* Cream tokens, mirrored from the Frame Studio shell. The shell sets data-theme on <html>. */
+/* Cream tokens, mirrored from the Framecraft shell. The shell sets data-theme on <html>. */
 :root {
   --bg: #F0EBE1; --surface: #FBF8F3; --raise: #FDFBF7; --ink: #1F1E1D; --ink-2: #3D3A35; --muted: #655F55;
   --line: #DCD4C5; --accent: #B04F2B; --accent-ink: #FFFDF9; --accent-soft: #F2DDD0;
@@ -139,7 +139,7 @@ kbd { font: 600 11px/1 ui-monospace, Menlo, monospace; border: 1px solid var(--l
 </head>
 <body>
 <div id="app">
-  <canvas id="cv" tabindex="0" aria-label="Frame World, a 3D scene. In Explore: W A S D or arrow keys move, drag to look, Space jumps or uses what you stand on. In Office and World: click or press Space to advance the dialogue."></canvas>
+  <canvas id="cv" tabindex="0" aria-label="Walk the Frame, a 3D scene. In Explore: W A S D or arrow keys move, drag to look, Space jumps or uses what you stand on. In Office and World: click or press Space to advance the dialogue."></canvas>
   <div id="fade"></div>
   <div id="where" class="pill" role="status" aria-live="polite" hidden></div>
   <section id="tx" class="pill" hidden aria-label="Call transcript and proposed build items">
@@ -196,23 +196,8 @@ kbd { font: 600 11px/1 ui-monospace, Menlo, monospace; border: 1px solid var(--l
       <button type="button" id="snd" aria-pressed="false" title="Sound is off. Click to turn it on.">Sound off</button>
     </div>
   </header>
-  <div id="start">
-    <div class="card">
-      <span class="eyebrow">Frame Studio · play</span>
-      <h1><span>Frame</span> <span>World</span></h1>
-      <p>One loop, played in 3D: Build → Decide in the world → Learn → Update the frame. You start in the frame; Requirements is in the chapter bar.</p>
-      <ol>
-        <li><span><b>Requirements.</b> The team says what it needs. Lines from the call are tagged to proposed build items.</span></li>
-        <li><span><b>Build.</b> Walk the frame, drop into Blockflow and build the proposed blocks. The warehouse, the Graphite engine, Claude and the hiring floor are stops along the way.</span></li>
-        <li><span><b>Decide.</b> Out of the office door to a shop. The model informs; the shelf decides.</span></li>
-        <li><span><b>Learn, then update the frame.</b> The insight travels back into Pigment, and the loop starts again.</span></li>
-      </ol>
-      <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows move</span><span>Look: <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> or drag · Recenter: <kbd>R</kbd></span><span><kbd>Space</kbd> jump · use · next line</span></div>
-      <button class="go" type="button" id="startGo">Start the loop</button>
-      <small>Figures are a snapshot of the live Pigment frame (24 Nov 2026); monthly values are approximate. Nothing is sent anywhere. Sound is off until you turn it on.</small>
-    </div>
-  </div>
-  <div id="fail" hidden><div class="card"><span class="eyebrow">Frame World</span><h1>3D is not available here</h1><p id="failMsg">The 3D library could not be loaded, so Frame World cannot start. Check your connection and press Reload in the bar above.</p></div></div>
+  <div id="start" hidden></div>
+  <div id="fail" hidden><div class="card"><span class="eyebrow">Walk the Frame</span><h1>3D is not available here</h1><p id="failMsg">The 3D library could not be loaded, so Walk the Frame cannot start. Check your connection and press Reload in the bar above.</p></div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -337,7 +322,7 @@ window.FrameWorld = (function () {
     { kpi: 'vs budget', x: 0, c: 'yellow', path: ['kVar', 'act', 'tNs', 'sf'] },
     { kpi: 'FX effect', x: 10, c: 'pink', path: ['kFx', 'fxr', 'tSf', 'sf'] }
   ];
-  /* Formula explainer programs: each step highlights one fragment of the formula and reshapes a 6 x 4 x 3 cell cube
+  /* Formula Lens programs: each step highlights one fragment of the formula and reshapes a 6 x 4 x 3 cell cube
      (Product x Country x Month) the way that fragment reshapes the data. */
   const X_SRC = { frag: "'Actual Net Revenue USD'", op: 'src', cap: 'Source cube: Product × Country × Month' };
   const X_RMP = { frag: '[REMOVE SUM: Product]', op: 'remove', ax: 0, cap: 'REMOVE SUM: the Product axis folds away, its cells summed' };
@@ -375,7 +360,7 @@ window.FrameWorld = (function () {
   const KW = { IF: '#F34F77', BY: '#3B82F6', REMOVE: '#E07B39', ADD: '#1F9E89', SELECT: '#3B82F6', FILTER: '#F34F77', EXCLUDE: '#F34F77' };
   const escH = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const LAYERS = [[-7, 'Frame layer · widgets and charts'], [-15, 'Data sources · dsAvb, dsTrend, dsFx'], [-23, 'Views and pivots'], [-31, 'Metrics and formulas']];
-  const MENU_TABS = ['Start here', 'Graphite', 'Formula Studio', 'Blockflow', 'Framecraft', 'Frame World', 'Lumina frame', 'Frame size'];
+  const MENU_TABS = ['Start here', 'Graphite', 'Formula Lens', 'Blockflow', 'Live Frame', 'Walk the Frame', 'Lumina frame', 'Frame size'];
   const NEW_TABS = [['Forecast Garden', 'yellow'], ['Variance Arcade', 'pink'], ['Scenario Kitchen', 'blue'], ['Your idea here', 'clay']];
 
   const PAL = {
@@ -1559,7 +1544,7 @@ window.FrameWorld = (function () {
       cyl(d3, 0.06, 2.3, mat('#E9E6DE'), -1.2, 1.15, -0.3); D.blades = grp(d3, -1.2, 2.3, -0.2); for (let i = 0; i < 3; i++) { const b = grp(D.blades); b.rotation.z = i * Math.PI * 2 / 3; box(b, 0.12, 0.95, 0.03, mat('#E9E6DE'), 0, 0.5, 0); }
       box(d3, 1.3, 0.9, 1, mat('#F4EEE3'), 0.7, 0.45, -0.5); box(d3, 0.42, 0.12, 0.04, mat('pink', { b: 1 }), 0.7, 0.62, 0.02, false); box(d3, 0.12, 0.42, 0.04, mat('pink', { b: 1 }), 0.7, 0.62, 0.02, false);
       [[-0.3, 0.9], [0.3, 1.2], [1.5, 0.8], [-1.6, 0.9]].forEach((q) => { cyl(d3, 0.07, 0.3, mat('#7A6048'), q[0], 0.15, q[1]); mesh(d3, GEO.cone, mat('#4E8B5A'), q[0], 0.62, q[1], 0.3, 0.7, 0.3); });
-      /* the giant Frame Studio menu */
+      /* the giant Framecraft menu */
       const mc = document.createElement('canvas'); mc.width = 512; mc.height = 672; D.mx = mc.getContext('2d'); D.mtex = new T.CanvasTexture(mc); D.mtex.anisotropy = 4;
       D.menu = new T.Mesh(GEO.plane, new T.MeshBasicMaterial({ map: D.mtex, transparent: true })); D.menu.scale.set(8, 10.5, 1); D.menu.position.set(-3.4, -6.5, -50); G3.add(D.menu);
       /* the handover encounter: a console with one form and one stamp, and a vast, perfectly ordered field of lights */
@@ -1577,7 +1562,7 @@ window.FrameWorld = (function () {
       const x = D.mx, W = 512, H = 672; x.clearRect(0, 0, W, H);
       x.fillStyle = hex('card'); rr(x, 4, 4, W - 8, H - 8, 28); x.fill(); x.strokeStyle = hex('line'); x.lineWidth = 4; x.stroke();
       x.fillStyle = hex('clay'); x.beginPath(); x.arc(44, 42, 13, 0, 7); x.fill();
-      x.fillStyle = hex('ink'); x.font = '800 30px ' + FONT; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText('Frame Studio', 68, 43);
+      x.fillStyle = hex('ink'); x.font = '800 30px ' + FONT; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText('Framecraft', 68, 43);
       const row = (i, t, c, isNew) => {
         const y = 74 + i * 34;
         if (c) { x.fillStyle = c; x.globalAlpha = isNew ? 0.92 : 0.2; rr(x, 20, y + 2, W - 40, 30, 9); x.fill(); x.globalAlpha = 1; }
@@ -1585,7 +1570,7 @@ window.FrameWorld = (function () {
         x.fillStyle = isNew ? '#1F1E1D' : hex('ink'); x.font = (c ? '700' : '500') + ' 20px ' + FONT; x.fillText(t, 60, y + 18);
         if (isNew) { x.font = '800 13px ' + FONT; x.textAlign = 'right'; x.fillText(i - MENU_TABS.length < D.menuOK ? '✓ APPROVED' : 'IN REVIEW', W - 34, y + 18); x.textAlign = 'left'; }
       };
-      MENU_TABS.forEach((t, i) => row(i, t, t === 'Frame World' ? hex('clay') : null));
+      MENU_TABS.forEach((t, i) => row(i, t, t === 'Walk the Frame' ? hex('clay') : null));
       for (let i = 0; i < D.menuN; i++) row(MENU_TABS.length + i, NEW_TABS[i][0], hex(NEW_TABS[i][1]), true);
       D.mtex.needsUpdate = true;
     }
@@ -1848,7 +1833,7 @@ window.FrameWorld = (function () {
     }
     /* one bad frame must never stop the loop: catch, report once, carry on */
     let frameErr = false;
-    function safe(dt, draw) { try { sim(dt); if (draw) renderer.render(scene, camera); } catch (e) { if (!frameErr) { frameErr = true; try { console.warn('Frame World: a frame failed and was skipped.', e); } catch (x) {} } } }
+    function safe(dt, draw) { try { sim(dt); if (draw) renderer.render(scene, camera); } catch (e) { if (!frameErr) { frameErr = true; try { console.warn('Walk the Frame: a frame failed and was skipped.', e); } catch (x) {} } } }
     function sim(dt) {
       time += dt; tick(dt);
       if (mode === 'walk') { stepWalk(dt); A1.t += dt; whereT -= dt; if (whereT < 0) { whereT = 0.12; if (zone === 'hire') hireWhere(); else { updateWhere(); checkShare(); } } }
@@ -1998,20 +1983,21 @@ window.FrameWorld = (function () {
   };
 
   let world;
-  try { world = window.FrameWorld.create(window.THREE, cv, host); } catch (e) { console.warn('Frame World:', e); fail('This browser could not start WebGL, so Frame World cannot run here.'); return; }
+  try { world = window.FrameWorld.create(window.THREE, cv, host); } catch (e) { console.warn('Walk the Frame:', e); fail('This browser could not start WebGL, so Walk the Frame cannot run here.'); return; }
   window.__frameWorld = world;
   world.start();
 
   /* ---- chrome ---- */
   let started = false;
   function begin(n) { started = true; $('#start').hidden = true; try { cv.focus({ preventScroll: true }); } catch (e) { cv.focus(); } if (n) world.go(n); else world.begin(); }
-  $('#startGo').addEventListener('click', () => begin());
   document.querySelectorAll('.chapters button').forEach((b) => b.addEventListener('click', () => { begin(+b.dataset.act); }));
   $('#skip').addEventListener('click', () => { if (!started) begin(); else { world.skip(); cv.focus(); } });
   $('#replay').addEventListener('click', () => { if (!started) begin(); else { world.replay(); cv.focus(); } });
   document.querySelectorAll('#hire [data-hk]').forEach((b) => b.addEventListener('click', () => { world.hireTweak(b.dataset.hk, +b.dataset.hd); cv.focus(); }));
   $('#hUndo').addEventListener('click', () => { world.hireUndo(); cv.focus(); }); $('#hReset').addEventListener('click', () => { world.hireReset(); cv.focus(); });
   $('#shareGo').addEventListener('click', () => { world.share(); cv.focus(); });
+  /* No intro card: drop straight into the frame. */
+  setTimeout(() => { if (!started) begin(); }, 0);
 
   /* ---- keyboard ---- */
   const KEY = { KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', KeyD: 'right', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr', KeyI: 'lu', KeyK: 'ld', KeyJ: 'll', KeyL: 'lr' };

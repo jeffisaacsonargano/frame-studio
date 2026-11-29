@@ -135,7 +135,7 @@ select{font:inherit;color:var(--fg)}
   .app.tree-c .tree > :not(.rail):not(.rz){display:none}
   .app.tree-c .tree .rail{display:flex}
 }
-/* quiet links to Formula Studio / Pigment */
+/* quiet links to Formula Lens / Pigment */
 .qlinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-2px 0 12px}
 .qlink{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:18px;color:var(--brand-ink);border-radius:4px}
 .qlink:hover{text-decoration:underline;text-underline-offset:2px}
@@ -701,7 +701,7 @@ const UI = {
 };
 
 /* ================= CANVAS BRIDGE ================= */
-// Same contract for every app inside Frame Studio. Missing when Blockflow runs standalone.
+// Same contract for every app inside Framecraft. Missing when Blockflow runs standalone.
 const getCanvas = () => { try { const c = window.parent !== window ? window.parent.__canvas : null; return c && typeof c.open === 'function' ? c : null; } catch(e){ return null; } };
 const APP_NAME = 'Workforce Planning';
 const PG_NOTE = 'Pigment links connect once the Pigment connector is authorized.';
@@ -1030,7 +1030,7 @@ const VIEW = BFCore.createView({
   reducedMotion: () => RM.matches,
   blockSig: b => (CANVAS_ON ? 'c' : '') + (b.f ? 'f' : ''),
   blockExtra: b => {
-    const fs = CANVAS_ON && hasFx(b) ? `<button class="n-link" data-act="fs" data-id="${b.id}" tabindex="-1" title="Open in Formula Studio" aria-label="Open ${esc(b.name)} in Formula Studio">${UI.fx}</button>` : '';
+    const fs = CANVAS_ON && hasFx(b) ? `<button class="n-link" data-act="fs" data-id="${b.id}" tabindex="-1" title="Open in Formula Lens" aria-label="Open ${esc(b.name)} in Formula Lens">${UI.fx}</button>` : '';
     const pg = `<button class="n-link${CANVAS_ON ? '' : ' ph'}" data-act="pg" data-id="${b.id}" tabindex="-1" title="${CANVAS_ON ? 'Open in Pigment' : 'Open in Pigment (connects once the Pigment connector is authorized)'}" aria-label="Open ${esc(b.name)} in Pigment">${UI.ext}</button>`;
     return `<span class="n-links">${fs}${pg}</span>`;
   }
@@ -1041,7 +1041,7 @@ const typeCounts = BFCore.typeCounts;
 
 function linksHTML(b, o = {}){
   if(!b) return '';
-  const fs = CANVAS_ON && hasFx(b) ? `<button class="qlink" data-act="fs" data-id="${b.id}">${UI.fx}Open in Formula Studio</button>` : '';
+  const fs = CANVAS_ON && hasFx(b) ? `<button class="qlink" data-act="fs" data-id="${b.id}">${UI.fx}Open in Formula Lens</button>` : '';
   const pg = o.fsOnly ? '' : `<button class="qlink${CANVAS_ON ? '' : ' ph'}" data-act="pg" data-id="${b.id}"${CANVAS_ON ? '' : ` title="${esc(PG_NOTE)}"`}>${UI.ext}Open in Pigment</button>`;
   return fs || pg ? `<div class="qlinks">${fs}${pg}</div>` : '';
 }
@@ -1053,7 +1053,7 @@ function resolveBlock(id){
 function openFS(id){
   const r = resolveBlock(id); if(!r) return;
   const {b, M} = r;
-  if(!canvasOpen('formula-studio', {block:{name:b.name, kind:b.type, formula:b.f || '', dims:b.dims || [], folder:(M.folderById[b.folder] || {}).name || '', app:APP_NAME, inputs:(b.deps || []).map(id => M.byId && M.byId[id] || BLOCKS.find(x => x.id === id)).filter(x => x && x.type !== 'dimension' && x.type !== 'list').map(x => ({ name:x.name, dims:x.dims || [], formula:x.f || '' }))}})) toast('Formula Studio opens when Blockflow runs inside Frame Studio.');
+  if(!canvasOpen('formula-studio', {block:{name:b.name, kind:b.type, formula:b.f || '', dims:b.dims || [], folder:(M.folderById[b.folder] || {}).name || '', app:APP_NAME, inputs:(b.deps || []).map(id => M.byId && M.byId[id] || BLOCKS.find(x => x.id === id)).filter(x => x && x.type !== 'dimension' && x.type !== 'list').map(x => ({ name:x.name, dims:x.dims || [], formula:x.f || '' }))}})) toast('Formula Lens opens when Blockflow runs inside Framecraft.');
 }
 function openPG(id){
   const r = resolveBlock(id); if(!r) return;
@@ -1605,7 +1605,7 @@ function planDetailHTML(p){
   const cur = walk.active ? walk.step : -1;
   const toolAgg = new Map(); st.tools.forEach(t => toolAgg.set(t.n, (toolAgg.get(t.n)||0) + 1));
   const bchip = b => `<button class="bchip" data-act="select" data-id="${b.id}" title="${esc(b.name)}">${icon(b.type, 13)}${esc(b.name)}</button>`
-    + (CANVAS_ON && hasFx(b) ? `<button class="fs-mini" data-act="fs" data-id="${b.id}" title="Open ${esc(b.name)} in Formula Studio" aria-label="Open ${esc(b.name)} in Formula Studio">${UI.fx}</button>` : '');
+    + (CANVAS_ON && hasFx(b) ? `<button class="fs-mini" data-act="fs" data-id="${b.id}" title="Open ${esc(b.name)} in Formula Lens" aria-label="Open ${esc(b.name)} in Formula Lens">${UI.fx}</button>` : '');
   const steps = p.steps.map((s, i) => {
     const K = STEP_KIND[s.kind]; const tg = stepTargets(s, E);
     let detail = `<div>${esc(s.narr || '')}</div>`;
@@ -2043,7 +2043,7 @@ const THEMES = {
   dark:{label:'Dark · Anthropic', icon:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.2 10.2A5.6 5.6 0 0 1 5.8 2.8a5.6 5.6 0 1 0 7.4 7.4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'},
 };
 let theme = lsGet('bf-theme') === 'dark' ? 'dark' : 'light';
-/* Light and Dark only. Inside Frame Studio the host owns the theme: hide the button and follow it. */
+/* Light and Dark only. Inside Framecraft the host owns the theme: hide the button and follow it. */
 let hostTheme = null;
 try { if (window.parent !== window) hostTheme = window.parent.document.documentElement.getAttribute('data-theme') || 'light'; } catch (e) {}
 if (hostTheme) { theme = hostTheme === 'dark' ? 'dark' : 'light'; }
@@ -2063,7 +2063,7 @@ render(); fitAll(0); requestAnimationFrame(() => { if(!walk.active && !revealed)
 if(/^#3d/.test(location.hash || '')){ if(location.hash === '#3d-stack') cam3.mode = 'stack', Object.assign(cam3, VIEWS3.low, {view:'low'}); set3d(true); }
 const hm = /^#plan-([a-z]+)$/.exec(location.hash || '');
 if(hm && PLANS.some(p => p.id === hm[1])) openPlan(hm[1]);
-try{if(!window.__blockflow)window.__blockflow={BLOCKS:BLOCKS,FOLDERS:FOLDERS,PLANS:PLANS,PROCESSES:PROCESSES,STAGES:STAGES,SYSTEMS:SYSTEMS};}catch(e){} /* Frame Studio: expose the model and build plans */
+try{if(!window.__blockflow)window.__blockflow={BLOCKS:BLOCKS,FOLDERS:FOLDERS,PLANS:PLANS,PROCESSES:PROCESSES,STAGES:STAGES,SYSTEMS:SYSTEMS};}catch(e){} /* Framecraft: expose the model and build plans */
 })();
 </script>
 

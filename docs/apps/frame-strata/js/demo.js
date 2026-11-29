@@ -1,4 +1,4 @@
-/* Framecraft — built-in sample frame ("Revenue Pulse") with three versions.
+/* Live Frame — built-in sample frame ("Revenue Pulse") with three versions.
    Everything here is example data, generated deterministically. */
 (function () {
   'use strict';

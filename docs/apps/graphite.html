@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Graphite: a 3D explainer for Pigment's calculation engine. Canvas stage on the left, explanation panel on the right.
-   Tokens mirror the Frame Studio shell so the app follows the shell's light/dark switch (data-theme on <html>). */
+   Tokens mirror the Framecraft shell so the app follows the shell's light/dark switch (data-theme on <html>). */
 :root {
   --bg: #F0EBE1; --surface: #FBF8F3; --sunk: #E8E1D4; --raise: #FDFBF7;
   --ink: #1F1E1D; --ink-2: #3D3A35; --muted: #655F55; --faint: #857E72;
@@ -46,7 +46,7 @@ code, .mono { font-family: var(--f-mono); font-size: .9em; }
 
 .app { display: grid; grid-template-rows: auto minmax(0,1fr); height: 100%; }
 .top { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
-/* Inside Frame Studio the shell's app bar already names the app. */
+/* Inside Framecraft the shell's app bar already names the app. */
 .in-canvas .top .name { display: none; }
 .top .name { display: flex; flex-direction: column; line-height: 1.15; flex: none; }
 .top .name b { font-family: var(--f-display); font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
@@ -150,7 +150,7 @@ summary { font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink
                          -> the shell calls this page's window.__canvasReceive({ target: 'graphite', payload })
      2. postMessage:     graphiteWindow.postMessage({ type: 'graphite:focus', scene: 'cube', modifier: 'REMOVE' }, '*')
      3. URL hash:        apps/graphite.html#cube/BY   or   #scene=recalc   or   #modifier=FILTER
-   Formula Studio sends payload { from: 'Formula Studio', focus: { modifier, method, op, code, block, formula,
+   Formula Lens sends payload { from: 'Formula Lens', focus: { modifier, method, op, code, block, formula,
      before: { dims, sizes, dense, defined }, after: { dims, sizes, dense, defined }, illustrative: true } }.
      Graphite then opens the sparse cube on that modifier, shows the formula and the real before/after cell counts,
      and offers a way back (window.parent.__canvas.open('formula-lens')). KEEP is shown with REMOVE, EXCLUDE with FILTER.
@@ -386,7 +386,7 @@ summary { font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink
   });
   $('#panel').addEventListener('change', (e) => { const a = e.target.closest('[data-chg]'); if (a && live && live.onAct) live.onAct(a.dataset.chg, a); });
 
-  /* ---------- cross-app: open Formula Studio on a formula that uses this modifier ---------- */
+  /* ---------- cross-app: open Formula Lens on a formula that uses this modifier ---------- */
   function bridge() { try { return window.parent !== window ? window.parent.__canvas || null : null; } catch (e) { return null; } }
   function openStudio(op) {
     const c = CUBE.OPS[op]; const b = bridge();
@@ -510,15 +510,15 @@ summary { font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink
       NONE: { name: 'Source', fx: "'Revenue'", block: 'Revenue', dims: ['Product', 'Region', 'Month'], src: 'rev', axes: ['Month', 'Region', 'Product'], map: (c) => [[c.m, c.g, c.p]],
         info: { tag: 'doc', title: 'A metric is a sparse grid', body: '<p>Revenue is dimensioned by Product, Region and Month: 6 × 4 × 6 = 144 possible cells. Only the glowing ones hold a value. Pigment “does not store empty cells” and skips them when calculating, which is why a mostly blank metric is cheap.</p><p>The faint dots are intersections that exist in principle and cost nothing.</p>', src: ['arch', 'sparse'] } },
       BY: { name: 'BY', fx: "'Revenue'[BY SUM: 'Product'.'Category']", block: 'Revenue by Category', dims: ['Category', 'Region', 'Month'], src: 'rev', axes: ['Month', 'Region', 'Category'], map: (c) => [[c.m, c.g, catOf(c.p)]],
-        info: { tag: 'doc', title: 'BY: regroup along a mapping', body: '<p>BY replaces Product with Category by following the Category property on each product. Populated cells slide into their category and add up; blanks contribute nothing, so the result is still sparse.</p><p>Aggregating this way keeps a link between each source cell and one target cell. The exact scope behaviour of BY is not spelled out in the scoping article; <code>BY CONSTANT</code> is listed there as losing scope.</p>', src: ['scope', 'hints'], act: ['studio:BY', 'Step through this formula in Formula Studio'] } },
+        info: { tag: 'doc', title: 'BY: regroup along a mapping', body: '<p>BY replaces Product with Category by following the Category property on each product. Populated cells slide into their category and add up; blanks contribute nothing, so the result is still sparse.</p><p>Aggregating this way keeps a link between each source cell and one target cell. The exact scope behaviour of BY is not spelled out in the scoping article; <code>BY CONSTANT</code> is listed there as losing scope.</p>', src: ['scope', 'hints'], act: ['studio:BY', 'Step through this formula in Formula Lens'] } },
       REMOVE: { name: 'REMOVE', fx: "'Revenue'[REMOVE SUM: 'Region']", block: 'Revenue all regions', dims: ['Product', 'Month'], src: 'rev', axes: ['Month', null, 'Product'], map: (c) => [[c.m, 0, c.p]],
-        info: { tag: 'doc', title: 'REMOVE: collapse a dimension', body: '<p>REMOVE aggregates every region into one cell per Product and Month. The region axis flattens to a single layer.</p><p>Because each result cell now depends on all regions, the community guide notes that dependents recalculate across the whole removed dimension when any one item changes.</p>', src: ['arch'], act: ['studio:REMOVE', 'Step through this formula in Formula Studio'] } },
+        info: { tag: 'doc', title: 'REMOVE: collapse a dimension', body: '<p>REMOVE aggregates every region into one cell per Product and Month. The region axis flattens to a single layer.</p><p>Because each result cell now depends on all regions, the community guide notes that dependents recalculate across the whole removed dimension when any one item changes.</p>', src: ['arch'], act: ['studio:REMOVE', 'Step through this formula in Formula Lens'] } },
       ADD: { name: 'ADD', fx: "'Price'[ADD: 'Region']", block: 'Price by Region', dims: ['Product', 'Region', 'Month'], src: 'price', axes: ['Month', 'Region', 'Product'], map: (c) => [0, 1, 2, 3].map((g) => [c.m, g, c.p]),
-        info: { tag: 'doc', title: 'ADD: copy across a new dimension', body: '<p>Price has no Region. ADD repeats each value on every region, so one populated cell becomes four. Pigment’s hints call ADD a last resort because the output is dense along the added dimension, and the scoping article lists ADD among the functions whose output scope is None.</p><p><code>ADD</code> followed by <code>FILTER</code> is worse: every cell is created first and then most are thrown away.</p>', src: ['hints', 'scope'], act: ['studio:ADD', 'Step through this formula in Formula Studio'] } },
+        info: { tag: 'doc', title: 'ADD: copy across a new dimension', body: '<p>Price has no Region. ADD repeats each value on every region, so one populated cell becomes four. Pigment’s hints call ADD a last resort because the output is dense along the added dimension, and the scoping article lists ADD among the functions whose output scope is None.</p><p><code>ADD</code> followed by <code>FILTER</code> is worse: every cell is created first and then most are thrown away.</p>', src: ['hints', 'scope'], act: ['studio:ADD', 'Step through this formula in Formula Lens'] } },
       SELECT: { name: 'SELECT', fx: "'Revenue'[SELECT: 'Region'.\"EMEA\"]", block: 'Revenue EMEA', dims: ['Product', 'Month'], src: 'rev', axes: ['Month', null, 'Product'], map: (c) => (c.g === 1 ? [[c.m, 0, c.p]] : []),
-        info: { tag: 'doc', title: 'SELECT: take one slice', body: '<p>SELECT keeps the EMEA layer and drops Region from the result. Everything outside the slice is never read.</p><p class="note">That the engine touches only the selected slice is inferred from the sparse model; the docs describe the result, not the read path.</p>', src: ['arch'], act: ['studio:SELECT', 'Step through this formula in Formula Studio'] } },
+        info: { tag: 'doc', title: 'SELECT: take one slice', body: '<p>SELECT keeps the EMEA layer and drops Region from the result. Everything outside the slice is never read.</p><p class="note">That the engine touches only the selected slice is inferred from the sparse model; the docs describe the result, not the read path.</p>', src: ['arch'], act: ['studio:SELECT', 'Step through this formula in Formula Lens'] } },
       FILTER: { name: 'FILTER', fx: "'Revenue'[FILTER: 'Month' >= 'Month'.\"Apr\"]", block: 'Revenue from April', dims: ['Product', 'Region', 'Month'], src: 'rev', axes: ['Month', 'Region', 'Product'], map: (c) => (c.m >= 3 ? [[c.m, c.g, c.p]] : []),
-        info: { tag: 'doc', title: 'FILTER: keep the shape, blank the rest', body: '<p>FILTER keeps all three dimensions and blanks every cell that fails the condition. Fewer stored cells, same structure.</p><p>Pigment’s hints note that <code>Metric[FILTER: condition]</code> evaluates the expression once and then filters, which can beat an equivalent IF on large metrics.</p>', src: ['hints'], act: ['studio:FILTER', 'Step through this formula in Formula Studio'] } },
+        info: { tag: 'doc', title: 'FILTER: keep the shape, blank the rest', body: '<p>FILTER keeps all three dimensions and blanks every cell that fails the condition. Fewer stored cells, same structure.</p><p>Pigment’s hints note that <code>Metric[FILTER: condition]</code> evaluates the expression once and then filters, which can beat an equivalent IF on large metrics.</p>', src: ['hints'], act: ['studio:FILTER', 'Step through this formula in Formula Lens'] } },
       DENSIFY: { name: 'IF(…, 0)', fx: "IF(ISBLANK('Revenue'), 0, 'Revenue')", block: 'Revenue densified', dims: ['Product', 'Region', 'Month'], src: 'rev', axes: ['Month', 'Region', 'Product'], dense: true, map: (c) => [[c.m, c.g, c.p]],
         info: { tag: 'doc', title: 'Densifying: zeros are values', body: '<p>A constant in the else branch is stored in every cell where the test fails, and <code>ISBLANK</code> returns TRUE or FALSE for every possible cell. All 144 intersections now hold something, and every formula downstream has to visit all of them.</p><p>Leaving the third argument out, or using <code>IFDEFINED</code> / <code>ISDEFINED</code>, keeps the result sparse.</p>', src: ['hints', 'arch'] } },
     };
@@ -585,17 +585,17 @@ summary { font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink
         }
         hud();
       }
-      // a step handed over by Formula Studio: its own formula and its real before/after cell counts
+      // a step handed over by Formula Lens: its own formula and its real before/after cell counts
       function extCard() {
         const x = st.ext; if (!x) return '';
         const shape = (c) => (c && c.dims ? (c.dims.length ? c.dims.map((d, i) => esc(d) + (c.sizes && c.sizes[i] != null ? ' (' + c.sizes[i] + ')' : '')).join(' \u00d7 ') : 'a single value') : '\u2014');
         const cnt = (c) => (c && c.dense != null ? '<b>' + (c.defined != null ? c.defined : '?') + '</b> stored of ' + c.dense + ' possible' + (c.dense && c.defined != null ? ' (' + Math.round((c.defined / c.dense) * 100) + '%)' : '') : '');
         const grew = x.before && x.after && x.after.defined > x.before.defined;
-        return '<div class="info"><span class="tag ill">From ' + esc(x.from || 'Formula Studio') + '</span><h3>' + esc(x.modifier || '') + (x.block ? ' in ' + esc(x.block) : '') + '</h3>' +
+        return '<div class="info"><span class="tag ill">From ' + esc(x.from || 'Formula Lens') + '</span><h3>' + esc(x.modifier || '') + (x.block ? ' in ' + esc(x.block) : '') + '</h3>' +
           (x.code || x.formula ? '<div class="fx">' + esc(x.code || x.formula) + '</div>' : '') +
           (x.before || x.after ? '<ul><li>Before: ' + shape(x.before) + (x.before ? '. ' + cnt(x.before) : '') + '</li><li>After: ' + shape(x.after) + (x.after ? '. ' + cnt(x.after) : '') + '</li></ul>' : '') +
-          '<p>' + (grew ? 'This step stores more cells than it read. ' : '') + (x.before || x.after ? 'Those counts come from Formula Studio\u2019s sample model. The cube on the left shows the same modifier on Graphite\u2019s own small sample, so the shapes differ but the mechanism is the same.' : 'The cube on the left shows this modifier on Graphite\u2019s own small sample. Step through the formula in Formula Studio to see its real shapes and cell counts.') + (x.mapped ? ' ' + esc(x.mapped) : '') + '</p>' +
-          '<div class="ctl">' + (bridge() ? '<button type="button" class="btn primary" data-act="back-studio">' + (x.before || x.after ? '← Back to Formula Studio' : 'Step through it in Formula Studio') + '</button>' : '') + '<button type="button" class="btn" data-act="ext-clear">Dismiss</button></div></div>';
+          '<p>' + (grew ? 'This step stores more cells than it read. ' : '') + (x.before || x.after ? 'Those counts come from Formula Lens\u2019s sample model. The cube on the left shows the same modifier on Graphite\u2019s own small sample, so the shapes differ but the mechanism is the same.' : 'The cube on the left shows this modifier on Graphite\u2019s own small sample. Step through the formula in Formula Lens to see its real shapes and cell counts.') + (x.mapped ? ' ' + esc(x.mapped) : '') + '</p>' +
+          '<div class="ctl">' + (bridge() ? '<button type="button" class="btn primary" data-act="back-studio">' + (x.before || x.after ? '← Back to Formula Lens' : 'Step through it in Formula Lens') + '</button>' : '') + '<button type="button" class="btn" data-act="ext-clear">Dismiss</button></div></div>';
       }
       draw(st.op !== 'NONE' && st.stage === 'result');
       els.push({ label: 'The grid frame', info: { tag: 'doc', title: 'Cardinality: the frame is what could exist', body: '<p>Multiplying the item counts of the dimensions gives the possible cell count. Each extra dimension multiplies it, which is why the guidance is to keep structures lean even though blanks are free to store.</p>', src: ['arch'] } });
@@ -932,7 +932,7 @@ summary { font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink
     let mapped = '';
     if (mod === 'KEEP') { mod = 'REMOVE'; mapped = 'KEEP is REMOVE seen from the other side (it names the dimensions that stay), so the cube shows REMOVE.'; }
     if (mod === 'EXCLUDE') { mod = 'FILTER'; mapped = 'EXCLUDE is FILTER with the condition reversed, so the cube shows FILTER.'; }
-    state.cube.ext = f && mod && CUBE.OPS[mod] ? { from: p.from || 'Formula Studio', modifier: String(f.modifier || mod).toUpperCase(), code: f.code, formula: f.formula, block: f.block, before: f.before, after: f.after, mapped } : null;
+    state.cube.ext = f && mod && CUBE.OPS[mod] ? { from: p.from || 'Formula Lens', modifier: String(f.modifier || mod).toUpperCase(), code: f.code, formula: f.formula, block: f.block, before: f.before, after: f.after, mapped } : null;
     if (mod && CUBE.OPS[mod]) { state.cube.op = mod; state.cube.stage = 'result'; scene = scene || 'cube'; state.info = CUBE.OPS[mod].info; setScene('cube', true); Object.assign(G.orbit, SCENES.cube.cam); G.home = Object.assign({ tx: 0, ty: 0, tz: 0 }, SCENES.cube.cam); return true; }
     if (scene && SCENES[scene]) { setScene(scene); return true; }
     return false;

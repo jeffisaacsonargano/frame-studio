@@ -1,4 +1,4 @@
-/* Framecraft — stage: flat frame, exploded 3D strata, 2D trace, beams and flow. */
+/* Live Frame — stage: flat frame, exploded 3D strata, 2D trace, beams and flow. */
 (function () {
   'use strict';
   const S = (window.Strata = window.Strata || {});

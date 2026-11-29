@@ -1,4 +1,4 @@
-/* Frame Studio — shell, learn tabs, costs and portfolio.
+/* Framecraft — shell, learn tabs, costs and portfolio.
    Data comes from data/*.json, rebuilt on the Mac by build_data.py. */
 (function () {
   'use strict';
@@ -71,8 +71,8 @@
 
   /* ----------------------------------------------------------------- router */
   const VIEWS = ['home', 'vision', 'lumina', 'formula-lens', 'frame-strata', 'blockflow', 'graphite', 'frame-world', 'whiteboard', 'frame-size', 'decision', 'stakeholders'];
-  const ALIAS = { start: 'home', overview: 'home', 'formula-studio': 'formula-lens', framecraft: 'frame-strata', world: 'frame-world', size: 'frame-size', admin: 'frame-size', decide: 'decision', esg: 'stakeholders', stakeholder: 'stakeholders' };
-  const HASH = { 'formula-lens': 'formula-studio', 'frame-strata': 'framecraft' };
+  const ALIAS = { start: 'home', overview: 'home', 'formula-studio': 'formula-lens', framecraft: 'frame-strata', 'live-frame': 'frame-strata', 'x-ray': 'frame-strata', xray: 'frame-strata', 'walk-the-frame': 'frame-world', walk: 'frame-world', world: 'frame-world', size: 'frame-size', admin: 'frame-size', decide: 'decision', esg: 'stakeholders', stakeholder: 'stakeholders', belief: 'beliefs' };
+  const HASH = { 'frame-strata': 'live-frame', 'frame-world': 'walk-the-frame' };
   const rendered = {};
   let current = null;
   function show(name) {
@@ -99,29 +99,30 @@
   const PATH = ['graphite', 'formula-lens', 'blockflow', 'frame-strata', 'lumina'];
   const PSTOPS = {
     graphite: { role: 'Engine', name: 'Graphite', desc: 'How Pigment’s calculation engine works, in 3D: sparse cells, scoped recalculation, access rights and scenarios', why: 'Start with how the engine stores and recalculates cells. Everything else rests on it.' },
-    'formula-lens': { role: 'Formulas', name: 'Formula Studio', desc: 'Step through a formula and watch BY, REMOVE, ADD, SELECT and FILTER reshape it', why: 'Then watch one formula reshape those cells, modifier by modifier.' },
+    'formula-lens': { role: 'Formulas', name: 'Formula Lens', desc: 'Step through a formula and watch BY, REMOVE, ADD, SELECT and FILTER reshape it', why: 'Then watch one formula reshape those cells, modifier by modifier.' },
     blockflow: { role: 'Model', name: 'Blockflow', desc: 'Map a model’s data flow from concept to every block, and play build plans step by step', why: 'Zoom out: formulas chain into blocks, and blocks into a model you can map and plan.' },
-    'frame-strata': { role: 'Frame', name: 'Framecraft', desc: 'Trace every number on a Pigment Frame back to its blocks, in 3D or 2D', why: 'Follow the model’s numbers up into a Frame, and trace each one back down.' },
-    lumina: { role: 'Live frame', name: 'Lumina frame', desc: 'A finished Pigment Frame, built from the repo and running on sample data. Nothing is sent to Pigment.', why: 'Finish with a complete frame running on sample data.' },
+    'frame-strata': { role: 'Frame', name: 'Live Frame', desc: 'Trace every number on a Pigment Frame back to its blocks, in 3D or 2D', why: 'Follow the model’s numbers up into a Frame, and trace each one back down.' },
+    lumina: { role: 'Finished frame', name: 'Lumina frame', desc: 'A finished Pigment Frame, built from the repo and running on sample data. Nothing is sent to Pigment.', why: 'Finish with a complete frame running on sample data.' },
   };
   /* After the last stop: the real frames in Pigment. Not a numbered stop, but the path control leads on to it. */
   const CODA = {
     vision: { role: 'Vision', name: 'The vision', desc: 'Planning at the frontier: a calculation engine you can defend, and an experience you want to explore.' },
-    whiteboard: { role: 'Sketch', name: 'Whiteboard', desc: 'Draw on paper you can see through, over any app in Frame Studio. Kept in this browser; download it as a PNG.' },
-    'frame-world': { role: 'Play', name: 'Frame World', desc: 'Walk a revenue frame in first person, then follow the finding to the office and out into the world. Sample data.' },
+    whiteboard: { role: 'Sketch', name: 'Whiteboard', desc: 'Draw on paper you can see through, over any app in Framecraft. Kept in this browser; download it as a PNG.' },
+    'frame-world': { role: 'Play', name: 'Walk the Frame', desc: 'Walk a revenue frame in first person, then follow the finding to the office and out into the world. Sample data.' },
     decision: { role: 'Decide', name: 'Decision Frame', desc: 'A frame shaped around one decision: its context from messages, calls, projects and the model, reshaped to how you think, what you ask and how you feel. Sample data.' },
+    beliefs: { role: 'Believe', name: 'Beliefs', desc: 'Each opinion behind a plan number kept with an owner, a range and a reason, then scored against actuals. Sample data.' },
+    attention: { role: 'Focus', name: 'Attention', desc: 'A model formula decides what you see first, and every change to that rule or override of it is approved and logged. Sample data.' },
     stakeholders: { role: 'Care', name: 'Stakeholders', desc: 'Wellness for every group a decision touches, not just shareholders: weigh them your way and see who gains and who bears the cost. Sample data.' },
     'frame-size': { role: 'Admin', name: 'Frame size', desc: 'How much of the 1 MiB Pigment limit each part of the frame uses, and what to trim first' },
   };
   const MORE = [
-    ['frame-world', 'Frame World', 'Walk a revenue frame in first person: the model, the warehouse behind it, and out into the real world.'],
     ['frame-size', 'Frame size', 'Where a real Pigment frame spends its 1 MiB code limit, and what to trim first.'],
   ];
   const HANDOFFS = [
-    ['blockflow', 'formula-lens', 'Open a block in Blockflow, then “Open in Formula Studio” steps through its formula.'],
-    ['formula-lens', 'graphite', 'On a modifier step in Formula Studio, “See BY in the engine” opens that modifier on Graphite’s sparse cube.'],
-    ['frame-strata', 'blockflow', 'From a frame’s flow map in Framecraft, “Open Blockflow” shows where its blocks sit in the model.'],
-    ['lumina', 'frame-strata', 'Click the Lumina logo to open Framecraft and take a frame apart layer by layer.'],
+    ['blockflow', 'formula-lens', 'Open a block in Blockflow, then “Open in Formula Lens” steps through its formula.'],
+    ['formula-lens', 'graphite', 'On a modifier step in Formula Lens, “See BY in the engine” opens that modifier on Graphite’s sparse cube.'],
+    ['frame-strata', 'blockflow', 'From a frame’s flow map in Live Frame, “Open Blockflow” shows where its blocks sit in the model.'],
+    ['lumina', 'frame-strata', 'Click the Lumina logo to open Live Frame and take a frame apart layer by layer.'],
   ];
   const EXT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5"/></svg>';
   const visited = store.get('visited', {}) || {};
@@ -143,7 +144,7 @@
     const head = h('div', { class: 'page-head' },
       h('div', { class: 'eyebrow', text: 'Start here' }),
       h('h1', { text: 'From engine to frame' }),
-      h('p', { class: 'lede', text: 'Frame Studio is a set of working models of how Pigment plans: the calculation engine, the formula language, a model’s data flow and the frames built on top. Follow the path in order, or jump in anywhere.' }));
+      h('p', { class: 'lede', text: 'Framecraft is a set of working models of how Pigment plans: the calculation engine, the formula language, a model’s data flow and the frames built on top. Follow the path in order, or jump in anywhere.' }));
     const cta = h('button', { type: 'button', class: 'btn primary', onclick: () => goStop(next || PATH[0]) });
     cta.innerHTML = (seen === 0 ? 'Start with ' + esc(PSTOPS[PATH[0]].name) : next ? 'Continue with ' + esc(PSTOPS[next].name) : 'Walk the path again') + ARROW;
     const prog = h('div', { class: 'home-prog' }, cta, h('button', { type: 'button', class: 'btn', text: 'Read the vision', onclick: () => show('vision') }),
@@ -172,12 +173,12 @@
     });
     const sec = (title, sub, body) => h('div', { class: 'section' }, h('header', {}, h('h2', { text: title }), h('p', { class: 'sub', text: sub })), body);
     const hero = h('div', { class: 'home-hero', style: 'position:relative;margin:0 0 14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#070B16;aspect-ratio:16/8;min-height:300px;max-height:520px' },
-      h('iframe', { src: 'apps/flythrough.html?embed=1', title: 'Frame Studio flythrough', style: 'position:absolute;inset:0;width:100%;height:100%;border:0', allow: 'fullscreen' }));
+      h('iframe', { src: 'apps/flythrough.html?embed=1', title: 'Framecraft flythrough', style: 'position:absolute;inset:0;width:100%;height:100%;border:0', allow: 'fullscreen' }));
     const heroBtns = h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin:0 0 26px', html: '<button type="button" class="btn primary" data-demo>Watch the demo</button><button type="button" class="btn" data-demo-setup>Demo settings</button>' });
     page.replaceChildren(hero, heroBtns, head, prog,
       sec('The path', 'Five stops, each building on the one before. Every app bar has the same previous and next control, so you can walk it without coming back here.', path),
       sec('Context travels with you', 'The apps hand a block or a formula to each other. While a block is in focus it shows in the app bar, with jumps to the other apps.', h('div', { class: 'card pad' }, hand)),
-      sec('Beyond the path', 'Two more: a first-person walk through a frame, and what a real frame costs against Pigment’s code limit.', more));
+      sec('Beyond the path', 'One more: what a real frame costs against Pigment’s code limit.', more));
   }
   /* The same compact control in every app bar: role, previous stop, five dots, next stop. */
   function paintPath() {
@@ -208,20 +209,20 @@
   /* -------------------------------------------- nav: reorder, star, extras */
   const NAV = {
     home: { label: 'Start here', tag: '', icon: '<circle cx="4.5" cy="15" r="2"/><circle cx="15.5" cy="5" r="2"/><path d="M6.5 15h4.2a2.6 2.6 0 0 0 0-5.2H9.3a2.6 2.6 0 0 1 0-5.2h4.2" stroke-linecap="round"/>' },
-    'formula-lens': { label: 'Formula Studio', tag: '', icon: '<path d="M11.5 3.2c-1.5-.6-3 .1-3.4 1.8L6.2 14.6c-.4 1.7-1.8 2.4-3.2 1.9"/><path d="M4.8 8.3h5.6"/><path d="m12 10.5 4.5 5M16.5 10.5l-4.5 5"/>' },
+    'formula-lens': { label: 'Formula Lens', tag: '', icon: '<path d="M11.5 3.2c-1.5-.6-3 .1-3.4 1.8L6.2 14.6c-.4 1.7-1.8 2.4-3.2 1.9"/><path d="M4.8 8.3h5.6"/><path d="m12 10.5 4.5 5M16.5 10.5l-4.5 5"/>' },
     blockflow: { label: 'Blockflow', tag: '', icon: '<rect x="2.5" y="3.5" width="4.5" height="4" rx="1"/><rect x="2.5" y="12.5" width="4.5" height="4" rx="1"/><rect x="13" y="8" width="4.5" height="4" rx="1"/><path d="M7 5.5h1.8c.9 0 1.5.6 1.5 1.5v1.5c0 .9.6 1.5 1.5 1.5H13M7 14.5h1.8c.9 0 1.5-.6 1.5-1.5v-1.5c0-.9.6-1.5 1.5-1.5" stroke-linecap="round" stroke-linejoin="round"/>' },
     lumina: { label: 'Lumina frame', tag: '', icon: '<rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M2.5 7h15"/><path d="m5.5 14 2.6-3 2 1.8 3.4-4.3"/>' },
     graphite: { label: 'Graphite', tag: '', icon: '<path d="m10 2.5 6.5 3.75v7.5L10 17.5l-6.5-3.75v-7.5z" stroke-linejoin="round"/><path d="M3.5 6.25 10 10l6.5-3.75M10 10v7.5" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none"/>' },
-    'frame-strata': { label: 'Framecraft', tag: '', icon: '<path d="m10 2.5 7 3.8-7 3.8-7-3.8z"/><path d="m3 12.2 7 3.8 7-3.8"/><path d="M6.5 8.3v5.5M13.5 8.3v5.5" stroke-dasharray="1.4 1.6"/>' },
+    'frame-strata': { label: 'Live Frame', tag: '', icon: '<path d="m10 2.5 7 3.8-7 3.8-7-3.8z"/><path d="m3 12.2 7 3.8 7-3.8"/><path d="M6.5 8.3v5.5M13.5 8.3v5.5" stroke-dasharray="1.4 1.6"/>' },
   };
   NAV['frame-size'] = { label: 'Frame size', tag: 'Admin', icon: '<rect x="3" y="8" width="14" height="5" rx="1.2"/><path d="M3 10.5h9.5"/><path d="M6 4.5h8M6 15.5h5"/>' };
   NAV.vision = { label: 'The vision', tag: '', icon: '<circle cx="10" cy="10" r="3"/><circle cx="10" cy="10" r="7.2"/><path d="M10 2.8v2.4M10 14.8v2.4M2.8 10h2.4M14.8 10h2.4"/>' };
   NAV.whiteboard = { label: 'Whiteboard', tag: '', icon: '<path d="M4 16l2.9-.8 8.9-8.9a1.8 1.8 0 0 0-2.6-2.6l-8.9 8.9z"/><path d="M12.2 5l2.6 2.6"/>' };
-  NAV['frame-world'] = { label: 'Frame World', tag: '', icon: '<circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2 2.4 12.4 0 14.4M10 2.8c-2.4 2-2.4 12.4 0 14.4"/><path d="m13.2 5.2 1.6-2.2 1 2.4" stroke-linecap="round" stroke-linejoin="round"/>' };
+  /* Walk the Frame has no tab: it opens only from the Walk the Frame buttons. */
   NAV.decision = { label: 'Decision Frame', tag: 'New', icon: '<path d="M10 2.5v4M10 13.5v4"/><path d="M4 6.5h9.5l2.5 2.3-2.5 2.2H4z" stroke-linejoin="round"/>' };
   NAV.stakeholders = { label: 'Stakeholders', tag: 'New', icon: '<circle cx="10" cy="5.5" r="2.2"/><circle cx="4.5" cy="13" r="2.2"/><circle cx="15.5" cy="13" r="2.2"/><path d="M8.4 7.2 5.8 11M11.6 7.2l2.6 3.8M6.8 13h6.4"/>' };
   const NAV_GROUPS = [['learn', 'Start'], ['apps', 'Apps'], ['pigment', 'Pigment']];
-  const NAV_DEFAULT = { order: { learn: ['home', 'vision'], numbers: [], apps: ['formula-lens', 'blockflow', 'frame-strata', 'frame-world', 'lumina', 'decision', 'stakeholders', 'whiteboard'], pigment: ['frame-size'], extras: ['graphite'] }, starred: [] };
+  const NAV_DEFAULT = { order: { learn: ['home', 'vision'], numbers: [], apps: ['formula-lens', 'blockflow', 'frame-strata', 'lumina', 'decision', 'stakeholders', 'beliefs', 'attention', 'whiteboard'], pigment: ['frame-size'], extras: ['graphite'] }, starred: [] };
   /* Groups: the built-in ones plus user-made ones (ids "g-…"). `groups` is their order in the main rail; Extras sits in
      its own block below the nav and stays last. A deleted built-in group is listed in `deleted` so it does not come back. */
   const BUILTIN_GROUPS = NAV_GROUPS.map(([g]) => g);

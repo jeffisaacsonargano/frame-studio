@@ -1,7 +1,7 @@
 /* module: world */
 /* Lumina module: Walk the Frame (contract v1).
 A first-person walk through this frame, its Blockflow, the warehouse behind it and the Graphite engine below.
-This is the Pigment port of Frame Studio's "Frame World": the same layout and rules, drawn by a small raw-WebGL
+This is the Pigment port of Framecraft's "Walk the Frame": the same layout and rules, drawn by a small raw-WebGL
 renderer written here (no three.js, no external scripts). Self-contained, ASCII-only, no backslashes, no network,
 no eval, no markup strings except the static icon below; every text node is set with textContent.
 Data: 2026 actual and budget by month come from the frame's own data sources (dsTrend, dsTrendRegion, dsFx,
@@ -465,7 +465,7 @@ tr.pts.push([0, 1, 2].map(function (j) { return 0.5 * (2 * p1[j] + (p2[j] - p0[j
 tr.pts.push(pts[pts.length - 1]); tr.len = [0];
 for (a = 1; a < tr.pts.length; a++) { var q0 = tr.pts[a - 1], q1 = tr.pts[a]; tr.len.push(tr.len[a - 1] + Math.sqrt(Math.pow(q1[0] - q0[0], 2) + Math.pow(q1[1] - q0[1], 2) + Math.pow(q1[2] - q0[2], 2))); (q0[1] > -1 ? L0 : L1).beam(q0, q1, 0.14, tr.c, 0); }
 });
-/* ---- level 2: Graphite, the calculation engine (a lighter version of the Frame Studio level) ---- */
+/* ---- level 2: Graphite, the calculation engine (a lighter version of the Framecraft level) ---- */
 L2.box(0, GY - 0.25, -2, 62, 0.5, 50, '#0A0D18'); col(-31, 31, -27, 23, GY, GY - 0.5);
 for (i = -28; i <= 28; i += 8) L2.box(i, GY + 0.02, -2, 0.05, 0.02, 50, '#1A2350', 0);
 for (i = -26; i <= 22; i += 8) L2.box(0, GY + 0.02, i, 62, 0.02, 0.05, '#1A2350', 0);
@@ -611,7 +611,7 @@ function updateWhere() {
 var w, nb;
 if (G.on) { setWhere({ b: 'Overview', t: 'drag, or J and L, to orbit the engine; I and K raise and lower the camera. Space or Esc returns you to the deck.', s: G.rip ? [G.txt] : [] }); return; }
 if (P.y < -0.8 && P.y > -39.5 && !P.ground && inRect(HATCH, P.x, P.z, -0.5)) w = { b: 'Falling', t: 'through the frame, its data sources, its views and its metrics, down to Blockflow.' };
-else if (P.y < -60) w = G.rip ? { b: 'Graphite', t: G.txt } : P.cur && P.cur.info && P.ground ? P.cur.info() : Math.sqrt(P.x * P.x + (P.z + 2) * (P.z + 2)) < 8 ? { b: 'Graphite | ' + SC.L[SC.on < 0 ? 1 + Math.floor(time / 3.5) % 3 : SC.on][0], t: SC.L[SC.on < 0 ? 1 + Math.floor(time / 3.5) % 3 : SC.on][1] + '. Press Space to run a recalculation.', s: ['Pigment describes three pillars (Pigment blog, June 2026). An original drawing.'] } : { b: 'Graphite, the calculation engine', t: 'role pads to the west, the overview deck to the north. The cyan lift goes back up.', s: ['A lighter version of the Frame Studio level. What the engine does is documented; how it looks here is illustrative.'] };
+else if (P.y < -60) w = G.rip ? { b: 'Graphite', t: G.txt } : P.cur && P.cur.info && P.ground ? P.cur.info() : Math.sqrt(P.x * P.x + (P.z + 2) * (P.z + 2)) < 8 ? { b: 'Graphite | ' + SC.L[SC.on < 0 ? 1 + Math.floor(time / 3.5) % 3 : SC.on][0], t: SC.L[SC.on < 0 ? 1 + Math.floor(time / 3.5) % 3 : SC.on][1] + '. Press Space to run a recalculation.', s: ['Pigment describes three pillars (Pigment blog, June 2026). An original drawing.'] } : { b: 'Graphite, the calculation engine', t: 'role pads to the west, the overview deck to the north. The cyan lift goes back up.', s: ['A lighter version of the Framecraft level. What the engine does is documented; how it looks here is illustrative.'] };
 else if (P.y < -30 && (sqlOpen || nearTable())) { var tq = nearTable(); if (sqlOpen && Math.sqrt(Math.pow(P.x - sqlOpen.x, 2) + Math.pow(P.z - sqlOpen.z, 2)) > 5) sqlOpen = null; var sd = sqlOpen ? WSQL[sqlOpen.nm] : null;
 w = sqlOpen ? { b: sqlOpen.nm, t: sd.kind + ' | ' + sd.rows + ' rows (illustrative)', q: sd.q, s: (sd.note ? [sd.note] : []).concat(['Illustrative SQL: column names are examples, not from a real warehouse. Space or Esc closes.']) } : tq ? { b: tq.nm, t: WSQL[tq.nm].kind + ' | press Space to open its SQL' } : { b: 'Blockflow level', t: 'walk up to a block or a warehouse table.' }; }
 else if (P.y < -30) { nb = nearNode(4.6); w = P.cur && P.cur.info && P.ground ? P.cur.info() : nb ? { b: nb.n.n, t: KIND[nb.n.k], f: nb.n.f, s: ['Jump on top to see what it depends on.'] } : { b: 'Blockflow level', t: 'jump on a block to see what it depends on. Bridges at the far edge lead to Snowflake and NetSuite; the violet hatch drops to the Graphite engine.' }; }
@@ -726,7 +726,7 @@ gl.depthMask(true);
 /* ------------------------------------------------------------------ input */
 var KEY = { KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', KeyD: 'right', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr', KeyI: 'lu', KeyK: 'ld', KeyJ: 'll', KeyL: 'lr' }, SHIFT = { ArrowUp: 'lu', ArrowDown: 'ld' };
 function begin() { if (mode !== 'wait') return; mode = 'walk'; start.style.display = 'none'; try { cv.focus(); } catch (e) {} }
-on(go, 'click', begin);
+on(go, 'click', begin); begin();
 on(cv, 'keydown', function (e) {
 if (e.metaKey || e.ctrlKey || e.altKey) return;
 if (mode === 'wait') { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); begin(); } return; }
@@ -735,7 +735,7 @@ if (e.code === 'Space') { e.preventDefault(); e.stopPropagation(); if (!e.repeat
 if (e.code === 'Escape' && sqlOpen) { sqlOpen = null; whereSig = ''; e.preventDefault(); e.stopPropagation(); return; }
 if (e.code === 'Escape' && G.on) { ovSet(false); e.preventDefault(); e.stopPropagation(); return; }
 if (e.code === 'KeyR' || e.code === 'Home') { P.rc = true; e.preventDefault(); return; }
-if (e.code === 'KeyF') { var nd = nearNode(6); if (nd && P.y < -30) setWhere({ b: nd.n.n, t: 'Metric formula', f: nd.n.f, s: ['The step-by-step cube explainer for this formula is in Frame Studio (Frame World and Formula Studio).'] }); e.preventDefault(); }
+if (e.code === 'KeyF') { var nd = nearNode(6); if (nd && P.y < -30) setWhere({ b: nd.n.n, t: 'Metric formula', f: nd.n.f, s: ['The step-by-step cube explainer for this formula is in Framecraft (Walk the Frame and Formula Lens).'] }); e.preventDefault(); }
 });
 on(cv, 'keyup', function (e) { if (KEY[e.code]) { K[KEY[e.code]] = false; if (SHIFT[e.code]) K[SHIFT[e.code]] = false; } });
 on(cv, 'blur', function () { Object.keys(K).forEach(function (k) { K[k] = false; }); });

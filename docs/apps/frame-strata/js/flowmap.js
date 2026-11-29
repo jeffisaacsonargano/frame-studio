@@ -1,4 +1,4 @@
-/* Framecraft — Blockflow layer.
+/* Live Frame — Blockflow layer.
    A model map drawn on its own plane, far beneath the other strata: every block behind
    this frame (bound and upstream), laid out left to right from sources to the frame,
    in Blockflow's block colours. Off by default; turned on from the Layers dock. */

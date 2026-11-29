@@ -1,15 +1,15 @@
-# Frame Studio
+# Framecraft
 
 Working models of how Pigment plans: the calculation engine, the formula language, a model's data flow, and the custom-coded frames built on top. Everything runs in the browser on sample data.
 
 | App | What it shows |
 |---|---|
 | Graphite | Pigment's calculation engine in 3D: sparse cells, scoped recalculation, access rights and scenarios |
-| Formula Studio | A formula stepped through, with BY, REMOVE, ADD, SELECT and FILTER reshaping it |
+| Formula Lens | A formula stepped through, with BY, REMOVE, ADD, SELECT and FILTER reshaping it |
 | Blockflow | A model's data flow from concept to every block, with build plans played step by step |
-| Framecraft | Lineage for a frame: trace every number back to its blocks, in 3D or 2D |
+| Live Frame | Lineage for a frame: trace every number back to its blocks, flat or as an X-Ray in 3D |
 | Lumina frame | A full Pigment frame (dashboard, Ask why, Architecture Studio, Collaboration, shared notes) running on a mock of the Pigment SDK |
-| Frame World | A first-person walk through a frame, its model, the warehouse behind it and out into the real world |
+| Walk the Frame | A first-person walk through a frame, its model, the warehouse behind it and out into the real world. Opens from the Walk the Frame button |
 | Frame size | Where a real frame spends Pigment's 1 MiB frame code limit |
 
 ## Running it
@@ -20,7 +20,7 @@ Some features in the original version used Claude through claude.ai (Ask Claude 
 
 ## Building
 
-`docs/` is generated from the Frame Studio project's source files by a build script that copies the apps and leaves out internal material. Edits to the site are made in the source and rebuilt, not in `docs/` directly.
+`docs/` is generated from the Framecraft project's source files by a build script that copies the apps and leaves out internal material. Edits to the site are made in the source and rebuilt, not in `docs/` directly.
 
 ## Notes
 

@@ -1,4 +1,4 @@
-/* Framecraft — lineage engine.
+/* Live Frame — lineage engine.
    Static analysis of frame code + value fingerprinting of what the frame renders,
    matched against exactly the data the frame was handed through the PigmentSDK. */
 (function () {

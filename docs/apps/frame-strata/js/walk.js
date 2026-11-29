@@ -1,4 +1,4 @@
-/* Framecraft — walk mode: the last stop of the journey. The frame becomes a place you can stand on.
+/* Live Frame — walk mode: the last stop of the journey. The frame becomes a place you can stand on.
    Bars from the frame's month chart are platforms (height = value), each selector item is a floor pad,
    and the KPIs stand as slabs at the back. Everything is built from the data the caller hands in
    (play.js reads it from the current snapshot), so nothing here knows about a particular frame.

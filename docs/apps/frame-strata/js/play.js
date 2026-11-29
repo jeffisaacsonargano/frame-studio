@@ -1,4 +1,4 @@
-/* Framecraft — Studio: playful, optional ways to move through frames.
+/* Live Frame — Studio: playful, optional ways to move through frames.
    Everything here is off by default except the paper ripple, and lives behind the Studio menu:
    - Paper ripple: the frame sheet settles with a short damped wave as it lifts into 3D (view.js draws it).
    - Gallery: a museum of rooms, one per persona; frames hang like paintings; pick one to step into it.
@@ -131,7 +131,7 @@
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Frame gallery');
     el.innerHTML = '<div class="gal-world"><div class="gal-cam">' + rooms.map((r, i) => roomHtml(r, i, frames.filter((f) => f.room === r.id), cur)).join('') + '</div></div>' +
-      '<header class="gal-head"><div><span class="gal-kicker">Framecraft gallery</span><span class="gal-hint">Arrow keys to walk · Esc to leave</span></div><button type="button" class="btn" data-gal="close">Leave the gallery</button></header>' +
+      '<header class="gal-head"><div><span class="gal-kicker">Live Frame gallery</span><span class="gal-hint">Arrow keys to walk · Esc to leave</span></div><button type="button" class="btn" data-gal="close">Leave the gallery</button></header>' +
       '<nav class="gal-nav" aria-label="Rooms"><button type="button" class="gal-arrow" data-gal="prev" aria-label="Previous room">‹</button>' + rooms.map((r, i) => '<button type="button" class="gal-tab" data-room="' + i + '"><b>' + esc(r.persona) + '</b><span>' + esc(r.name) + '</span></button>').join('') + '<button type="button" class="gal-arrow" data-gal="next" aria-label="Next room">›</button></nav>';
     document.body.appendChild(el);
     gallery = { el, rooms, idx: start };
@@ -192,7 +192,7 @@
     g.el.classList.remove('is-open');
     setTimeout(() => g.el.remove(), reduce ? 0 : 420);
   }
-  /* Picking a painting: the camera leans in, the canvas flies to where the frame lives, then Framecraft takes over. */
+  /* Picking a painting: the camera leans in, the canvas flies to where the frame lives, then Live Frame takes over. */
   async function stepInto(btn) {
     if (play.busy) return;
     play.busy = true;
@@ -269,7 +269,7 @@
     const bx = st.left + st.width / 2, by = st.top + st.height / 2;
     book.style.left = bx + 'px'; book.style.top = by + 'px';
     const curName = (frames[ci] || {}).name || '';
-    book.innerHTML = '<div class="fb-spread"><div class="fb-left"><div class="fb-title"><span>Framecraft</span><b>' + esc(curName) + '</b></div></div><div class="fb-right"><div class="fb-page fb-under">' + thumbOf(curKey) + '</div></div></div><div class="fb-caption"></div>';
+    book.innerHTML = '<div class="fb-spread"><div class="fb-left"><div class="fb-title"><span>Live Frame</span><b>' + esc(curName) + '</b></div></div><div class="fb-right"><div class="fb-page fb-under">' + thumbOf(curKey) + '</div></div></div><div class="fb-caption"></div>';
     document.body.appendChild(book);
     // the live frame shrinks into the book
     const fly = flyer(thumbOf(curKey), fr);
@@ -318,12 +318,12 @@
 
   /* ---------- the journey ---------- */
   let journey = null;
-  const STEPS = [   /* the same arc as Frame World: Requirements -> Build -> Decide in the world -> Learn -> Update the frame */
+  const STEPS = [   /* the same arc as Walk the Frame: Requirements -> Build -> Decide in the world -> Learn -> Update the frame */
     { id: 'blocks', kicker: 'I · Requirements', title: 'What the team asked for', text: 'Every block here began as a line someone said: headcount by region, budget by month and country. You are standing on the Pigment blocks those requirements became.' },
     { id: 'deep', kicker: 'II · Build', title: 'Beneath you, the model that was built', text: 'Far below runs Blockflow: every block behind this frame, and every formula that joins them. Proposed items become blocks here.' },
     { id: 'rise', kicker: 'II · Build', title: 'Follow a number upward', text: '' },
     { id: 'frame', kicker: 'III · Decide in the world', title: 'The frame informs, the world decides', text: 'Each column is a month of data standing on the page. It tells you where to look. What you find on a shelf or hear from a customer makes the call.' },
-    { id: 'walk', kicker: 'IV · Learn, V · Update the frame', title: 'Step onto the frame', text: 'Step into Frame World and play the whole loop: requirements, build, decide in the world, learn, and bring the insight back to update the frame.' },
+    { id: 'walk', kicker: 'IV · Learn, V · Update the frame', title: 'Step onto the frame', text: 'Walk the Frame and play the whole loop: requirements, build, decide in the world, learn, and bring the insight back to update the frame.' },
   ];
   async function startJourney() {
     const api = play.api;
@@ -442,7 +442,7 @@
     } else if (STEPS[i].id === 'walk') {
       caption(i);
       let cb = null; try { cb = window.parent !== window ? window.parent.__canvas : null; } catch (e) { cb = null; }
-      if (cb && cb.open) { exitJourney(); cb.open('frame-world', { from: 'Framecraft journey' }); return; }
+      if (cb && cb.open) { exitJourney(); cb.open('frame-world', { from: 'Live Frame journey' }); return; }
       if (!Sculpture.el) Sculpture.build();
       Sculpture.walk();
     }
@@ -586,7 +586,7 @@
       h += '</dl><div class="sc-blocks">' + vals.map((m, k) => {
         const x = r.values[k];
         if (x == null) return '';
-        return '<div class="sc-blk"><div class="sc-blk-h"><span class="bk-ico">' + (S.ICONS.metric) + '</span><b>' + esc(m.name) + '</b><span class="xlinks"><button type="button" class="xlink" data-sc="fx" data-key="' + esc(m.key) + '" title="Open in Formula Studio">ƒx</button><button type="button" class="xlink" data-sc="lineage" data-key="' + esc(m.key) + '">Lineage</button></span></div>' + (m.formula ? '<code>' + esc(m.formula) + '</code>' : m.input ? '<code class="muted">Input metric · no formula</code>' : '') + '</div>';
+        return '<div class="sc-blk"><div class="sc-blk-h"><span class="bk-ico">' + (S.ICONS.metric) + '</span><b>' + esc(m.name) + '</b><span class="xlinks"><button type="button" class="xlink" data-sc="fx" data-key="' + esc(m.key) + '" title="Open in Formula Lens">ƒx</button><button type="button" class="xlink" data-sc="lineage" data-key="' + esc(m.key) + '">Lineage</button></span></div>' + (m.formula ? '<code>' + esc(m.formula) + '</code>' : m.input ? '<code class="muted">Input metric · no formula</code>' : '') + '</div>';
       }).join('') + '</div>';
       card.innerHTML = h;
       card.hidden = false;

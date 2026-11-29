@@ -1,4 +1,4 @@
-/* Framecraft — "How this is calculated", for modelers who don't read JavaScript.
+/* Live Frame — "How this is calculated", for modelers who don't read JavaScript.
    Progressive disclosure in the Inspect pane: plain words first, then the worked numbers,
    the frame code that does it, the same thing as a Pigment formula, and any hardcoded values.
    Also the short "How frames compute" primer. Everything is derived from the snapshot, the
@@ -227,7 +227,7 @@
     const twoBlocks = ['ratio', 'pct', 'diff', 'add'].includes(c.op);
     const rollup = ['sum', 'avg', 'min', 'max', 'count', 'csum', 'weighted'].includes(c.op);
     let why;
-    if (twoBlocks) why = '<b>Better in the model.</b> As a metric it is one source of truth: Boards, other frames and exports all show the same number, access rights on both inputs apply to it, and it is auditable in Formula Studio. The frame would then just display it.';
+    if (twoBlocks) why = '<b>Better in the model.</b> As a metric it is one source of truth: Boards, other frames and exports all show the same number, access rights on both inputs apply to it, and it is auditable in Formula Lens. The frame would then just display it.';
     else if (rollup && c.op !== 'weighted' && c.op !== 'csum') why = '<b>Either works.</b> A display total is fine in the frame, or a View total does it with no formula. Move it into the model if people reuse the total, or if the frame might not receive every row (data sources send at most 1,000 rows per window), which would make a frame total quietly wrong.';
     else if (rollup) why = '<b>Better in the model.</b> Weighted and ratio-of-totals figures are easy to get subtly wrong. As a metric the aggregation is defined once and every report agrees; you can also set it as the metric’s aggregation so totals in Views stay correct.';
     else why = '<b>Better in the model.</b> Period-over-period logic is clearer with an explicit SELECT offset' + (isTime ? '' : ' on an ordered dimension') + ', and it keeps working across fiscal calendars and versions.';

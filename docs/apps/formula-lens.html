@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>/* Pigment Atlas: inherit the host page's runtime when embedded */(function(){try{if(window.parent!==window&&!("claude" in window)){Object.defineProperty(window,"claude",{configurable:true,get:function(){return window.parent.claude}})}}catch(e){}})();</script>
-<title>Formula Studio</title>
+<title>Formula Lens</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -392,7 +392,7 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--chip);padding:1p
 
 <div class="app">
   <header class="top">
-    <div class="brand"><span class="logo" aria-hidden="true" style="width:28px;height:28px;border-radius:7px;background:color-mix(in srgb,#8b5cf6 16%,transparent)"><i style="left:7px;top:7px;width:12px;height:12px;border-radius:2px;background:#c4b5fd"></i><i style="left:10px;top:10px;width:11px;height:11px;border-radius:2px;background:#7c3aed"></i></span><span class="brand-name">Formula Studio</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true" style="width:28px;height:28px;border-radius:7px;background:color-mix(in srgb,#8b5cf6 16%,transparent)"><i style="left:7px;top:7px;width:12px;height:12px;border-radius:2px;background:#c4b5fd"></i><i style="left:10px;top:10px;width:11px;height:11px;border-radius:2px;background:#7c3aed"></i></span><span class="brand-name">Formula Lens</span></div>
     <div class="model"><span class="model-dot" aria-hidden="true"></span><span id="modelName">Sample model</span><button class="ghost-btn" id="modelBtn" type="button">Load model</button><button class="ghost-btn" id="challengeBtn" type="button" aria-pressed="false">Challenges</button></div>
     <label class="block-pick" for="blockSelect"><span>Block</span><select id="blockSelect"></select></label>
     <div class="seg" id="themeSeg" role="group" aria-label="Theme"><button type="button" data-theme-btn="light">Light</button><button type="button" data-theme-btn="dark">Dark</button></div>
@@ -2349,7 +2349,7 @@ function diagnose(err, B, src){
   if (/CurrentValue only works/.test(msg))
     return out('error', 'Context', 'CurrentValue is used outside a filter', '<p><code>CurrentValue</code> means “the value being tested”, so it only exists inside <code>FILTER</code>, <code>SELECT</code> or <code>EXCLUDE</code>.</p>');
   if (/not visualized yet|not supported yet|Unsupported expression|concatenation is not/.test(msg))
-    return out('limit', 'Formula Studio limit', 'Pigment may accept this, but Formula Studio can’t draw it yet', '<p>This is a gap in the explainer, not necessarily an error in the formula. Pigment’s own validator is the final word.</p>');
+    return out('limit', 'Formula Lens limit', 'Pigment may accept this, but Formula Lens can’t draw it yet', '<p>This is a gap in the explainer, not necessarily an error in the formula. Pigment’s own validator is the final word.</p>');
   return out('error', 'Error', 'This formula doesn’t evaluate', '');
 }
 // No error, but the result's dimensions don't match the block: Pigment aligns them silently.
@@ -2428,7 +2428,7 @@ function renderTarget(){
     '<div class="xlinks"><button type="button" class="xlink" data-link="pigment" data-block="' + esc(S.inbound.name) + '">Open in Pigment</button><button type="button" class="xlink" data-link="dismiss-inbound">Dismiss</button></div>';
 }
 
-// ── Frame Studio bridge: quiet links out, deep links in.
+// ── Framecraft bridge: quiet links out, deep links in.
 const canvasBridge = () => { try { return window.parent !== window ? window.parent.__canvas || null : null; } catch (e) { return null; } };
 function blockLinks(B){
   const n = esc(B.name);
@@ -2442,7 +2442,7 @@ function followLink(btn){
   if (kind === 'graphite'){
     if (openGraphite(btn) || !holder) return;
     let gn = holder.querySelector('.xnote'); if (!gn){ gn = document.createElement('span'); gn.className = 'xnote'; holder.appendChild(gn); }
-    gn.textContent = window.parent !== window ? 'Asked Frame Studio to open Graphite on ' + btn.dataset.mod + '.' : 'Graphite opens from here inside Frame Studio.';
+    gn.textContent = window.parent !== window ? 'Asked Framecraft to open Graphite on ' + btn.dataset.mod + '.' : 'Graphite opens from here inside Framecraft.';
     return;
   }
   if (bridge && typeof bridge.open === 'function'){
@@ -2455,7 +2455,7 @@ function followLink(btn){
   if (!holder) return;
   let note = holder.querySelector('.xnote');
   if (!note){ note = document.createElement('span'); note.className = 'xnote'; holder.appendChild(note); }
-  note.textContent = kind === 'pigment' ? 'Links to Pigment blocks will work once the Pigment connector is authorized.' : 'Blockflow opens from here inside Frame Studio.';
+  note.textContent = kind === 'pigment' ? 'Links to Pigment blocks will work once the Pigment connector is authorized.' : 'Blockflow opens from here inside Framecraft.';
 }
 
 // ───────────────────── STAND-INS: step through any block ─────────────────────
@@ -2682,7 +2682,7 @@ function openGraphite(btn){
   let views = null; try { views = window.parent !== window && window.parent.__atlas && window.parent.__atlas.VIEWS; } catch (e) {}
   // Preferred route: the Canvas bridge shows the view and hands the payload to Graphite's __canvasReceive.
   if (bridge && typeof bridge.open === 'function' && Array.isArray(views) && views.includes('graphite')){
-    try { bridge.open('graphite', { from:'Formula Studio', focus }); return true; } catch (e) {}
+    try { bridge.open('graphite', { from:'Formula Lens', focus }); return true; } catch (e) {}
   }
   // Fallback contract for the shell: a named message it can route itself.
   if (window.parent !== window){
@@ -2721,7 +2721,7 @@ function runFormula(src){
   if (S.block && S.block.playground) openPlayground(src, true);
   else { $('formulaView').hidden = false; loadBlock(S.block.name, src); $('formulaView').hidden = true; }
   const cb = canvasBridge();
-  if (S.error && cb && cb.signal) cb.signal('formula-error', { app:'Formula Studio', text:(S.why ? S.why.cat + ': ' + S.why.title : S.error.message), example:S.block.name + ' = ' + src.slice(0, 160) });
+  if (S.error && cb && cb.signal) cb.signal('formula-error', { app:'Formula Lens', text:(S.why ? S.why.cat + ': ' + S.why.title : S.error.message), example:S.block.name + ' = ' + src.slice(0, 160) });
 }
 // Example library: written against the sample model, in real Pigment modifier syntax.
 const EXAMPLES = [
@@ -3882,7 +3882,7 @@ function boot(){
   window.__lens = { S, SETTINGS, PAGE, get M(){ return M; }, scene, camera, controls, renderer,
     async advance(ms){ for (let t = 0; t < ms; t += 16){ CLOCK_OFF += 16; renderFrame(); for (let k = 0; k < 6; k++) await Promise.resolve(); } },
     step: k => playStep(k), show: k => showState(k, 0), play: () => playAll(), load: (n, src) => loadBlock(n, src), playground: src => openPlayground(src), examples: EXAMPLES, challenges: CHALLENGES, check: (i, src) => { CH.i = i; return checkChallenge(src); }, startChallenge, inferShape, cine:CINE };
-  addEventListener('unhandledrejection', e => console.error('Formula Studio:', e.reason));
+  addEventListener('unhandledrejection', e => console.error('Formula Lens:', e.reason));
   wire(); wireExtras();
   SAMPLE = buildSampleJSON();
   setModel(normalizeModel(SAMPLE), true);
