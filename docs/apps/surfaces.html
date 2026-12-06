@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pigment Build Surfaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Framecraft tab: build surfaces. Uses Framecraft cream tokens; data-theme is set by the shell.
+   VOICE: graphics-desk explainer for Pigment builders, confident and practical
+   IDEA: a field guide / route map: three stations, one relay between them
+   PICTURE: two builders on the left, VS Code (the build kit runs here) and Claude Desktop (fast, artifacts),
+            both building blocks into Pigment through the Pigment MCP; Pigment, the end product, on the far right
+   COLOUR and TYPE: Framecraft cream ground, ink; teal = Pigment, claret = VS Code, orange = Claude Desktop; Inter
+   LAYOUT: finding title, full-width relay picture, matrix table, prompt cards, quick-pick rules */
+:root{color-scheme:light dark;
+--bg:light-dark(#F0EBE1,#1F1E1D);--card:light-dark(#FBF8F3,#262624);--ink:light-dark(#1F1E1D,#FAF9F5);--mute:light-dark(#655F55,#B5B3A9);--line:light-dark(#DCD4C5,rgba(250,249,245,.12));
+--pa:light-dark(#0d7680,#3fb5bf);--vs:light-dark(#007ACC,#3794FF);--vsBg:#1E1E1E;--vsInk:#3794FF;--vsBody:#9CDCFE;--cd:light-dark(#c4501c,#f08a52);
+--paT:light-dark(#d3ecee,#123a3e);--vsT:light-dark(#dcebf7,#0f2a40);--cdT:light-dark(#fbdccb,#41230f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:clamp(28px,3.4vw,40px);line-height:1.08;font-weight:700;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:22px;line-height:1.15;font-weight:650;margin:0 0 8px;text-wrap:balance}
+.lede{font-size:17px;max-width:68ch;color:var(--mute);margin:0}
+.fig{margin-top:28px;background:var(--card);border-radius:14px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,150px) minmax(0,1.2fr);grid-template-areas:"vs ar pg" "lk . pg" "cd ac pg";gap:0 8px;align-items:stretch}
+.node{border-radius:14px;color:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:8px;position:relative;box-shadow:0 8px 18px -10px rgba(0,0,0,.35)}
+.node h3{margin:0;font-size:20px;line-height:1.2;font-weight:800}
+.node p{margin:0;font-size:14px;line-height:1.45;opacity:.95}
+.node .tag{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.22);padding:3px 10px;border-radius:99px}
+.n-vs{grid-area:vs;background:var(--vsBg);color:var(--vsBody);box-shadow:0 8px 18px -10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(55,148,255,.25)}
+.n-pg .logo,.n-cd .logo{background:#fff;box-shadow:0 2px 6px -2px rgba(0,0,0,.3)}
+.node .logo svg{width:28px;height:28px}.node.n-pg .logo svg{width:32px;height:32px}
+.lg-s{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#fff}
+.lg-s svg{width:18px;height:18px}
+th.pa .lg-s,th.vs .lg-s,th.cd .lg-s{vertical-align:-8px;margin-right:8px}
+th.vs .lg-s,.rule-vs .lg-s{background:rgba(55,148,255,.14);box-shadow:inset 0 0 0 1px rgba(55,148,255,.35)}
+.lg-l{width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:6px;box-shadow:0 0 0 1px var(--line)}.lg-l svg{width:15px;height:15px}
+.legend .lg-l:first-child{background:var(--vsBg)}
+.rule .rh{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}.rule .rh b{margin:0}
+.n-vs h3{color:var(--vsInk)}.n-vs .tag{background:rgba(55,148,255,.16);color:var(--vsInk)}.n-vs .steps span{background:rgba(55,148,255,.12);color:#4FC1FF}
+.n-vs .logo{color:var(--vsInk);background:rgba(55,148,255,.12);box-shadow:inset 0 0 0 1px rgba(55,148,255,.35)}
+.n-pg{grid-area:pg;background:var(--pa);padding:22px 24px;justify-content:center}
+.n-pg h3{font-size:26px}
+.n-cd{grid-area:cd;background:var(--cd)}
+.n-cd .fast{align-self:flex-start;font-size:12px;font-weight:700;background:#fff;color:var(--cd);padding:3px 10px;border-radius:99px}
+.node .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.steps span{font:500 13px "Roboto Mono",ui-monospace,Menlo,monospace;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:6px}
+.inner{margin-top:6px;background:rgba(255,255,255,.95);color:#123a3e;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45}
+.inner b{display:block;color:var(--pa);font-size:15px}
+:root[data-theme=dark] .inner{background:rgba(0,0,0,.28);color:#e8fbfc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .inner{background:rgba(0,0,0,.28);color:#e8fbfc}}
+.inner small{display:block;margin-top:6px;opacity:.8;font-size:13px}
+.arw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:13px;font-weight:600;color:var(--ink)}
+.arw svg{width:100%;height:28px;overflow:visible}
+.ar{grid-area:ar}.ac{grid-area:ac}
+.lk{grid-area:lk;padding:10px 0;flex-direction:row;gap:10px;justify-content:flex-start;padding-left:24px}
+.lk svg{width:24px;height:44px;flex:none}
+.lk span{text-align:left;font-weight:500;color:var(--mute)}
+.arw span{max-width:22ch}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0;font-size:14px;color:var(--mute)}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:6px;width:100%;margin-top:18px}
+th{font-size:15px;text-align:left;padding:12px 14px;border-radius:10px;color:#fff;font-weight:800}
+th.rowh{background:transparent;color:var(--ink);width:22%}
+th.pa{background:var(--pa)}th.vs{background:var(--vsBg);color:var(--vsInk)}th.vs small{color:var(--vsBody)}th.cd{background:var(--cd)}
+th small{display:block;font-weight:400;opacity:.9;font-size:13px}
+td{vertical-align:top;padding:12px 14px;border-radius:10px;font-size:15px;line-height:1.45;background:var(--card)}
+td.rowh{background:transparent;font-weight:600;padding-left:0}
+td.rowh span{display:block;font-weight:400;color:var(--mute);font-size:14px}
+td.pa{border-top:4px solid var(--pa)}td.vs{border-top:4px solid var(--vs)}td.cd{border-top:4px solid var(--cd)}
+td.best.pa{background:var(--paT)}td.best.vs{background:var(--vsT)}td.best.cd{background:var(--cdT)}
+.fit{display:inline-block;font-size:13px;font-weight:800;padding:2px 9px;border-radius:99px;margin-bottom:6px;white-space:nowrap}
+.f3{background:var(--ink);color:var(--bg)}.f2{border:1.5px solid var(--ink)}.f1{border:1.5px dashed var(--mute);color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:20px}
+.card{background:var(--card);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;border-left:6px solid var(--c)}
+.card h3{margin:0;font-size:17px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+pre{margin:0;white-space:pre-wrap;font:13px/1.5 "Roboto Mono",ui-monospace,Menlo,monospace;background:var(--bg);padding:12px;border-radius:8px}
+button{align-self:flex-start;font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--cd);outline-offset:2px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:20px}
+.rule{padding:18px 20px;border-radius:14px;color:#fff;background:var(--c)}
+.rule b{display:block;font-size:19px;margin-bottom:4px}
+.rule span{font-size:15px;opacity:.95}
+.rule-vs b{color:var(--vsInk)}.rule-vs span{color:var(--vsBody);opacity:1}.rule-vs{box-shadow:inset 0 0 0 1px rgba(55,148,255,.25)}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+@media(max-width:760px){.fig{grid-template-columns:minmax(0,1fr);grid-template-areas:"vs" "ar" "pg" "ac" "cd"}.lk{display:none}.ar svg{transform:rotate(90deg);width:44px}.ac svg{transform:rotate(-90deg);width:44px}.ac{flex-direction:column-reverse}}
+@media(max-width:760px){table,thead,tbody,tr,th,td{display:block}thead{display:none}tr{margin-bottom:18px}td{margin:6px 0}td.rowh{font-size:18px}
+td.pa::before{content:"Pigment AI";color:var(--pa)}td.vs::before{content:"VS Code + Claude";color:var(--vs)}td.cd::before{content:"Claude Desktop";color:var(--cd)}
+td.pa::before,td.vs::before,td.cd::before{display:block;font-weight:800;font-size:14px;margin-bottom:4px}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:8 8;animation:dash 1.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-32}}}
+.shift{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.shift div{background:var(--card);border-radius:14px;padding:18px 20px;border-top:6px solid var(--c)}
+.shift b{display:block;font-size:17px;margin-bottom:6px}
+.shift p{margin:0;color:var(--mute);font-size:15px}
+.hd{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.logo svg{width:24px;height:24px}
+.vsd{background:var(--vsBg)!important;box-shadow:inset 0 0 0 1px rgba(55,148,255,.25)}
+.vsd b,.vsd h3{color:var(--vsInk)}.vsd p{color:var(--vsBody)!important}
+.card.vsd{border-left-color:var(--vsInk)}.shift .vsd{border-top-color:var(--vsInk)}
+.card.vsd pre{background:#252526;color:#9CDCFE}
+.card.vsd button{border-color:var(--vsInk);color:var(--vsInk)}
+.n-pg .logo{width:48px;height:48px;border-radius:12px}.n-pg .logo svg{width:28px;height:28px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="lg-pg" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#3D4BD9"/><path d="M6.5 16.5V12M10.5 16.5V8.5M14.5 16.5v-6M18 16.5V7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="lg-vs" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#1F6FB2"/><path d="M9.5 8 5.5 12l4 4M14.5 8l4 4-4 4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="lg-cd" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#C0653F"/><path d="M6 7.5h12a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6l-3.5 3v-3H6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<section class="band"><div class="wrap">
+<h1>Build from VS Code or Claude Desktop. Pigment is where it lands.</h1>
+<p class="lede">Both build the client's app in Pigment through the same Pigment MCP. Build-kit implementations run in VS Code. Claude Desktop is the fast one: it builds blocks, reads live data back and turns the work into artifacts people can use. Pigment is the end product, and Pigment AI makes small fixes inside it.</p>
+<div class="fig" id="fig" role="img" aria-label="Two ways to build. VS Code, where the build kit runs, and Claude Desktop, which replies fastest and makes artifacts, both build blocks in Pigment through the Pigment MCP. VS Code can also publish its build plan to Claude Desktop as an artifact. Pigment, the end product, is on the right, with Pigment AI inside it for small fixes.">
+  <div class="node n-vs"><span class="tag">Build · Build kit</span><div class="hd"><span class="logo"><svg aria-hidden="true"><use href="#lg-vs"/></svg></span><h3>VS Code + Claude Code</h3></div><p>The build kit runs here. Unzip it, open the folder, and run each phase.</p><div class="steps"><span>/design</span><span>/build</span><span>/test</span></div><p>Agents, skills, Python and git make every build repeatable.</p></div>
+  <div class="arw ar"><svg viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path class="flow" d="M2 14H104" stroke="var(--vs)" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M100 4l16 10-16 10z" fill="var(--vs)"/></svg><span>builds blocks via the Pigment MCP</span></div>
+  <div class="arw lk"><svg viewBox="0 0 24 44" aria-hidden="true"><path class="flow" d="M12 2V32" stroke="var(--cd)" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M3 30l9 12 9-12z" fill="var(--cd)"/></svg><span>publishes the build plan to Desktop as an artifact</span></div>
+  <div class="node n-cd"><div class="tags"><span class="tag">Build · Show</span><span class="fast">Fastest replies</span></div><div class="hd"><span class="logo"><svg aria-hidden="true"><use href="#lg-cd"/></svg></span><h3>Claude Desktop</h3></div><p>Chat with the Pigment connector on and it builds blocks directly: a few metrics, a dimension, a board, or a whole small model.</p><div class="steps"><span>Pigment MCP</span><span>Artifacts</span><span>Connectors</span></div><p>Artifacts turn the plan, the architecture and live Pigment data into small apps people can click through and share.</p></div>
+  <div class="arw ac"><svg viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path class="flow" d="M2 14H104" stroke="var(--cd)" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M100 4l16 10-16 10z" fill="var(--cd)"/></svg><span>builds blocks via the Pigment MCP, and reads live data back</span></div>
+  <div class="node n-pg"><span class="tag">End product</span><div class="hd"><span class="logo"><svg aria-hidden="true"><use href="#lg-pg"/></svg></span><h3>Pigment</h3></div><p>The client's live app: lists, metrics, boards and frames. Everything else exists to get this right.</p>
+    <div class="inner"><b>Pigment AI, inside the app</b>Small fixes, explanations and one new metric, on the board you are looking at.<small>Replies are slower than Claude Desktop today, so keep it to small changes.</small></div></div>
+</div>
+<div class="legend"><span><span class="lg-s lg-l"><svg aria-hidden="true"><use href="#lg-vs"/></svg></span>VS Code + Claude Code (the build kit)</span><span><span class="lg-s lg-l"><svg aria-hidden="true"><use href="#lg-pg"/></svg></span>Pigment, with Pigment AI inside</span><span><span class="lg-s lg-l"><svg aria-hidden="true"><use href="#lg-cd"/></svg></span>Claude Desktop (builds via MCP, plus artifacts)</span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>What has changed</h2>
+<p class="lede">Three things shape the choices below, as of December 2026.</p>
+<div class="shift">
+<div class="vsd" style="--c:var(--vs)"><b>Build-kit implementations run in VS Code</b><p>The build kit comes as a zip from the training. You open it as a folder in VS Code, and its agents, commands and skills run in the Claude Code extension. Every client build starts there.</p></div>
+<div style="--c:var(--pa)"><b>Pigment AI is slower than Claude Desktop</b><p>In our use, each reply from Pigment's in-app AI takes noticeably longer than the same request in Claude Desktop or VS Code. Keep it for small changes on the screen in front of you, and do multi-step work in VS Code.</p></div>
+<div style="--c:var(--cd)"><b>Claude Desktop builds too, and its artifacts are doing more</b><p>With the Pigment connector on, Desktop builds blocks through the same MCP as VS Code, with the fastest replies of the three. Artifacts have grown from single pages into small apps: they read live data through connectors, keep data between visits, and can be shared with a team.</p></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Which surface fits which job</h2>
+<p class="lede">The filled cell is the best fit for that row. Badges: <span class="fit f3">Best</span> <span class="fit f2">Good</span> <span class="fit f1">Stretch</span></p>
+<div class="scroll"><table id="matrix"><thead><tr>
+<th class="rowh">Use case</th>
+<th class="pa"><span class="lg-s"><svg aria-hidden="true"><use href="#lg-pg"/></svg></span>Pigment AI<small>Modeler agent, inside the app; slower replies</small></th>
+<th class="vs"><span class="lg-s"><svg aria-hidden="true"><use href="#lg-vs"/></svg></span>VS Code + Claude<small>Where the build kit runs: Claude Code, files, Python, git</small></th>
+<th class="cd"><span class="lg-s"><svg aria-hidden="true"><use href="#lg-cd"/></svg></span>Claude Desktop<small>Builds via the Pigment MCP; artifacts; fastest replies</small></th>
+</tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>The relay: prompts to copy</h2>
+<p class="lede">Claude Code in VS Code can publish to the same artifacts space you see in Claude Desktop. So the build kit builds in Pigment from VS Code, then you ask for the plan as a page that you open in Desktop.</p>
+<div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Pick a surface in ten seconds</h2>
+<div class="rules">
+<div class="rule rule-vs" style="--c:var(--vsBg)"><div class="rh"><span class="lg-s"><svg aria-hidden="true"><use href="#lg-vs"/></svg></span><b>Running a build-kit implementation, or more than ten blocks?</b></div><span>Use VS Code. The build kit runs there, and its specs, skills, Python and git make the build repeatable for the next client.</span></div>
+<div class="rule" style="--c:var(--pa)"><div class="rh"><span class="lg-s"><svg aria-hidden="true"><use href="#lg-pg"/></svg></span><b>Looking at the model right now?</b></div><span>Use Pigment AI for a quick fix, an explanation or one new metric. It sees the board you are on, but its replies are slower, so keep it small.</span></div>
+<div class="rule" style="--c:var(--cd)"><div class="rh"><span class="lg-s"><svg aria-hidden="true"><use href="#lg-cd"/></svg></span><b>Building a few blocks fast, or does someone need to see it?</b></div><span>Use Claude Desktop. It builds through the same Pigment MCP with the fastest replies, and build plans, architecture maps, demos and decision pages become artifacts that you can share.</span></div>
+</div>
+<p class="note">This is a working guide based on how these tools behave as of December 2026, including the speed comparison, which comes from our own use rather than a benchmark. Features change often, so check the details before you show it to a client.</p>
+</div></section>
+
+<script>
+{
+const R=[
+["Running a build-kit implementation","Design, Build and Test phases for a client",
+ [1,"Not where the build kit runs. Its agents, commands and skills live in VS Code."],
+ [3,"Best. This is where it runs: unzip the build kit, open the folder, and run /design, /build and /test against the client's workspace."],
+ [2,"Good for showing each phase's plan and sign-off pages to the client as artifacts."]],
+["Quick edits in a live model","Fix a formula, add a metric, rename a block",
+ [3,"Best. You are already in the app. For example: \"Add a Gross Margin % metric next to Revenue on this board.\" Expect slower replies than Claude Desktop."],
+ [2,"It works through the Pigment connector, but you have to name the blocks that Pigment AI can see on screen."],
+ [2,"Good. It edits through the Pigment MCP and replies fast. Name the block, for example: \"Add Gross Margin % to the P&L metrics.\""]],
+["Explain or debug what is on screen","Why is this number blank? What feeds this metric?",
+ [3,"Best. It has the context of the open view. For example: \"Why is Q3 headcount blank for EMEA?\""],
+ [2,"Good for tracing dependencies in depth across many blocks, and for writing up the cause."],
+ [2,"Good when you want the lineage drawn as a diagram that you can share."]],
+["Building blocks through the Pigment MCP","Create lists, metrics and boards from a chat",
+ [2,"It builds inside the app, but one step at a time and with slower replies."],
+ [3,"Best for many blocks: the build kit's specs and checklists drive the build."],
+ [3,"Best for a handful of blocks: the same MCP tools, fastest replies, and you can see the result as an artifact."]],
+["Speed of the back-and-forth","How long you wait for each reply",
+ [1,"Slower than Claude Desktop today. Fine for one change, tiring across a long session."],
+ [2,"Good. Long builds run step by step, and you review at each phase gate."],
+ [3,"Best. The fastest way to iterate on a plan, a page or an explanation."]],
+["Greenfield app from a spec","Lists, metrics, calendar and boards in one pass",
+ [1,"A stretch. It is slow and hard to steer across dozens of blocks."],
+ [3,"Best. The spec file, Pigment skills, MCP tools and a checklist in the repo mean you can rerun the build in each client sandbox."],
+ [2,"Good for a small model: it builds the blocks through the Pigment MCP, fast. For a full client implementation, run the build kit in VS Code."]],
+["Data prep and scripting","CSV cleanup, mapping tables, API pulls, test data",
+ [1,"Not the right tool. Bring the clean data into Pigment instead."],
+ [3,"Best. You get Python, pandas, notebooks, linting and debuggers. For example: reshape an ERP extract into a Pigment import file."],
+ [2,"Good for analysis you run once, with a chart. It is weaker for scripts that you keep."]],
+["Visual build plans and explainers","Architecture maps, phase plans, matrices like this one",
+ [1,"Boards show data, not the plan for the build."],
+ [2,"VS Code can write the plan and then publish it to Desktop as an artifact. That is the relay."],
+ [3,"Best. Artifacts are now small apps: interactive, shareable, and able to read live data through connectors. You see them right away in the rich UI."]],
+["Reusable kit and version control","Skills, CLAUDE.md, client templates, PR review",
+ [1,"Changes live in the app's history, not in a repo."],
+ [3,"Best. Git, branches, diffs and a shared partner kit mean every build can be traced."],
+ [1,"Projects hold context, but it is not under version control."]],
+["Custom Frames (JS visuals in Pigment)","Bespoke charts and widgets from the PigmentSDK",
+ [2,"Good for placing the Frame and wiring it to the model's data."],
+ [3,"Best for writing and debugging the Frame code."],
+ [2,"Good for prototyping the visual as an artifact first, then porting it."]],
+["Audits and multi-app work","Health checks, Hub-and-spoke, performance",
+ [2,"Good within one application."],
+ [3,"Best. It scripts checks across apps and saves the findings as files."],
+ [2,"Good for turning the findings into a readable report for the client."]],
+["Client demos and reviews","Walkthroughs, sign-off, steering meetings",
+ [3,"Best for the product itself. The boards are the demo."],
+ [1,"Not something you show in front of a client."],
+ [3,"Best for the story around the demo: the plan, the decisions and what happens next."]]
+];
+const lbl=["","Stretch","Good","Best"],cls=["pa","vs","cd"];
+document.querySelector('#matrix tbody').innerHTML=R.map(r=>`<tr><td class="rowh">${r[0]}<span>${r[1]}</span></td>${[2,3,4].map((k,i)=>`<td class="${cls[i]}${r[k][0]===3?' best':''}"><span class="fit f${r[k][0]}">${lbl[r[k][0]]}</span><br>${r[k][1]}</td>`).join('')}</tr>`).join('');
+
+const C=[
+["var(--vs)","1. Build in Pigment from VS Code","Run it in the Claude Code panel, in the build kit folder, with the Pigment connector on.","/build UC1. Build the Workforce Planning use case from the signed-off Design Document into the sandbox workspace, phase by phase: calendar, dimensions, metrics, then boards. Stop for my approval after each phase."],
+["var(--cd)","2. Send the plan to Claude Desktop","Run it in the same VS Code session. The artifact then shows up in Claude Desktop.","Publish a Claude artifact that shows this build plan as a colourful visual: one swimlane per phase, every list and metric we are creating, the dependencies between them, and what is done vs pending. I'll open it in Claude Desktop."],
+["var(--cd)","Or build straight from Claude Desktop","Run it in Claude Desktop with the Pigment connector on. Good for a small model or a few blocks.","In the sandbox workspace, create a Headcount metric by Department and Month, a Hiring Plan input metric on the same dimensions, and a Total Headcount metric that adds them. Then publish an artifact that shows the three metrics and their live values."],
+["var(--pa)","3. Refine in place with Pigment AI","Run it in Pigment while you look at the board.","On this board, add a variance column for Budget vs Forecast headcount, format it as a percentage, and highlight negatives in red."]
+];
+document.getElementById('cards').innerHTML=C.map((c,i)=>`<div class="card${c[0]==='var(--vs)'?' vsd':''}" style="--c:${c[0]}"><h3>${c[1]}</h3><p>${c[2]}</p><pre id="p${i}">${c[3]}</pre><button data-i="${i}">Copy prompt</button></div>`).join('');
+document.getElementById('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ navigator.clipboard.writeText(document.getElementById('p'+b.dataset.i).textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy prompt',1500)}).catch(()=>{b.textContent='Select and copy'})});
+
+
+}
+</script>
+</body>
+</html>

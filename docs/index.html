@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: fixed left rail of tabs; each tab is a full workspace. Learn tabs pair an explorer (tree / swatch map) with a detail pane; embedded apps fill the workspace edge to edge. */
 :root {
@@ -23,9 +23,9 @@
   --ok: #2F6B3F; --warn: #8A5600; --bad: #A8322B;
   --l-js: #C9971A; --l-css: #3F7FB0; --l-html: #C2603E; --l-py: #5A8A55; --l-md: #8A6DB5; --l-json: #9A9284; --l-other: #C4BBAB;
   --shadow: 0 1px 2px rgba(31,30,29,.06), 0 8px 24px -12px rgba(61,48,32,.20);
-  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; /* Pigment's own UI face */
   --f-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --f-mono: "Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; /* Pigment's formula editor face */
   --rail: 232px;
   /* Pigment's own light grey UI: marks the tab and strip that show live Pigment frames */
   --pg-bg: #F0F1F3; --pg-line: #E3E5E9; --pg-ink: #4B5160;
@@ -85,6 +85,10 @@ code, .mono { font-family: var(--f-mono); font-size: .92em; }
 .main { min-width: 0; min-height: 0; position: relative; }
 .view { position: absolute; inset: 0; overflow-y: auto; padding-right: env(safe-area-inset-right, 0px); }
 .view.app-view { overflow: hidden; display: flex; flex-direction: column; }
+.app-bar [data-reload] + [data-full] { margin-left: 0; }
+.app-bar [data-full] { height: 30px; padding-block: 0; }
+.app-view.app-max { position: fixed; inset: 0; z-index: 9999; background: var(--bg); }
+.app-view:fullscreen { background: var(--bg); }
 .page { max-width: 1240px; margin: 0 auto; padding: 28px 28px 64px; display: flex; flex-direction: column; gap: 28px; }
 .page-head { display: flex; flex-direction: column; gap: 8px; }
 .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
@@ -404,6 +408,28 @@ details.assume[open] summary { margin-bottom: 8px; }
 .prow .ln { font-size: 11px; color: var(--faint); width: 44px; text-align: right; font-variant-numeric: tabular-nums; flex: none; }
 .pdot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .ghead .gsub { font-weight: 400; color: var(--faint); font-size: 11.5px; margin-left: 6px; }
+/* the skills list as a tree: group headers read as folders, skills hang off a guide line beneath them */
+#pList > ul { padding-left: 0; }
+#pList > ul > li + li { margin-top: 4px; }
+#pList .ghead { padding: 5px 8px; background: var(--sunk); border-radius: 6px; }
+#pList .ghead .nm { font-weight: 600; color: var(--ink); }
+#pList .ghead .ct { font-weight: 600; color: var(--muted); }
+#pList li > ul { margin: 2px 0 4px 13px; padding-left: 0; border-left: 1px solid var(--line); }
+#pList li > ul > li { position: relative; }
+#pList li > ul > li::before { content: ""; position: absolute; left: 0; top: 50%; width: 10px; border-top: 1px solid var(--line); }
+#pList .prow { padding-left: 14px; }
+#pList .prow .pdot { width: 7px; height: 7px; }
+/* GitHub repo card on the plugin tab */
+.gh-repo { display: flex; align-items: center; gap: 16px; padding: 16px 20px; margin-top: 16px; color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.gh-repo:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(31,30,29,.08); }
+.gh-mark { width: 44px; height: 44px; flex: none; border-radius: 10px; background: var(--ink); color: var(--surface); display: grid; place-items: center; }
+.gh-mark svg { width: 26px; height: 26px; }
+.gh-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.gh-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.gh-txt b { font-size: 17px; font-weight: 600; color: var(--ink); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.gh-sub { font-size: 13px; color: var(--muted); }
+.gh-go { flex: none; }
+@media (max-width: 640px) { .gh-repo { flex-wrap: wrap; } .gh-go { width: 100%; justify-content: center; } }
 
 /* ---------- portfolio matrix ---------- */
 table.matrix td { vertical-align: middle; }
@@ -792,6 +818,10 @@ table.matrix td:last-child { min-width: 110px; }
 
 
     <!-- ===================== APPS ===================== -->
+    <section class="view app-view" id="view-starter-kit" hidden data-src="apps/starter-kit.html">
+      <div class="app-bar"><b>Starter kit</b><span>Help a finance team build its own Claude tools: a five-step walkthrough, a shared Tracker and Ask Claude</span><button class="btn" type="button" data-reload>Reload</button></div>
+      <div class="loading">Loading the starter kit…</div>
+    </section>
     <section class="view app-view" id="view-vision" hidden data-src="apps/vision.html">
       <div class="app-bar"><b>The vision</b><span>Planning at the frontier: a calculation engine you can defend, and an experience you want to explore.</span><button class="btn" type="button" data-reload>Reload</button></div>
       <div class="loading">Loading the vision…</div>
@@ -799,6 +829,10 @@ table.matrix td:last-child { min-width: 110px; }
     <section class="view app-view" id="view-decision" hidden data-src="apps/decision.html">
       <div class="app-bar"><b>Decision Frame</b><span>A frame shaped around one decision, its context, and the way you think and feel about it.</span><button class="btn" type="button" data-reload>Reload</button></div>
       <div class="loading">Loading the decision frame…</div>
+    </section>
+    <section class="view app-view" id="view-data-stack" hidden data-src="apps/data-stack.html">
+      <div class="app-bar"><b>Data underlayer</b><span>Snowflake, dbt and DuckDB: what happens to a number before it reaches Pigment.</span><button class="btn" type="button" data-reload>Reload</button></div>
+      <div class="loading">Loading the data underlayer…</div>
     </section>
     <section class="view app-view" id="view-stakeholders" hidden data-src="apps/stakeholders.html">
       <div class="app-bar"><b>Stakeholders</b><span>Every group a decision touches, not just shareholders.</span><button class="btn" type="button" data-reload>Reload</button></div>
@@ -820,6 +854,14 @@ table.matrix td:last-child { min-width: 110px; }
       <div class="app-bar"><b>Formula Lens</b><span>Animated explainer for how BY, REMOVE, ADD, SELECT and FILTER reshape a Pigment formula</span><button class="btn" type="button" data-reload>Reload</button></div>
       <div class="loading">Loading Formula Lens…</div>
     </section>
+    <section class="view app-view" id="view-blueline" hidden data-src="apps/blueline.html">
+      <div class="app-bar"><b>Blueline</b><span>A Pigment model as an architect's drawing set: plan, axonometric, section and schedule. Sample model.</span><button class="btn" type="button" data-reload>Reload</button></div>
+      <div class="loading">Loading Blueline…</div>
+    </section>
+    <section class="view app-view" id="view-formula-stats" hidden data-src="apps/formula-stats.html">
+      <div class="app-bar"><b>Formula stats</b><span>How modifiers, functions and dimensions are used across a model, where each block is used, and what it costs. Sample models, simulated timings.</span><button class="btn" type="button" data-reload>Reload</button></div>
+      <div class="loading">Loading Formula stats…</div>
+    </section>
     <section class="view app-view" id="view-blockflow" hidden data-src="apps/blockflow.html">
       <div class="app-bar"><b>Blockflow</b><span>Data-flow map of a Pigment model, from concept to every block, with build plans played step by step</span><button class="btn" type="button" data-reload>Reload</button></div>
       <div class="loading">Loading Blockflow…</div>
@@ -836,12 +878,16 @@ table.matrix td:last-child { min-width: 110px; }
       <div class="app-bar"><b>Frame size</b><span>Admin: how much of the 1 MiB Pigment limit each part of the frame uses, and what to trim first</span><button class="btn" type="button" data-reload>Reload</button></div>
       <div class="loading">Loading the size budget&hellip;</div>
     </section>
+    <section class="view app-view" id="view-surfaces" hidden data-src="apps/surfaces.html">
+      <div class="app-bar"><b>Build surfaces</b><span>When to build with Pigment AI, VS Code + Claude, or Claude Desktop, and how to relay a build between them</span><button class="btn" type="button" data-reload>Reload</button></div>
+      <div class="loading">Loading Build surfaces…</div>
+    </section>
   </main>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
-<script src="atlas.js"></script>
+<script src="atlas.js?v=19"></script>
 <script src="bridge.js"></script>
 <script src="demo.js"></script>
 

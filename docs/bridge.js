@@ -12,7 +12,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const TARGET_VIEW = { 'formula-studio': 'formula-lens', blockflow: 'blockflow', 'frame-strata': 'frame-strata', framecraft: 'frame-strata', 'live-frame': 'frame-strata', 'formula-lens': 'formula-lens', 'frame-world': 'frame-world', 'walk-the-frame': 'frame-world', engine: 'graphite', frames: 'pigment-frames' };
-  const APP_NAME = { whiteboard: 'Whiteboard', vision: 'The vision', 'formula-lens': 'Formula Lens', blockflow: 'Blockflow', 'frame-strata': 'Live Frame', graphite: 'Graphite', lumina: 'Lumina frame', 'pigment-frames': 'Pigment Frames', 'frame-matrix': 'Frame vs Studio', 'frame-world': 'Walk the Frame', 'frame-size': 'Frame size', decision: 'Decision Frame', stakeholders: 'Stakeholders', beliefs: 'Beliefs', attention: 'Attention' };
+  const APP_NAME = { whiteboard: 'Whiteboard', vision: 'The vision', 'formula-lens': 'Formula Lens', blockflow: 'Blockflow', 'frame-strata': 'Live Frame', graphite: 'Graphite', lumina: 'Lumina frame', 'pigment-frames': 'Pigment Frames', 'frame-matrix': 'Frame vs Framecraft', 'frame-world': 'Walk the Frame', 'frame-size': 'Frame size', decision: 'Decision Frame', stakeholders: 'Stakeholders', 'data-stack': 'Data underlayer', beliefs: 'Beliefs', attention: 'Attention' };
 
   /* ---------- toast ---------- */
   const toastEl = document.createElement('div');
@@ -277,7 +277,7 @@
      Every app bar has an Improve button. A note is saved with the app and the block in focus to the shared
      'improve' collection in this artifact's database. Claude reads that collection (ArtifactData), works
      through the notes, and writes each one's status and a reply back, which shows here. */
-  const APP_OF_VIEW = { 'formula-lens': 'Formula Lens', blockflow: 'Blockflow', 'frame-strata': 'Live Frame', lumina: 'Lumina frame', graphite: 'Graphite', 'pigment-frames': 'Pigment Frames', 'frame-matrix': 'Frame vs Studio' };
+  const APP_OF_VIEW = { 'formula-lens': 'Formula Lens', blockflow: 'Blockflow', 'frame-strata': 'Live Frame', lumina: 'Lumina frame', graphite: 'Graphite', 'pigment-frames': 'Pigment Frames', 'frame-matrix': 'Frame vs Framecraft' };
   const IMP_STATUS = { new: 'New', planned: 'Planned', doing: 'In progress', done: 'Done', declined: 'Not doing' };
   let impDb = null, impUser = null, impReady = null, impNotes = [], impUnsub = null, impProps = [], sigDocs = [];
   const impLocal = { get() { try { return JSON.parse(localStorage.getItem('canvas:improve') || '[]'); } catch (e) { return []; } }, set(v) { try { localStorage.setItem('canvas:improve', JSON.stringify(v)); } catch (e) {} } };

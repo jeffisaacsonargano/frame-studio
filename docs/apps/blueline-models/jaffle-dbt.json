@@ -1,0 +1,377 @@
+{
+ "note": "Read from a local dbt build of Jaffle Shop (dbt Labs demo) (dbt 1.10.23, DuckDB). Seeds that load the sources ran in a separate dbt seed step.",
+ "run": {
+  "at": "2026-12-05T15:29:44.874889Z",
+  "len": 3.622,
+  "status": {
+   "success": 19,
+   "pass": 30,
+   "no-op": 3
+  },
+  "cmd": "dbt build"
+ },
+ "nodes": {
+  "src_raw_customers": {
+   "s": 0.33,
+   "e": 0.992,
+   "st": "success",
+   "layer": "seed",
+   "tests": []
+  },
+  "src_raw_orders": {
+   "s": 0.812,
+   "e": 2.801,
+   "st": "success",
+   "layer": "seed",
+   "tests": []
+  },
+  "src_raw_items": {
+   "s": 0.342,
+   "e": 1.228,
+   "st": "success",
+   "layer": "seed",
+   "tests": []
+  },
+  "src_raw_stores": {
+   "s": 1.253,
+   "e": 2.095,
+   "st": "success",
+   "layer": "seed",
+   "tests": []
+  },
+  "src_raw_products": {
+   "s": 1.206,
+   "e": 2.044,
+   "st": "success",
+   "layer": "seed",
+   "tests": []
+  },
+  "src_raw_supplies": {
+   "s": 1.629,
+   "e": 2.495,
+   "st": "success",
+   "layer": "seed",
+   "tests": []
+  },
+  "stg_products": {
+   "s": 0.246,
+   "e": 0.311,
+   "st": "success",
+   "layer": "staging",
+   "tests": [
+    [
+     "not_null_stg_products_product_id",
+     "pass",
+     0,
+     "product_id"
+    ],
+    [
+     "unique_stg_products_product_id",
+     "pass",
+     0,
+     "product_id"
+    ]
+   ]
+  },
+  "stg_customers": {
+   "s": 0.038,
+   "e": 0.207,
+   "st": "success",
+   "layer": "staging",
+   "tests": [
+    [
+     "not_null_stg_customers_customer_id",
+     "pass",
+     0,
+     "customer_id"
+    ],
+    [
+     "relationships_orders_customer_id__customer_id__ref_stg_customers_",
+     "pass",
+     0,
+     "customer_id"
+    ],
+    [
+     "unique_stg_customers_customer_id",
+     "pass",
+     0,
+     "customer_id"
+    ]
+   ]
+  },
+  "stg_supplies": {
+   "s": 0.301,
+   "e": 0.797,
+   "st": "success",
+   "layer": "staging",
+   "tests": [
+    [
+     "not_null_stg_supplies_supply_uuid",
+     "pass",
+     0,
+     "supply_uuid"
+    ],
+    [
+     "unique_stg_supplies_supply_uuid",
+     "pass",
+     0,
+     "supply_uuid"
+    ]
+   ]
+  },
+  "stg_orders": {
+   "s": 0.243,
+   "e": 0.313,
+   "st": "success",
+   "layer": "staging",
+   "tests": [
+    [
+     "dbt_utils_expression_is_true_stg_orders_order_total_tax_paid_subtotal",
+     "pass",
+     0,
+     ""
+    ],
+    [
+     "not_null_stg_orders_order_id",
+     "pass",
+     0,
+     "order_id"
+    ],
+    [
+     "relationships_stg_order_items_order_id__order_id__ref_stg_orders_",
+     "pass",
+     0,
+     "order_id"
+    ],
+    [
+     "unique_stg_orders_order_id",
+     "pass",
+     0,
+     "order_id"
+    ]
+   ]
+  },
+  "stg_order_items": {
+   "s": 0.061,
+   "e": 0.208,
+   "st": "success",
+   "layer": "staging",
+   "tests": [
+    [
+     "not_null_stg_order_items_order_id",
+     "pass",
+     0,
+     "order_id"
+    ],
+    [
+     "not_null_stg_order_items_order_item_id",
+     "pass",
+     0,
+     "order_item_id"
+    ],
+    [
+     "relationships_stg_order_items_order_id__order_id__ref_stg_orders_",
+     "pass",
+     0,
+     "order_id"
+    ],
+    [
+     "unique_stg_order_items_order_item_id",
+     "pass",
+     0,
+     "order_item_id"
+    ]
+   ]
+  },
+  "stg_locations": {
+   "s": 0.327,
+   "e": 0.897,
+   "st": "success",
+   "layer": "staging",
+   "tests": [
+    [
+     "not_null_stg_locations_location_id",
+     "pass",
+     0,
+     "location_id"
+    ],
+    [
+     "test_does_location_opened_at_trunc_to_date",
+     "pass",
+     0,
+     ""
+    ],
+    [
+     "unique_stg_locations_location_id",
+     "pass",
+     0,
+     "location_id"
+    ]
+   ]
+  },
+  "supplies": {
+   "s": 2.975,
+   "e": 3.03,
+   "st": "success",
+   "layer": "marts",
+   "tests": []
+  },
+  "products": {
+   "s": 2.879,
+   "e": 2.998,
+   "st": "success",
+   "layer": "marts",
+   "tests": []
+  },
+  "customers": {
+   "s": 3.546,
+   "e": 3.57,
+   "st": "success",
+   "layer": "marts",
+   "tests": [
+    [
+     "accepted_values_customers_customer_type__new__returning",
+     "pass",
+     0,
+     "customer_type"
+    ],
+    [
+     "dbt_utils_expression_is_true_customers_lifetime_spend_pretax_lifetime_tax_paid_lifetime_spend",
+     "pass",
+     0,
+     ""
+    ],
+    [
+     "not_null_customers_customer_id",
+     "pass",
+     0,
+     "customer_id"
+    ],
+    [
+     "unique_customers_customer_id",
+     "pass",
+     0,
+     "customer_id"
+    ]
+   ]
+  },
+  "orders": {
+   "s": 3.38,
+   "e": 3.457,
+   "st": "success",
+   "layer": "marts",
+   "tests": [
+    [
+     "dbt_utils_expression_is_true_orders_order_items_subtotal_subtotal",
+     "pass",
+     0,
+     ""
+    ],
+    [
+     "dbt_utils_expression_is_true_orders_order_total_subtotal_tax_paid",
+     "pass",
+     0,
+     ""
+    ],
+    [
+     "not_null_orders_order_id",
+     "pass",
+     0,
+     "order_id"
+    ],
+    [
+     "relationships_order_items_order_id__order_id__ref_orders_",
+     "pass",
+     0,
+     "order_id"
+    ],
+    [
+     "relationships_orders_customer_id__customer_id__ref_stg_customers_",
+     "pass",
+     0,
+     "customer_id"
+    ],
+    [
+     "test_order_items_compute_to_bools_correctly",
+     "pass",
+     0,
+     ""
+    ],
+    [
+     "unique_orders_order_id",
+     "pass",
+     0,
+     "order_id"
+    ]
+   ]
+  },
+  "metricflow_time_spine": {
+   "s": 0.077,
+   "e": 0.27,
+   "st": "success",
+   "layer": "marts",
+   "tests": []
+  },
+  "order_items": {
+   "s": 3.07,
+   "e": 3.282,
+   "st": "success",
+   "layer": "marts",
+   "tests": [
+    [
+     "not_null_order_items_order_item_id",
+     "pass",
+     0,
+     "order_item_id"
+    ],
+    [
+     "relationships_order_items_order_id__order_id__ref_orders_",
+     "pass",
+     0,
+     "order_id"
+    ],
+    [
+     "test_supply_costs_sum_correctly",
+     "pass",
+     0,
+     ""
+    ],
+    [
+     "unique_order_items_order_item_id",
+     "pass",
+     0,
+     "order_item_id"
+    ]
+   ]
+  },
+  "locations": {
+   "s": 3.008,
+   "e": 3.049,
+   "st": "success",
+   "layer": "marts",
+   "tests": []
+  },
+  "sq_customer_order_metrics": {
+   "s": 3.578,
+   "e": 3.578,
+   "st": "no-op",
+   "layer": "marts",
+   "tests": []
+  },
+  "sq_order_metrics": {
+   "s": 3.464,
+   "e": 3.464,
+   "st": "no-op",
+   "layer": "marts",
+   "tests": []
+  },
+  "sq_revenue_metrics": {
+   "s": 3.287,
+   "e": 3.287,
+   "st": "no-op",
+   "layer": "marts",
+   "tests": []
+  }
+ },
+ "exposures": []
+}

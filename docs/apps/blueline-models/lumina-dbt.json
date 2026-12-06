@@ -1,0 +1,362 @@
+{
+ "note": "Read from a local dbt build of the sample Lumina warehouse (dbt 1.10.23, DuckDB). The data is made up; the lineage, tests and timings are real dbt output.",
+ "run": {
+  "at": "2026-12-05T15:14:07.153309Z",
+  "len": 1.178,
+  "status": {
+   "success": 20,
+   "pass": 25,
+   "no-op": 2,
+   "warn": 1
+  },
+  "cmd": "dbt build"
+ },
+ "nodes": {
+  "stg_customers": {
+   "s": 0.563,
+   "e": 0.645,
+   "st": "success",
+   "layer": "staging",
+   "tests": [
+    [
+     "not_null_stg_netsuite__customers_customer_id",
+     "pass",
+     0,
+     "customer_id"
+    ],
+    [
+     "unique_stg_netsuite__customers_customer_id",
+     "pass",
+     0,
+     "customer_id"
+    ]
+   ]
+  },
+  "stg_currency_rates": {
+   "s": 0.443,
+   "e": 0.534,
+   "st": "success",
+   "layer": "staging",
+   "tests": []
+  },
+  "stg_transaction_lines": {
+   "s": 0.675,
+   "e": 0.745,
+   "st": "success",
+   "layer": "staging",
+   "tests": [
+    [
+     "accepted_values_stg_netsuite__transaction_lines_channel__Direct__Retail__Marketplace",
+     "pass",
+     0,
+     "channel"
+    ]
+   ]
+  },
+  "stg_campaigns": {
+   "s": 0.478,
+   "e": 0.555,
+   "st": "success",
+   "layer": "staging",
+   "tests": []
+  },
+  "stg_subsidiaries": {
+   "s": 0.551,
+   "e": 0.635,
+   "st": "success",
+   "layer": "staging",
+   "tests": []
+  },
+  "stg_items": {
+   "s": 0.58,
+   "e": 0.663,
+   "st": "success",
+   "layer": "staging",
+   "tests": []
+  },
+  "m_prod": {
+   "s": 0.779,
+   "e": 0.858,
+   "st": "success",
+   "layer": "marts",
+   "tests": [
+    [
+     "assert_launch_month_matches_first_sale",
+     "warn",
+     1,
+     ""
+    ],
+    [
+     "not_null_dim_product_product_id",
+     "pass",
+     0,
+     "product_id"
+    ],
+    [
+     "relationships_fct_net_revenue_product_id__product_id__ref_dim_product_",
+     "pass",
+     0,
+     "product_id"
+    ],
+    [
+     "unique_dim_product_product_id",
+     "pass",
+     0,
+     "product_id"
+    ]
+   ]
+  },
+  "m_fx": {
+   "s": 0.619,
+   "e": 0.732,
+   "st": "success",
+   "layer": "marts",
+   "tests": [
+    [
+     "assert_fx_one_rate_per_currency_month",
+     "pass",
+     0,
+     ""
+    ]
+   ]
+  },
+  "m_ctry": {
+   "s": 0.691,
+   "e": 0.785,
+   "st": "success",
+   "layer": "marts",
+   "tests": [
+    [
+     "not_null_dim_country_country",
+     "pass",
+     0,
+     "country"
+    ],
+    [
+     "not_null_dim_country_region",
+     "pass",
+     0,
+     "region"
+    ],
+    [
+     "relationships_fct_net_revenue_country__country__ref_dim_country_",
+     "pass",
+     0,
+     "country"
+    ],
+    [
+     "unique_dim_country_country",
+     "pass",
+     0,
+     "country"
+    ]
+   ]
+  },
+  "m_camp": {
+   "s": 0.658,
+   "e": 0.748,
+   "st": "success",
+   "layer": "marts",
+   "tests": [
+    [
+     "not_null_dim_campaign_campaign",
+     "pass",
+     0,
+     "campaign"
+    ],
+    [
+     "unique_dim_campaign_campaign",
+     "pass",
+     0,
+     "campaign"
+    ]
+   ]
+  },
+  "m_chan": {
+   "s": 0.962,
+   "e": 1.034,
+   "st": "success",
+   "layer": "marts",
+   "tests": [
+    [
+     "not_null_dim_channel_channel",
+     "pass",
+     0,
+     "channel"
+    ],
+    [
+     "unique_dim_channel_channel",
+     "pass",
+     0,
+     "channel"
+    ]
+   ]
+  },
+  "m_rev": {
+   "s": 1.075,
+   "e": 1.108,
+   "st": "success",
+   "layer": "marts",
+   "tests": [
+    [
+     "assert_launch_month_matches_first_sale",
+     "warn",
+     1,
+     ""
+    ],
+    [
+     "not_null_fct_net_revenue_net_usd",
+     "pass",
+     0,
+     "net_usd"
+    ],
+    [
+     "not_null_fct_net_revenue_product_id",
+     "pass",
+     0,
+     "product_id"
+    ],
+    [
+     "relationships_fct_net_revenue_country__country__ref_dim_country_",
+     "pass",
+     0,
+     "country"
+    ],
+    [
+     "relationships_fct_net_revenue_product_id__product_id__ref_dim_product_",
+     "pass",
+     0,
+     "product_id"
+    ]
+   ]
+  },
+  "int_revenue_lines": {
+   "s": 0.978,
+   "e": 1.03,
+   "st": "success",
+   "layer": "intermediate",
+   "tests": [
+    [
+     "not_null_int_revenue_lines_currency",
+     "pass",
+     0,
+     "currency"
+    ]
+   ]
+  },
+  "raw_cust": {
+   "s": 0.045,
+   "e": 0.154,
+   "st": "success",
+   "layer": "seed",
+   "tests": [
+    [
+     "not_null_customers_id",
+     "pass",
+     0,
+     "id"
+    ],
+    [
+     "unique_customers_id",
+     "pass",
+     0,
+     "id"
+    ]
+   ]
+  },
+  "country_regions": {
+   "s": 0.012,
+   "e": 0.155,
+   "st": "success",
+   "layer": "ref",
+   "tests": [
+    [
+     "not_null_country_regions_country",
+     "pass",
+     0,
+     "country"
+    ],
+    [
+     "unique_country_regions_country",
+     "pass",
+     0,
+     "country"
+    ]
+   ]
+  },
+  "raw_tl": {
+   "s": 0.19,
+   "e": 0.424,
+   "st": "success",
+   "layer": "seed",
+   "tests": [
+    [
+     "not_null_transaction_lines_transaction",
+     "pass",
+     0,
+     "transaction"
+    ]
+   ]
+  },
+  "raw_sub": {
+   "s": 0.185,
+   "e": 0.353,
+   "st": "success",
+   "layer": "seed",
+   "tests": []
+  },
+  "raw_item": {
+   "s": 0.168,
+   "e": 0.353,
+   "st": "success",
+   "layer": "seed",
+   "tests": [
+    [
+     "not_null_items_itemid",
+     "pass",
+     0,
+     "itemid"
+    ],
+    [
+     "unique_items_itemid",
+     "pass",
+     0,
+     "itemid"
+    ]
+   ]
+  },
+  "raw_camp": {
+   "s": 0.0,
+   "e": 0.154,
+   "st": "success",
+   "layer": "seed",
+   "tests": []
+  },
+  "raw_fx": {
+   "s": 0.015,
+   "e": 0.158,
+   "st": "success",
+   "layer": "seed",
+   "tests": []
+  }
+ },
+ "exposures": [
+  {
+   "n": "Pigment Sales Actuals import",
+   "id": "tSales",
+   "from": [
+    "m_rev"
+   ]
+  },
+  {
+   "n": "Pigment dimension refresh",
+   "id": "",
+   "from": [
+    "m_prod",
+    "m_ctry",
+    "m_chan",
+    "m_camp"
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumina Frame</title><style>html,body{margin:0;height:100%;background:#F0EBE1}#app{position:relative;width:100%;height:100%}</style></head><body><div id="app"></div><script>window.__DEV_CONFIG={};</script><script>window.__lumAsk=function(prompt){var sig=function(k,d){try{var c=window.parent!==window&&window.parent.__canvas;if(c&&c.signal)c.signal(k,d);}catch(e){}};var q=(String(prompt).match(/QUESTION: ([^\n]*)/)||[])[1]||"";if(q)sig("ask",{app:"Lumina frame",text:q});var fail=function(e){if(!/not_granted/.test(String(e&&(e.code||e.message)||e)))sig("ask-failed",{app:"Lumina frame",text:q||"(question)",example:String(e&&(e.code||e.message)||e)});throw e;};var host=null;try{host=window.parent!==window&&window.parent.claude?window.parent.claude:window.claude;}catch(e){}if(!host||typeof host.use!=="function")return Promise.reject(new Error("Claude is not available here")).catch(fail);return host.use("sample").then(function(s){if(!s)throw new Error("Claude is not available here");return s(prompt);}).catch(fail);};</script><script>/* Sample data for previewing the Palette (Lumina Revenue Outlook) frame locally.
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumina Frame</title><style>html,body{margin:0;height:100%;background:#F0EBE1}#app{position:relative;width:100%;height:100%}</style></head><body><div id="app"></div><script>window.__DEV_CONFIG={};</script><script>window.__lumAsk=function(prompt){var sig=function(k,d){try{var c=window.parent!==window&&window.parent.__canvas;if(c&&c.signal)c.signal(k,d);}catch(e){}};var q=(String(prompt).match(/QUESTION: ([^\n]*)/)||[])[1]||"";if(q)sig("ask",{app:"Lumina frame",text:q});var fail=function(e){if(!/not_granted/.test(String(e&&(e.code||e.message)||e)))sig("ask-failed",{app:"Lumina frame",text:q||"(question)",example:String(e&&(e.code||e.message)||e)});throw e;};var host=null;try{host=window.parent!==window&&window.parent.claude?window.parent.claude:window.claude;}catch(e){}if(!host||typeof host.use!=="function")return Promise.reject(new Error("Claude is not available here")).catch(fail);return host.use("sample").then(function(s){if(!s)throw new Error("Claude is not available here");return s(prompt);}).catch(fail);};</script><script>/* Sample data for previewing the Outlook (Lumina Revenue Outlook) frame locally.
    Synthetic and deterministic, shaped exactly like the frame's six Pigment data sources
-   (see frames/ji-sandbox/palette/frame.json):
+   (see the local Outlook frame snapshot in frames/ji-sandbox):
      dsTrend   labels [Version, Month]            values [Net Revenue USD]        filter lCountry
      dsAvb     labels [Month]                     values [Actual, Budget]         filter lCountry
      dsChannel labels [Channel, Month]            values [Net Revenue USD]
@@ -197,7 +197,7 @@
     '--accent:#B04F2B;--accent-ink:#FFFDF9;--accent-soft:#F2DDD0;--accent-deep:#8F3F22;--ok:#2F6B3F;--warn:#8A5600;--bad:#A8322B;',
     '--k-cal:#2C6FB8;--k-dim:#2C6FB8;--k-tl:#2F7D5C;--k-set:#8F5A06;--k-metric:#7A45D1;--k-table:#C2356A;--k-board:#C7641C;--k-frame:#B04F2B;--k-plan:#857E72;',
     '--shadow:0 1px 2px rgba(31,30,29,.06),0 8px 24px -12px rgba(61,48,32,.20);--plane:rgba(176,79,43,.06);--sheet-shadow:0 30px 80px -20px rgba(61,48,32,.30);',
-    '--f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--f-body:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;',
+    '--f-display:"Inter","Segoe UI",system-ui,sans-serif;--f-body:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;',
     '--acc:var(--accent);--acc-soft:var(--accent-soft);--ink2:var(--ink-2);--ink3:var(--faint);--panel:var(--surface);--bg2:var(--raise);--good:var(--ok);',
     '--rail:232px;--insp:380px;position:fixed;inset:0;display:grid;grid-template-columns:var(--rail) 8px minmax(0,1fr) 8px var(--insp);background:var(--bg);color:var(--ink);font:13.5px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;color-scheme:light}',
     '.lum.dark{--bg:#1F1E1D;--surface:#262624;--sunk:#30302E;--raise:#2A2927;--ink:#FAF9F5;--ink-2:#E5E3DA;--muted:#B5B3A9;--faint:#8A887F;--line:rgba(250,249,245,.12);--line-soft:rgba(250,249,245,.07);',
@@ -3548,7 +3548,7 @@ function cubeStop() {}
   // what each slider is doing right now, in plain words
   function tuneSays(k, v) {
     var b = v < 0.34 ? 0 : v < 0.67 ? 1 : 2;
-    var T = { color: ['Greys, with colour only where it matters', 'Brand colour on the main series', 'Full palette: every series in its own colour'],
+    var T = { color: ['Greys, with colour only where it matters', 'Brand colour on the main series', 'Full colour: every series in its own colour'],
       emphasis: ['Thin lines and quiet numbers', 'Standard weight', 'Heavy lines and big key figures'],
       scope: ['Focused on the selected region', 'Main regions and channels', 'The whole business, every view'],
       detail: ['Headline numbers, no axis labels', 'Labels on the key points', 'Every label and gridline'],
@@ -3933,12 +3933,35 @@ function cubeStop() {}
   function stDo(fn) { var b = stSnapState(); fn(); stPushHist(b); stSaveDraft(); renderDashboard(); stBar(); stEditSync(); }
   function stSaveDraft() {
     ST.dirty = JSON.stringify(ST.model) !== JSON.stringify(ST.shared || stNorm({}));
-    clearTimeout(ST.dt); ST.dt = later(function () { stLsSet(ST_DRAFT, ST.dirty ? ST.model : null); }, 200);
+    clearTimeout(ST.dt); ST.dt = later(function () { stLsSet(ST_DRAFT, ST.dirty ? ST.model : null); stLsSet(ST_DRAFT + 'At', Date.now()); stMine(); }, 200);
+  }
+  /* Your own unsaved layout (card positions, sizes, renames) also goes to your private slot in the host store,
+     because browser storage inside claude.ai does not survive a reload. "Save for everyone" still sets the shared default. */
+  var ST_MINE_LAST = null;
+  function stUid() {
+    if (ST.uidp) return ST.uidp;
+    ST.uidp = stHostWait().then(function (h) { return h ? h.use('user') : null; }).then(function (u) { return u && u.id ? u.id() : null; }).then(function (id) { return id || null; }, function () { return null; });
+    ST.uidp.then(function (id) { if (!id) ST.uidp = null; });
+    return ST.uidp;
+  }
+  function stMineRef() { return Promise.all([stDbGet(), stUid()]).then(function (a) { return a[0] && a[1] ? a[0].doc('data/users/' + a[1] + '/prefs/lumina-layout') : null; }); }
+  function stMine() {
+    var rec = { draft: ST.dirty ? JSON.stringify(ST.model) : null, lay: ST.lay }, key = JSON.stringify(rec);
+    if (key === ST_MINE_LAST) return; ST_MINE_LAST = key; rec.at = Date.now();
+    stMineRef().then(function (ref) { if (ref) return ref.set(rec); }).catch(function () {});
   }
   function stHost() { try { if (window.parent !== window && window.parent.claude && window.parent.claude.use) return window.parent.claude; } catch (e) {} try { return window.claude && window.claude.use ? window.claude : null; } catch (e2) { return null; } }
+  // claude.ai adds the host API a moment after the page starts, so wait for it (up to 8 s) instead of checking once
+  function stHostWait() {
+    if (ST.hwp) return ST.hwp;
+    ST.hwp = new Promise(function (res) { var n = 0; (function poll() { var hst = stHost(); if (hst || ++n > 32) res(hst || null); else setTimeout(poll, 250); })(); });
+    ST.hwp.then(function (hst) { if (!hst) ST.hwp = null; });
+    return ST.hwp;
+  }
   function stDbGet() {
-    if (ST.dbp) return ST.dbp; var hst = stHost();
-    ST.dbp = hst ? Promise.resolve().then(function () { return hst.use('db'); }).then(function (d) { return d || null; }, function () { return null; }) : Promise.resolve(null);
+    if (ST.dbp) return ST.dbp;
+    ST.dbp = stHostWait().then(function (hst) { return hst ? hst.use('db') : null; }).then(function (d) { return d || null; }, function () { return null; });
+    ST.dbp.then(function (d) { if (d) ST.db = d; else ST.dbp = null; });
     return ST.dbp;
   }
   // a saved layout arriving from Pigment (dsConfig item "layout") or from the host store
@@ -3952,12 +3975,12 @@ function cubeStop() {}
   }
   function stSave() {
     var json = JSON.stringify(ST.model), where = [], jobs = [];
-    if (ST.db) jobs.push(Promise.resolve().then(function () { return ST.db.doc('lumina/layout').set({ json: json, at: Date.now() }); }).then(function () { where.push('the Canvas store'); }, function () {}));
+    jobs.push(stDbGet().then(function (db) { if (db) return db.doc('lumina/layout').set({ json: json, at: Date.now() }).then(function () { where.push('the Canvas store'); }); }).catch(function () {}));
     if (SDK && SDK.editValue) jobs.push(Promise.resolve().then(function () { var co = {}; co.lSetting = 'layout'; return SDK.editValue('mConfig', co, json); }).then(function () { if (!SDK.__mock) where.push('Pigment'); }, function () {}));
     if (S.cfg.headline !== S.saved.headline) saveCfg(['headline'], function () {});
     stSay('Saving…');
     Promise.all(jobs).then(function () {
-      ST.shared = stClone(ST.model); ST.hasDraft = false; ST.dirty = false; clearTimeout(ST.dt); stLsSet(ST_DRAFT, null); var loc = stLsSet(ST_LOCAL, ST.model);
+      ST.shared = stClone(ST.model); ST.hasDraft = false; ST.dirty = false; clearTimeout(ST.dt); stLsSet(ST_DRAFT, null); stMine(); var loc = stLsSet(ST_LOCAL, ST.model);
       stSay(where.length ? 'Layout saved for everyone in ' + where.join(' and ') + '.' : loc ? 'Layout saved in this browser. No shared store is connected here, so other viewers will not see it.' : 'Applied for this session only: nothing here can store it.');
       stEditSync();
     });
@@ -4220,7 +4243,7 @@ ntPins(dash);
   function stLayout(lay) {
     if (lay === ST.lay || !/^(classic|mirror|stack)$/.test(lay)) return;
     var move = stMotion() && typeof root.animate === 'function', els = move ? stFlipEls() : [], first = els.map(stBox), t0 = scaler.style.transform;
-    root.classList.remove('lay-' + ST.lay); ST.lay = lay; root.classList.add('lay-' + lay); stLsSet(ST_LAY, lay);
+    root.classList.remove('lay-' + ST.lay); ST.lay = lay; root.classList.add('lay-' + lay); stLsSet(ST_LAY, lay); stMine();
     applyGrid(); fit(); stBar();
     if (!move) return;
     els = stFlipEls();   
@@ -4639,7 +4662,24 @@ ntPins(dash);
     var loc = stLsGet(ST_LOCAL); if (loc && loc.tabs) { ST.shared = stNorm(loc); ST.sharedFrom = 'browser'; ST.model = stClone(ST.shared); }
     var dr = stLsGet(ST_DRAFT); if (dr && dr.tabs) { ST.model = stNorm(dr); ST.hasDraft = true; ST.dirty = true; }
     stBar();
-    stDbGet().then(function (db) { if (!db) return null; ST.db = db; return db.doc('lumina/layout').get(); }).then(function (s) { var dd = s && (typeof s.data === 'function' ? s.data() : s.data); if (dd && dd.json) stShared(dd.json, 'canvas'); }).catch(function () {});
+    var snapData = function (s) { return s && (s.exists === false ? null : typeof s.data === 'function' ? s.data() : s.data); };
+    stDbGet().then(function (db) { if (!db) return null; ST.db = db; return stMineRef(); })
+      .then(function (ref) { return ref ? ref.get().then(snapData, function () { return null; }) : null; })
+      .then(function (mine) {
+        if (mine && !ST.hist.length && !ST.textEl && !ST.drag) {
+          var localAt = +stLsGet(ST_DRAFT + 'At') || 0, m = null;
+          try { m = mine.draft ? JSON.parse(mine.draft) : null; } catch (e) {}
+          if ((+mine.at || 0) >= localAt) {
+            if (m && m.tabs) { ST.model = stNorm(m); ST.hasDraft = true; ST.dirty = true; stLsSet(ST_DRAFT, ST.model); }
+            else if (!mine.draft && ST.hasDraft) { ST.hasDraft = false; ST.model = ST.shared ? stClone(ST.shared) : stNorm({}); ST.dirty = false; stLsSet(ST_DRAFT, null); }
+            if ((mine.lay === 'classic' || mine.lay === 'mirror' || mine.lay === 'stack') && mine.lay !== ST.lay) stLayout(mine.lay);
+            ST_MINE_LAST = JSON.stringify({ draft: ST.dirty ? JSON.stringify(ST.model) : null, lay: ST.lay });
+            renderDashboard(); renderDnav(); stBar(); stEditSync();
+          }
+        }
+        return ST.db ? ST.db.doc('lumina/layout').get() : null;
+      })
+      .then(function (s) { var dd = snapData(s); if (dd && dd.json) stShared(dd.json, 'canvas'); }).catch(function () {});
   })();
 
   // SECTION: layer stack (clean planes for the 3D view, one camera, pinch zoom)
@@ -4920,10 +4960,10 @@ if (ev.key === 'Escape' && CV.big) { cubeBig(false); return; }
     if (is3d() && ev.target.closest('.lum-stage') && !ev.target.closest('button,.lum-dock,[data-block]')) refit();
   }
   // SECTION: command center
-  /* Lumina host API (window.Lumina), the Main Palette dock and the Pulse fluid view.
+  /* Lumina host API (window.Lumina), the Main Panel dock and the Pulse fluid view.
      - Views: the left Views list is grouped (Command, Explore, Build, Collaborate) and stays visible beside the
        editor menu. Registered views mount in their own host element over the canvas area.
-     - Main Palette: priorities computed from the data sources the frame already reads, ranked by impact,
+     - Main Panel: priorities computed from the data sources the frame already reads, ranked by impact,
        urgency and the executive's direction. Every write goes through an approval sheet first.
      - Everything here is rule-based. Where the Canvas offers Claude it only rewrites the narrative and reads
        free-text direction; the rules still decide what is shown.
@@ -4946,7 +4986,7 @@ if (ev.key === 'Escape' && CV.big) { cubeBig(false); return; }
     week: { month: 1, ytd: 1, trend: 1.6, struct: 1, proj: 0.5 }, month: { month: 2, ytd: 0.8, trend: 0.8, struct: 0.5, proj: 0.3 },
     year: { month: 0.5, ytd: 1.8, trend: 1.1, struct: 1, proj: 0.6 }, future: { month: 0.15, ytd: 0.4, trend: 0.9, struct: 1.5, proj: 2.2 }
   };
-  var LM_GROUPS = ['Main Palette', 'Explore', 'Build', 'Collaborate'];
+  var LM_GROUPS = ['Main Panel', 'Explore', 'Build', 'Collaborate'];
   var LM_IC = {
     cc: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2.2"/><path d="M9 1v3M9 14v3M1 9h3M14 9h3"/></svg>',
     pulse: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 9.5h3l2-5 3.5 9 2.2-5.5 1 1.5h3.3"/></svg>',
@@ -5190,7 +5230,7 @@ if (ev.key === 'Escape' && CV.big) { cubeBig(false); return; }
   }
   function lmCcGrip(c) {
     if (!c || c.querySelector('.lm-ccgrip')) return;
-    var g = document.createElement('div'); g.className = 'lm-ccgrip'; g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-label', 'Resize the Main Palette'); g.title = 'Drag to resize. Double-click to reset.'; g.tabIndex = 0;
+    var g = document.createElement('div'); g.className = 'lm-ccgrip'; g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-label', 'Resize the Main Panel'); g.title = 'Drag to resize. Double-click to reset.'; g.tabIndex = 0;
     c.appendChild(g);
     var drag = null;
     function setW(w) { S.ccUserW = Math.max(260, Math.min(900, Math.round(w))); lmSet('w', S.ccUserW); fit(); }
@@ -5413,7 +5453,7 @@ a = a || {}; var o = [], am = stNorm(stClone(a.m || {})), bm = b.m, seen = {};
 var q = function (v) { return v == null || v === '' ? 'none' : '"' + lmText(v, 60) + '"'; };
 var ch = function (l, x, y) { if (String(x == null ? '' : x) !== String(y == null ? '' : y)) o.push(l + ': was ' + q(x) + ', now ' + q(y)); };
 Object.keys(b.c).forEach(function (k) { if (a.c && k in a.c) ch(vsK(k), a.c[k], b.c[k]); });
-ch('Layout arrangement', a.l, b.l); ch('Main Palette side', a.sd, b.sd);
+ch('Layout arrangement', a.l, b.l); ch('Main Panel side', a.sd, b.sd);
 Object.keys(am.names).concat(Object.keys(bm.names)).forEach(function (k) { if (seen[k]) return; seen[k] = 1; ch('Name of ' + nvDef(k), am.names[k] || nvDef(k), bm.names[k] || nvDef(k)); });
 var la = nvLay(am), lb = nvLay(bm), hs = function (L) { return L.filter(function (g) { return g.it.length; }).map(function (g) { return g.n; }).join(', '); };
 var sq = function (L, k) { var i = nvGi(L, k); return i < 0 ? '' : L[i].it.map(function (v) { return nvDef(v.id); }).join(', '); };
@@ -5464,7 +5504,7 @@ if (p) p.hidden = S.tab !== 'vers'; return p;
 function vsRender() {
 var p = vsPane(); if (!p) return; var all = vsAll(), cur = vsCap(), iv = $('[data-vsname]', p), keep = iv ? iv.value : '';
 var at = function (a, id) { return " data-vs='" + a + "' data-id='" + esc(id) + "'"; };
-var h = "<span class='lum-badge'>Versions</span><h3 class='lum-h3'>Your snapshots</h3><p class='lum-sub'>Save this frame's setup and bring it back later: Views names and order, widget layout, theme, Tune, arrangement and Main Palette side. Pigment data is not included.</p>" +
+var h = "<span class='lum-badge'>Versions</span><h3 class='lum-h3'>Your snapshots</h3><p class='lum-sub'>Save this frame's setup and bring it back later: Views names and order, widget layout, theme, Tune, arrangement and Main Panel side. Pigment data is not included.</p>" +
 "<div class='vs-new'><input data-vsname maxlength='60' placeholder='Name this snapshot' aria-label='Snapshot name' value='" + esc(keep) + "'><button class='lum-btn pri' data-vs='save'>Save snapshot</button></div>" + (VS.msg ? "<div class='lum-msg'>" + esc(VS.msg) + '</div>' : '');
 h += all.length ? all.map(function (it) {
 return "<div class='vs-card'><b>" + esc(it.n) + '</b>' + (it.a ? "<span class='vs-tag'>Auto</span>" : '') + (it.sh ? "<span class='vs-tag'>Shared</span>" : '') + "<div class='lum-hint'>" + esc(vsWhen(it.at)) + '</div>' +
@@ -6087,7 +6127,7 @@ var id = LM.cur; LM.cur = null; root.classList.remove('lm-vh-on');
     sync(); return { el: row, sync: sync };
   }
 
-  /* ---------- the Main Palette panel ---------- */
+  /* ---------- the Main Panel panel ---------- */
   function lmCard(p, i, slot) {
     var c = lmEl('article', 'lm-card ' + p.tone + (p.proj ? ' proj' : '') + (LM.pins[p.id] ? ' pin' : '')), hd = lmEl('div', 'lm-card-h'); c.setAttribute('data-key', p.id);
     var rk = lmEl('span', 'lm-rank', i + 1); rk.title = lmRankWhy(p); hd.appendChild(rk); hd.appendChild(lmEl('span', 'lm-tag', lmTagText(p)));
@@ -6126,7 +6166,7 @@ var id = LM.cur; LM.cur = null; root.classList.remove('lm-vh-on');
         shown.forEach(function (p, i) { var c = lmCard(p, i, f.horizon === 'today' && ag.rows[i] ? ag.rows[i][0] + ' - ' + [30, 20, 15][i] + ' min' : ''); list.appendChild(c); if (!seen[p.id]) { seen[p.id] = 1; lmDraw(c, 200 + i * 60); } });
       }, false);
     }
-    return { id: 'command', label: 'Main Palette', icon: LM_IC.cc,
+    return { id: 'command', label: 'Main Panel', icon: LM_IC.cc,
       mount: function (el) {
         var dir = lmEl('div', 'lm-dir'), row = lmEl('form', 'lm-dir-row'); dir.appendChild(lmEl('div', 'lm-sec', 'Direction'));
         input = lmEl('input', 'lm-in'); input.type = 'text'; input.maxLength = 200; input.placeholder = 'What matters this week?'; input.setAttribute('aria-label', 'What matters this week?');
@@ -6146,14 +6186,14 @@ var id = LM.cur; LM.cur = null; root.classList.remove('lm-vh-on');
   function lmCcChrome() {
     var c = LM.cc; if (!c) return; var min = lmCcMin(), stack = ST.lay === 'stack';
     if (LM.ccBadge) { LM.ccBadge.textContent = String(LM.count || 0); LM.ccBadge.hidden = !LM.count; }
-    if (LM.ccMinB) { LM.ccMinB.textContent = 'Hide ' + String.fromCharCode(stack ? 9662 : S.ccSide === 'left' ? 8249 : 8250); LM.ccMinB.title = 'Collapse the Main Palette'; }
+    if (LM.ccMinB) { LM.ccMinB.textContent = 'Hide ' + String.fromCharCode(stack ? 9662 : S.ccSide === 'left' ? 8249 : 8250); LM.ccMinB.title = 'Collapse the Main Panel'; }
     if (LM.ccSnapB) LM.ccSnapB.title = 'Dock on the ' + (S.ccSide === 'left' ? 'right' : 'left');
-    c.setAttribute('aria-label', 'Main Palette' + (min ? ' (collapsed)' : ''));
+    c.setAttribute('aria-label', 'Main Panel' + (min ? ' (collapsed)' : ''));
   }
   function lmSnap(side) {
     if (side !== 'left' && side !== 'right') return; if (side === S.ccSide) { fit(); return; }
     lmFlip([LM.cc], function () { S.ccSide = side; lmSet('side', side); fit(); });
-    lmSay('Main Palette docked on the ' + side);
+    lmSay('Main Panel docked on the ' + side);
   }
   function lmPanelShow(id) {
     if (!LM.panels[id]) id = LM.order[0]; if (!id) return;
@@ -6163,11 +6203,11 @@ var id = LM.cur; LM.cur = null; root.classList.remove('lm-vh-on');
     try { LM.panels[id].mount(LM.ccBody, LM.ctx); } catch (e) { LM.ccBody.appendChild(lmEl('p', 'lm-hint', 'This panel could not open: ' + lmText(e && e.message, 200))); }
   }
   function lmCcBuild() {
-    var c = lmEl('aside', 'lm-cc'), hd = lmEl('div', 'lm-cc-hd'), open = lmBtn('lm-cc-open', '', function () { lmToggle('cc'); }, 'Open the Main Palette');
-    open.appendChild(lmIcon(LM_IC.cc)); LM.ccBadge = lmEl('em', '', '0'); open.appendChild(LM.ccBadge); open.appendChild(lmEl('span', '', 'Main Palette'));
-    hd.appendChild(open); hd.appendChild(lmIcon(LM_IC.cc)); LM.ccTitle = lmEl('b', '', 'Main Palette'); hd.appendChild(LM.ccTitle);
+    var c = lmEl('aside', 'lm-cc'), hd = lmEl('div', 'lm-cc-hd'), open = lmBtn('lm-cc-open', '', function () { lmToggle('cc'); }, 'Open the Main Panel');
+    open.appendChild(lmIcon(LM_IC.cc)); LM.ccBadge = lmEl('em', '', '0'); open.appendChild(LM.ccBadge); open.appendChild(lmEl('span', '', 'Main Panel'));
+    hd.appendChild(open); hd.appendChild(lmIcon(LM_IC.cc)); LM.ccTitle = lmEl('b', '', 'Main Panel'); hd.appendChild(LM.ccTitle);
     LM.ccSnapB = lmBtn('lm-ib', '', function () { lmSnap(S.ccSide === 'left' ? 'right' : 'left'); }, 'Dock on the other side'); LM.ccSnapB.setAttribute('data-lm', 'snap'); LM.ccSnapB.appendChild(lmIcon(LM_IC.swap)); hd.appendChild(LM.ccSnapB);
-    LM.ccMinB = lmBtn('lm-ib', '', function () { lmToggle('cc'); }, 'Collapse the Main Palette'); hd.appendChild(LM.ccMinB);
+    LM.ccMinB = lmBtn('lm-ib', '', function () { lmToggle('cc'); }, 'Collapse the Main Panel'); hd.appendChild(LM.ccMinB);
     hd.title = 'Drag to dock left or right'; c.appendChild(hd);
     LM.ccTabs = lmEl('div', 'lm-cc-tabs'); c.appendChild(LM.ccTabs); LM.ccBody = lmEl('div', 'lm-cc-body'); c.appendChild(LM.ccBody);
     // drag the header to snap the dock to the other edge
@@ -6180,7 +6220,7 @@ var id = LM.cur; LM.cur = null; root.classList.remove('lm-vh-on');
         var r = stage.getBoundingClientRect(); side = e.clientX < r.left + r.width / 2 ? 'left' : 'right'; zl.classList.toggle('on', side === 'left'); zr.classList.toggle('on', side === 'right');
         c.style.transform = 'translateX(' + (e.clientX - x0) + 'px)';
       };
-      var up = function () { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); root.classList.remove('lm-snapping'); zl.classList.remove('on'); zr.classList.remove('on'); if (!moved) return; var a = c.getBoundingClientRect(); c.style.transform = ''; if (side === S.ccSide) { if (!lmReduced()) lmGlide(c, a, c.getBoundingClientRect(), 0, false); return; } S.ccSide = side; lmSet('side', side); fit(); if (!lmReduced()) lmGlide(c, a, c.getBoundingClientRect(), 0, false); lmSay('Main Palette docked on the ' + side); };
+      var up = function () { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); root.classList.remove('lm-snapping'); zl.classList.remove('on'); zr.classList.remove('on'); if (!moved) return; var a = c.getBoundingClientRect(); c.style.transform = ''; if (side === S.ccSide) { if (!lmReduced()) lmGlide(c, a, c.getBoundingClientRect(), 0, false); return; } S.ccSide = side; lmSet('side', side); fit(); if (!lmReduced()) lmGlide(c, a, c.getBoundingClientRect(), 0, false); lmSay('Main Panel docked on the ' + side); };
       hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
     });
     lmIsolate(c); stage.appendChild(c); LM.cc = c;
@@ -6259,7 +6299,7 @@ var id = LM.cur; LM.cur = null; root.classList.remove('lm-vh-on');
         if (my !== tok || !box) return; var s = lmText(r, 420).trim(); if (s.length < 20) return; sub.textContent = s; by.textContent = 'Second paragraph rewritten by Claude from the figures on this page; the headline and tiles are rule-based.';
       }, function () {});
     }
-    return { id: 'pulse', label: 'Pulse', icon: LM_IC.pulse, kind: 'fluid', group: 'Main Palette',
+    return { id: 'pulse', label: 'Pulse', icon: LM_IC.pulse, kind: 'fluid', group: 'Main Panel',
       mount: function (el) {
         box = lmEl('div', 'lm-pulse'); var top = lmEl('div', 'lm-p-top'), head = lmEl('div', 'lm-p-head'), hw = lmEl('div', ''), side2 = lmEl('div', 'lm-p-hz');
         eb = lmEl('div', 'lm-p-eb'); eb.appendChild(lmEl('i', '')); ebT = lmEl('span', '', ''); eb.appendChild(ebT); eb.appendChild(lmEl('em', '', 'Fluid view: recomposes around your direction')); head.appendChild(eb);

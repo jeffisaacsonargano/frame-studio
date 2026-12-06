@@ -6,7 +6,7 @@
 <title>Framecraft Flythrough</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#070B16;--ink:#F4F1EA;--ink2:#B9C0D4;--clay:#D9774F;--cyan:#57E3FF;--line:rgba(255,255,255,.14)}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}
@@ -14,7 +14,7 @@ canvas{display:block}
 #stage{position:fixed;inset:0}
 .cap{position:fixed;left:clamp(16px,4vw,44px);bottom:clamp(64px,10vh,96px);max-width:min(560px,calc(100vw - 32px));pointer-events:none}
 .cap .ch{font:600 11px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);opacity:.9}
-.cap h1{font:700 clamp(24px,4.2vw,46px)/1.05 'Bricolage Grotesque',sans-serif;margin:10px 0 10px;letter-spacing:-.01em;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.cap h1{font:700 clamp(24px,4.2vw,46px)/1.05 Inter,system-ui,sans-serif;margin:10px 0 10px;letter-spacing:-.01em;text-shadow:0 2px 24px rgba(0,0,0,.6)}
 .cap p{margin:0;font-size:clamp(14px,1.6vw,17px);line-height:1.5;color:var(--ink2);text-shadow:0 1px 12px rgba(0,0,0,.8)}
 .cap .in{transition:opacity .6s ease,transform .6s ease}
 .cap .in.out{opacity:0;transform:translateY(10px)}
@@ -29,7 +29,7 @@ canvas{display:block}
 .end{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(7,11,22,.35),rgba(7,11,22,.82));opacity:0;pointer-events:none;transition:opacity .8s ease}
 .end.on{opacity:1;pointer-events:auto}
 .end .card{text-align:center;padding:24px;max-width:560px}
-.end h2{font:700 clamp(26px,4vw,44px)/1.1 'Bricolage Grotesque',sans-serif;margin:0 0 10px}
+.end h2{font:700 clamp(26px,4vw,44px)/1.1 Inter,system-ui,sans-serif;margin:0 0 10px}
 .end p{color:var(--ink2);margin:0 0 22px;line-height:1.5}
 .end .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .end a,.end button{appearance:none;text-decoration:none;font:600 14px Inter,sans-serif;padding:11px 18px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)}
@@ -75,7 +75,7 @@ body.embed .cap h1{font-size:clamp(20px,3.4vw,34px)}
 (function () {
 'use strict';
 if (!window.THREE) { document.body.innerHTML = '<div class="fail">The 3D library did not load. Check your connection and reload.</div>'; return; }
-var T = THREE, FONT = 'Inter, system-ui, sans-serif', HEAD = "'Bricolage Grotesque', Inter, sans-serif";
+var T = THREE, FONT = 'Inter, system-ui, sans-serif', HEAD = "Inter, sans-serif";
 var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 var MODE = /[?&]demo=1/.test(location.search) ? 'demo' : /[?&]embed=1/.test(location.search) ? 'embed' : '';
 if (MODE) document.body.classList.add(MODE);

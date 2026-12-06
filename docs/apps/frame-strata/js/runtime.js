@@ -120,7 +120,7 @@
 
     var tuning = P.tuning || null, tuneSubs = [];
     window.StrataTuning = {
-      get: function () { return tuning ? clone(tuning) : { color: 0.5, detail: 0.5, horizon: 0.5, specificity: 0.5, audience: 0.5, emphasis: 0.5, certainty: 0, round: 0.5, depth: 0.5, space: 0.5, precision: 0.5, alert: 0, headline: '', hide: [], highlights: [] }; },
+      get: function () { return tuning ? clone(tuning) : { color: 0.5, detail: 0.5, horizon: 0.5, specificity: 0.5, audience: 0.5, emphasis: 0.5, certainty: 0, round: 0.5, depth: 0.5, space: 0.5, precision: 0.5, alert: 0, chartH: 0.5, barW: 0.5, grid: 0.5, window: 1, headline: '', hide: [], highlights: [] }; },
       subscribe: function (fn) { tuneSubs.push(fn); return function () { tuneSubs = tuneSubs.filter(function (x) { return x !== fn; }); }; }
     };
 

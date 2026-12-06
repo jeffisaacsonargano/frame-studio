@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starter kit</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: a facilitator's kit for a finance team's first Claude build; calm, exact, scannable
+   IDEA a close binder: a run-sheet up front, then working schedules the whole team writes in
+   PICTURE the walkthrough deck on Start here; the live status bar and owner rows on the Tracker
+   COLOUR Framecraft cream and ink; terracotta for in progress, green for done, red for blocked
+   TYPE Inter 700 titles, Inter text, as in the rest of Framecraft
+   LAYOUT header with your progress and sync state, tab strip, one working pane; stacks under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#F0EBE1,#1F1E1D);--surface:light-dark(#FBF8F3,#262624);--sunk:light-dark(#E8E1D4,#30302E);--raise:light-dark(#FDFBF7,#2A2927);--ink:light-dark(#1F1E1D,#FAF9F5);--ink2:light-dark(#3D3A35,#E5E3DA);--muted:light-dark(#655F55,#B5B3A9);--line:light-dark(#DCD4C5,rgba(250,249,245,.14));--soft:light-dark(#E9E2D6,rgba(250,249,245,.07));--accent:light-dark(#B04F2B,#D97757);--accent-ink:light-dark(#FFFDF9,#1F1E1D);--accent-soft:light-dark(#F2DDD0,rgba(217,119,87,.18));--ok:light-dark(#2F6B3F,#8FC6A0);--bad:light-dark(#A8322B,#E57368);--todo:light-dark(#948B7D,#77736B);--star:light-dark(#A86F00,#E5B567)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 48px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin:0 0 6px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:14px}
+.sync{display:inline-flex;align-items:center;gap:8px;color:var(--muted);white-space:nowrap}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--todo)}
+.sync.live i{background:var(--ok)}
+.sync.stale i,.sync.view i{background:var(--star)}
+.mine{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.pbar{width:120px;height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}
+.pbar b{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.tabbar{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs{position:relative;display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.tab{display:flex;align-items:center;flex:none;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;margin-bottom:-1px}
+.tab.on{background:var(--surface);border-color:var(--line)}
+.tab.drag{opacity:.45}
+.tab.over{box-shadow:inset 3px 0 0 var(--accent)}
+.tbtn{background:none;border:0;padding:12px 6px 12px 14px;min-height:44px;font-weight:600;font-size:15px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.tab.on .tbtn{color:var(--ink)}
+.tbtn .n{font-size:12px;font-weight:600;background:var(--sunk);color:var(--ink2);border-radius:9px;padding:1px 7px}
+.star,.mv{background:none;border:0;width:36px;height:44px;display:grid;place-items:center;color:var(--todo);padding:0}
+.star svg{width:17px;height:17px}
+.star[aria-pressed=true]{color:var(--star)}
+.star[aria-pressed=true] svg path{fill:currentColor}
+.mv{width:28px;font-size:20px;color:var(--muted)}
+.arr{flex:none;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--raise);border-radius:8px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+h2{font-size:22px;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 10px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+[hidden]{display:none!important}
+/* start here */
+.start{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.dtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.dtools .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg .btn{border:0;border-radius:0}
+.cnt{font-size:14px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.deck{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:thin;border-radius:14px}
+.slide{flex:0 0 100%;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3.4vw,40px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 32px;align-content:start;min-height:400px}
+.deck.doc{display:grid;overflow:visible;scroll-snap-type:none}
+.deck.doc .slide{min-height:0}
+.sl-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.slide h2{font-size:clamp(24px,3vw,34px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lead{margin:0 0 14px;color:var(--ink2);font-size:17px}
+.do{margin:0;padding-left:20px}
+.do li{margin:0 0 8px}
+.ex{background:var(--accent-soft);border-radius:10px;padding:14px 16px;align-self:start}
+.ex b{display:block;font-size:14px;margin-bottom:4px}
+.ex p{margin:0 0 12px}
+.done{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);cursor:pointer;min-height:40px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok);margin:0}
+.check ol{list-style:none;margin:0;padding:0}
+.check li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--soft)}
+.check li:first-child{border-top:0}
+.check label{display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer;font-size:15px}
+.check label input{margin-top:2px;flex:none}
+.check li.ok label span{color:var(--muted);text-decoration:line-through}
+.linkb{background:none;border:0;color:var(--accent);font-weight:600;font-size:14px;padding:4px 0;min-height:32px}
+.big{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.mdbox{width:100%;min-height:160px;margin-top:10px;font:13px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--raise)}
+/* tracker */
+.thead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ttl{font-size:clamp(22px,2.6vw,28px);font-weight:700;letter-spacing:-.015em;border:1px solid transparent;background:none;border-radius:8px;padding:2px 6px;margin-left:-7px;width:min(100%,640px)}
+.ttl:hover:not(:disabled),.ttl:focus{border-color:var(--line);background:var(--raise)}
+.sum{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.figs{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:14px}
+.figs small{display:block;font-size:13px;color:var(--muted)}
+.figs b{font-size:22px;font-variant-numeric:tabular-nums}
+.stk{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--sunk);gap:2px}
+.stk span{display:grid;place-items:center;color:#fff;font-size:13px;font-weight:600;transition:flex-grow .35s}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:5px 12px;font-size:14px;min-height:36px;white-space:nowrap}
+.chip i{width:10px;height:10px;border-radius:3px;flex:none}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.t-todo{background:var(--todo)}.t-doing{background:var(--accent)}.t-bad{background:var(--bad)}.t-done{background:var(--ok)}
+.own{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:24px}
+.own li button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;background:none;border:0;border-radius:8px;padding:6px 8px;text-align:left;margin:0 -8px}
+.own li button:hover,.own li button[aria-pressed=true]{background:var(--sunk)}
+.own .ob{grid-column:1/-1;height:6px;border-radius:3px;background:var(--sunk);overflow:hidden;display:flex}
+.own .ob b{background:var(--ok)}
+.own .ob s{background:var(--accent);text-decoration:none}
+.own em{font-style:normal;color:var(--muted);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tools .sp{flex:1}
+.in{border:1px solid var(--line);background:var(--raise);border-radius:8px;padding:8px 10px;min-height:40px;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.tk{min-width:880px}
+.tk th{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tk td{padding:4px 4px;border-bottom:1px solid var(--soft);vertical-align:middle}
+.tk th.r,.tk td.r{text-align:right}
+.tk input,.tk select{width:100%;border:1px solid transparent;background:none;border-radius:6px;padding:7px 6px;font-size:15px;min-height:38px}
+.tk input:hover:not(:disabled),.tk select:hover:not(:disabled),.tk input:focus,.tk select:focus{border-color:var(--line);background:var(--raise)}
+.tk input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+.tk th.c-item{min-width:200px}.tk th.c-own{width:160px}.tk th.c-st{width:150px}.tk th.c-n{width:100px}.tk th.c-due{width:150px}.tk th.c-del{width:44px}
+.tk select{font-weight:600;padding-left:22px;background-repeat:no-repeat;background-position:7px 50%;background-size:9px 9px}
+.tk tr.late .c-due input{color:var(--bad);font-weight:600}
+.tk tr.fresh{animation:fresh 1.2s ease-out}
+@keyframes fresh{from{background:var(--accent-soft)}to{background:transparent}}
+.x{background:none;border:0;width:40px;height:40px;border-radius:8px;color:var(--muted);font-size:20px;line-height:1}
+.x:hover{background:var(--sunk);color:var(--bad)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+details.cfg{margin-bottom:14px}
+details.cfg summary{cursor:pointer;font-weight:600;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+.cfgf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 16px;margin-top:10px}
+.cfgf label{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.sample{font-size:13px;color:var(--muted)}
+/* ask */
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+textarea.in{width:100%;min-height:130px;resize:vertical;font-size:16px;line-height:1.5}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.presets .chip{cursor:pointer;white-space:normal;text-align:left}
+.arow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.live{font-size:14px;color:var(--muted);min-height:22px;margin-top:10px}
+.draft h3{font-size:20px;margin:6px 0 4px}
+.draft .sts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pv th,.pv td{font-size:14px;padding:6px;border-bottom:1px solid var(--soft);text-align:left}
+.pv td.r,.pv th.r{text-align:right;font-variant-numeric:tabular-nums}
+.confirm{background:var(--accent-soft);border-radius:10px;padding:12px 14px;margin-top:12px}
+.saved{margin-top:20px}
+.saved ul{list-style:none;margin:0;padding:0}
+.saved li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--soft)}
+.saved li p{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.saved li small{color:var(--muted);font-size:13px}
+.saved .acts{display:flex;gap:6px;grid-row:1/3;grid-column:2}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 8px 24px -8px rgba(0,0,0,.35);z-index:9;max-width:calc(100% - 32px)}
+.toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:4px 10px;min-height:32px}
+@media(max-width:900px){.start,.ask,.sum{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.wrap{padding-top:14px}.slide{grid-template-columns:minmax(0,1fr);min-height:0}.big{font-size:32px}.tk{min-width:0}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack td.r{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;gap:8px;border:0;padding:2px 0;width:auto;text-align:left}.stack td::before{content:attr(data-l);font-size:13px;color:var(--muted)}.stack td.c-del{grid-template-columns:1fr;justify-items:end}.stack td.c-del::before{content:none}.tk input,.tk select{font-size:16px;border-color:var(--soft)}.tk input[type=number]{text-align:left}.figs b{font-size:20px}.ttl{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Build your own Claude tools</h1>
+      <p>A five-step walkthrough and a tracker your whole team edits together. Ask Claude to reshape the tracker for the work you do.</p>
+    </div>
+    <div class="meta">
+      <span class="sync" id="sync"><i></i><span>Connecting…</span></span>
+      <span class="mine"><span id="myProg">0 of 5 steps</span><span class="pbar"><b id="myBar"></b></span></span>
+    </div>
+  </header>
+
+  <div class="tabbar">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Starter kit"></nav>
+    <button class="btn arr" id="arrange" type="button" aria-pressed="false" title="Show move buttons on each tab">Arrange</button>
+  </div>
+
+  <section id="p-start" role="tabpanel" aria-labelledby="t-start" hidden>
+    <div class="start">
+      <div>
+        <div class="dtools">
+          <span class="seg" role="group" aria-label="Layout"><button class="btn" type="button" id="vSlides" aria-pressed="true">Slides</button><button class="btn" type="button" id="vDoc" aria-pressed="false">Doc</button></span>
+          <button class="btn" type="button" id="prev" aria-label="Previous step">‹ Back</button>
+          <button class="btn" type="button" id="next" aria-label="Next step">Next ›</button>
+          <span class="cnt" id="cnt">1 / 5</span>
+          <span class="sp"></span>
+          <button class="btn" type="button" id="copyMd">Copy as Markdown</button>
+        </div>
+        <div class="deck" id="deck" tabindex="0" aria-label="Walkthrough steps"></div>
+        <div id="mdWrap" hidden><textarea class="mdbox" id="mdBox" readonly aria-label="Walkthrough as Markdown"></textarea></div>
+      </div>
+      <aside class="card check">
+        <h3>Your progress</h3>
+        <div class="big" id="bigProg">0 of 5</div>
+        <p class="note" id="progNote">Tick each step as you finish it. Your ticks are saved for you only.</p>
+        <ol id="cl" style="margin-top:12px"></ol>
+        <button class="linkb" type="button" id="resetSteps">Clear my ticks</button>
+      </aside>
+    </div>
+  </section>
+
+  <section id="p-tracker" role="tabpanel" aria-labelledby="t-tracker" hidden>
+    <div class="thead">
+      <input class="ttl" id="tTitle" aria-label="Tracker title" maxlength="80">
+      <span class="sample" id="tNote"></span>
+    </div>
+    <details class="cfg" id="cfgBox">
+      <summary>Columns and statuses</summary>
+      <div class="cfgf">
+        <label>What each row is<input class="in" id="cItem" maxlength="24"></label>
+        <label>What the number counts<input class="in" id="cCount" maxlength="24"></label>
+        <label style="grid-column:1/-1">Status steps, in order, separated by commas (the last one means finished)<input class="in" id="cSt" maxlength="160"></label>
+      </div>
+      <div class="arow" style="margin-top:10px"><button class="btn" type="button" id="cSave">Save columns</button><span class="note" id="cMsg" style="margin:0"></span></div>
+    </details>
+    <div class="sum">
+      <div class="card">
+        <div class="figs" id="figs"></div>
+        <div class="stk" id="stk" aria-hidden="true"></div>
+        <div class="leg" id="leg" role="group" aria-label="Filter by status"></div>
+      </div>
+      <div class="card"><h3>By owner</h3><ul class="own" id="own"></ul></div>
+    </div>
+    <div class="tools">
+      <input class="in" id="q" type="search" placeholder="Search rows" aria-label="Search rows" style="width:min(100%,240px)">
+      <select class="in" id="sort" aria-label="Sort rows"><option value="pos">Your order</option><option value="due">Due date</option><option value="status">Status</option><option value="owner">Owner</option></select>
+      <span class="note" id="showing" style="margin:0"></span>
+      <span class="sp"></span>
+      <button class="btn pri" type="button" id="addRow">Add row</button>
+    </div>
+    <div class="scroll"><table class="tk stack"><thead id="thd"></thead><tbody id="tb"></tbody></table></div>
+    <div class="empty" id="tEmpty" hidden><p>No rows yet.</p><div class="row"><button class="btn pri" type="button" id="loadSample">Start with the sample close checklist</button><button class="btn" type="button" data-go="ask">Ask Claude to draft rows</button></div></div>
+    <datalist id="owners"></datalist>
+  </section>
+
+  <section id="p-ask" role="tabpanel" aria-labelledby="t-ask" hidden>
+    <div class="ask">
+      <div class="card">
+        <h2>Describe what your team tracks</h2>
+        <p class="note" style="margin:0 0 12px">Say what each row is, who owns it, what counts as done and what you count. Claude drafts the tracker; nothing changes until you apply it.</p>
+        <textarea class="in" id="askIn" aria-label="Describe your use case" placeholder="We collect quarterly forecast submissions from 12 cost-centre owners and chase the late ones."></textarea>
+        <div class="presets" id="presets" aria-label="Examples"></div>
+        <div class="arow"><button class="btn pri" type="button" id="draftBtn">Draft my tracker</button><button class="btn" type="button" id="stopBtn" hidden>Stop</button></div>
+        <p class="live" id="askLive" aria-live="polite"></p>
+      </div>
+      <div class="card draft" id="draft">
+        <h2>Draft</h2>
+        <p class="note" style="margin:0">Your draft appears here with a preview of every row. Drafts are saved below for the whole team.</p>
+      </div>
+    </div>
+    <div class="card saved">
+      <h3>Saved prompts and drafts</h3>
+      <ul id="saved"></ul>
+      <p class="note" id="savedNone">None yet. Each draft you make is saved here.</p>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button type="button" id="toastU" hidden>Undo</button></div>
+
+<script>
+{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function h(tag,a,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='class')e.className=v;else e.setAttribute(k,v===true?'':v)}kids.flat().forEach(c=>{if(c!=null)e.append(c)});return e}
+const LS={get(k,d){try{const v=localStorage.getItem('starterkit:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('starterkit:'+k,JSON.stringify(v))}catch(e){}}};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const str=(v,n)=>String(v==null?'':v).trim().slice(0,n);
+const num=v=>{const x=Math.round(Number(v));return Number.isFinite(x)&&x>=0?Math.min(x,1e9):0};
+const fmt=n=>Number(n||0).toLocaleString();
+const ago=t=>{if(!t)return'';const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const plural=(n,w)=>n+' '+(n===1||/s$/i.test(w)?w:w+'s');
+const rid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const STAR='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2.6 2.3 4.7 5.2.8-3.8 3.6.9 5.2L10 14.4l-4.6 2.5.9-5.2-3.8-3.6 5.2-.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+const TABS={start:'Start here',tracker:'Tracker',ask:'Ask Claude'};
+const DEFAULT_CFG={title:'Month-end close, November 2026',itemLabel:'Task',countLabel:'Items',statuses:['Not started','In progress','Blocked','Done']};
+const SAMPLE=[['Bank reconciliations','GL accountant','Done',14,-2,'All 14 operating accounts tied out'],['Accruals review','AP lead','In progress',38,-1,'Waiting on 4 vendor confirmations'],['Intercompany eliminations','Senior accountant','Blocked',6,1,'Entity 3 off by 12.4k against entity 1'],['Revenue cut-off testing','Revenue accountant','In progress',120,2,'Invoices dated in the last 5 days of the month'],['Prepaid amortization','AP lead','Done',22,-3,''],['Fixed asset roll-forward','GL accountant','Not started',9,3,''],['Variance commentary over 10%','FP&A analyst','Not started',17,4,'Lines flagged on the flash P&L'],['Flash P&L to CFO','Controller','Not started',1,5,'']];
+const STEPS=[
+ {t:'Pick one list you rebuild every month',lead:'The best first tool replaces a spreadsheet someone already maintains by hand: a few owners, a clear finish line, a number worth counting.',do:['Write one sentence: what you track, who owns each item, and when it counts as done.','Good fits: the close checklist, forecast submissions by cost centre, audit PBC requests, vendor accrual sign-offs.','Leave anything that needs live ERP or Pigment data for a later build.'],ex:'We track the eight tasks in our month-end close, who owns each, and how many accounts or entries each one covers.',go:null},
+ {t:'Open the Tracker and change something',lead:'The Tracker is the template: rows with an owner, a status, a count and a due date. Everyone on the team sees the same rows, and edits show up for everyone as they happen.',do:['Change a status or a count and watch the summary bar move.','Add a row for something your team does that is missing.','Open Columns and statuses to rename the count column and the status steps.'],ex:'Set Intercompany eliminations from Blocked to In progress. The red block shrinks and the owner row updates.',go:'tracker',goL:'Open the Tracker'},
+ {t:'Ask Claude to reshape it for your team',lead:'Describe your use case in plain words. Claude drafts the title, the column names, the status steps and starter rows. Nothing changes until you apply the draft.',do:['Paste your sentence from step 1 into Ask Claude and press Draft my tracker.','Read the preview. If something is off, say what to change and refine it.','Apply the draft to the Tracker, or add only its rows.'],ex:'“Quarterly forecast submissions from 12 cost-centre owners. Statuses: requested, submitted, reviewed, locked. Count the forecast lines.”',go:'ask',goL:'Open Ask Claude'},
+ {t:'Run one real cycle with it',lead:'A tool earns its place when the team uses it for one real week. Assign owners, keep counts current, and walk through it in your stand-up.',do:['Replace the sample owners with your team’s roles or names.','Move statuses as work moves; the summary shows what is blocked and who is carrying the most.','Keep a note of what you wish it did. That list is your next prompt.'],ex:'Filter by the Blocked chip at the start of each stand-up and clear those first.',go:'tracker',goL:'Open the Tracker'},
+ {t:'Save what worked and plan the next build',lead:'Every draft is saved in Ask Claude so the team can reuse a good prompt. Star the tabs you use most so they sit first.',do:['Star your most-used tabs and drag them into the order you work in.','Reopen a saved prompt and refine it for a neighbouring team.','Coming next: a KPI dashboard with a variance table, and a plain-language explainer.'],ex:'Reuse the close-checklist prompt for the AP team’s payment run: same shape, different rows.',go:'ask',goL:'See saved prompts'}
+];
+const PRESETS=['Quarterly forecast submissions from 12 cost-centre owners; chase the late ones','Audit PBC request list with preparer, reviewer and due date','Vendor contract renewals in the next 90 days, with annual value','Headcount plan approvals by department for next year’s budget'];
+
+let C=null,db=null,user=null,uid=null,sample=null,mode='wait',canWrite=true,readOnly=false;
+let cfg=Object.assign({},DEFAULT_CFG),rows=[],prompts=[],dirty={},timers={},cur='start',arrange=false,dragK=null,filt={st:null,own:null},draft=null,draftPrompt='',ctrl=null;
+let prefs=normPrefs(LS.get('prefs',null));
+const REF={};
+
+function normPrefs(p){p=p&&typeof p==='object'?p:{};const seen=new Set();const order=(Array.isArray(p.order)?p.order:[]).filter(k=>TABS[k]&&!seen.has(k)&&seen.add(k));Object.keys(TABS).forEach(k=>{if(!seen.has(k))order.push(k)});const starred=(Array.isArray(p.starred)?p.starred:[]).filter(k=>TABS[k]);const steps={};STEPS.forEach((s,i)=>{if(p.steps&&p.steps[i])steps[i]=true});return{order,starred,last:TABS[p.last]?p.last:'start',steps,view:p.view==='doc'?'doc':'slides'}}
+let prefT=null;
+function savePrefs(){LS.set('prefs',prefs);if(!db||!uid)return;clearTimeout(prefT);prefT=setTimeout(()=>put(REF.prefs,'set',Object.assign({},prefs,{at:Date.now()}),true),400)}
+
+/* ---------- writes: one at a time per document, coalesced ---------- */
+const Q={};
+function put(ref,kind,data,quiet){if(!ref)return;const s=Q[ref.path]||(Q[ref.path]={busy:false,op:null});if(kind==='update'&&s.op&&s.op.kind==='update')Object.assign(s.op.data,data);else s.op={kind,data};if(!s.busy)flush(ref,s,quiet)}
+async function flush(ref,s,quiet){s.busy=true;while(s.op){const{kind,data}=s.op;s.op=null;try{await run(ref,kind,data)}catch(e){if(!quiet)writeErr(e)}}s.busy=false}
+function run(ref,kind,data){return kind==='delete'?ref.delete():kind==='update'?ref.update(data):ref.set(data)}
+function writeErr(e){const c=e&&e.code;if(c==='quota_exceeded')toast('The shared store is full. Delete some rows or saved drafts, then try again.');else if(c==='invalid_argument'){if(canWrite===true)toast('That row was removed by someone else.');else{readOnly=true;setSync();renderTracker();toast('You can view this tracker. Ask the facilitator for edit access to change it.')}}else toast('Could not save that change. Check your connection and try again.')}
+const rowRef=id=>db.collection('starterkit/tracker/rows').doc(id);
+function saveLocal(){if(mode!=='local')return;LS.set('rows',rows);LS.set('cfg',cfg);LS.set('prompts',prompts)}
+
+/* ---------- connect ---------- */
+function pickClaude(){try{if(window.parent!==window&&window.parent.claude&&window.parent.claude.use)return window.parent.claude}catch(e){}return window.claude&&window.claude.use?window.claude:null}
+async function connect(){
+  const inFrame=window.parent!==window;for(let i=0;i<(inFrame?12:1)&&!C;i++){C=pickClaude();if(!C&&inFrame)await new Promise(r=>setTimeout(r,250))}
+  if(!C)return goLocal();
+  try{[db,user,sample]=await Promise.all(['db','user','sample'].map(n=>C.use(n).catch(()=>null)))}catch(e){}
+  setAsk();
+  if(!db)return goLocal();
+  mode='live';
+  if(user){try{uid=await user.id()}catch(e){}try{const w=await user.can('data.write');if(w===false){canWrite=false;readOnly=true}else if(w===true)canWrite=true;else canWrite=null}catch(e){canWrite=null}}
+  setSync();setAsk();
+  REF.cfg=db.doc('starterkit/tracker');
+  if(uid){REF.prefs=db.doc('data/users/'+uid+'/starterkit');REF.prefs.get().then(s=>{if(s.exists){const local=prefs;prefs=normPrefs(s.data());if(!prefs.view)prefs.view=local.view;LS.set('prefs',prefs);renderTabs();show(cur);renderSteps();setView(prefs.view)}}).catch(()=>{})}
+  let first=false;const tm=setTimeout(()=>{if(!first){mode='stale';setSync()}},10000);
+  const done=(snap)=>{if(snap&&snap.metadata&&!snap.metadata.fromCache&&!first){first=true;clearTimeout(tm);if(mode==='stale')mode='live';setSync()}};
+  REF.cfg.onSnapshot(s=>{cfg=cleanCfg(s.exists?s.data():null);renderTracker()},()=>{});
+  db.collection('starterkit/tracker/rows').onSnapshot(snap=>{rows=snap.docs.map(d=>Object.assign(cleanRow(d.data()),{id:d.id},dirty[d.id]||{}));done(snap);renderTracker();tabCount()},e=>{first=true;clearTimeout(tm);mode='stale';setSync()});
+  db.collection('starterkit/ask/prompts').orderBy('at','desc').limit(30).onSnapshot(snap=>{prompts=snap.docs.map(d=>{const o=d.data()||{};return{id:d.id,prompt:str(o.prompt,2000),reply:o.reply,at:Number(o.at)||0,by:o.by}});renderSaved()},()=>{});
+}
+function goLocal(){mode='local';cfg=cleanCfg(LS.get('cfg',null));rows=(LS.get('rows',null)||sampleRows()).map(r=>Object.assign(cleanRow(r),{id:str(r.id,40)||rid()}));prompts=LS.get('prompts',[]);setSync();setAsk();renderTracker();renderSaved();renderTabs()}
+function setSync(){const el=$('#sync'),t=$('span',el);el.className='sync '+(mode==='live'?(readOnly?'view':'live'):mode);t.textContent=mode==='live'?(readOnly?'View only: edits are off for you':'Live: edits sync for everyone'):mode==='local'?'Saved in this browser only':mode==='stale'?'Can’t reach shared data yet':'Connecting…';$('#tNote').textContent=mode==='local'?'On this public copy the tracker stays in your browser.':''}
+function sampleRows(){return SAMPLE.map((r,i)=>({id:'s'+(i+1),item:r[0],owner:r[1],status:r[2],count:r[3],due:addDays(r[4]),notes:r[5],pos:i+1,at:Date.now()}))}
+function cleanCfg(o){o=o||{};let st=(Array.isArray(o.statuses)?o.statuses:[]).map(s=>str(s,24)).filter(Boolean);st=[...new Set(st)].slice(0,6);if(st.length<2)st=DEFAULT_CFG.statuses.slice();return{title:str(o.title,80)||DEFAULT_CFG.title,itemLabel:str(o.itemLabel,24)||DEFAULT_CFG.itemLabel,countLabel:str(o.countLabel,24)||DEFAULT_CFG.countLabel,statuses:st}}
+function cleanRow(o){o=o||{};return{item:str(o.item,120),owner:str(o.owner,40),status:str(o.status,24),count:num(o.count),due:/^\d{4}-\d{2}-\d{2}$/.test(o.due||'')?o.due:'',notes:str(o.notes,200),pos:Number(o.pos)||0,at:Number(o.at)||0}}
+
+/* ---------- tabs ---------- */
+function displayOrder(){return prefs.order.filter(k=>prefs.starred.includes(k)).concat(prefs.order.filter(k=>!prefs.starred.includes(k)))}
+function renderTabs(){
+  const nav=$('#tabs'),order=displayOrder();nav.textContent='';
+  order.forEach((k,i)=>{
+    const on=k===cur,st=prefs.starred.includes(k);
+    const b=h('button',{type:'button',role:'tab',id:'t-'+k,class:'tbtn','aria-selected':String(on),'aria-controls':'p-'+k,tabindex:on?'0':'-1',title:'Drag to reorder, or Alt + arrow keys',onclick:()=>show(k)},TABS[k],k==='tracker'&&rows.length?h('span',{class:'n',text:String(rows.length)}):null);
+    b.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const d=e.key==='ArrowLeft'?-1:1;if(e.altKey){move(k,d);$('#t-'+k).focus()}else{const j=order[(i+d+order.length)%order.length];show(j);$('#t-'+j).focus()}});
+    const s=h('button',{type:'button',class:'star','aria-pressed':String(st),'aria-label':(st?'Unstar ':'Star ')+TABS[k],title:st?'Unstar':'Star: starred tabs sit first',onclick:()=>{const j=prefs.starred.indexOf(k);if(j>=0)prefs.starred.splice(j,1);else prefs.starred.push(k);prefs.order=displayOrder();savePrefs();renderTabs()}});s.innerHTML=STAR;
+    const tab=h('div',{class:'tab'+(on?' on':'')+(st?' starred':''),draggable:'true'},arrange?h('button',{type:'button',class:'mv','aria-label':'Move '+TABS[k]+' left',onclick:()=>move(k,-1)},'‹'):null,b,s,arrange?h('button',{type:'button',class:'mv','aria-label':'Move '+TABS[k]+' right',onclick:()=>move(k,1)},'›'):null);
+    tab.addEventListener('dragstart',e=>{dragK=k;tab.classList.add('drag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',k)}catch(_){}});
+    tab.addEventListener('dragend',()=>{dragK=null;renderTabs()});
+    tab.addEventListener('dragover',e=>{if(dragK&&dragK!==k){e.preventDefault();tab.classList.add('over')}});
+    tab.addEventListener('dragleave',()=>tab.classList.remove('over'));
+    tab.addEventListener('drop',e=>{e.preventDefault();if(!dragK||dragK===k)return;const o=displayOrder(),from=o.indexOf(dragK);o.splice(from,1);o.splice(o.indexOf(k)+(from<=o.indexOf(k)?1:0),0,dragK);prefs.order=o;dragK=null;savePrefs();renderTabs()});
+    nav.append(tab);
+  });
+  const on=$('.tab.on',nav);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,on.offsetLeft-24);
+}
+let lastN=-1;function tabCount(){if(rows.length!==lastN){lastN=rows.length;renderTabs()}}
+function move(k,d){const o=displayOrder(),i=o.indexOf(k),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];prefs.order=o;savePrefs();renderTabs()}
+function show(k){if(!TABS[k])k='start';const ch=cur!==k;cur=k;Object.keys(TABS).forEach(t=>{$('#p-'+t).hidden=t!==k});if(prefs.last!==k){prefs.last=k;savePrefs()}renderTabs();if(ch)window.scrollTo(0,0)}
+$('#arrange').addEventListener('click',e=>{arrange=!arrange;e.currentTarget.setAttribute('aria-pressed',String(arrange));renderTabs()});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go)}});
+
+/* ---------- start here ---------- */
+function renderStart(){
+  $('#deck').innerHTML='';$('#cl').innerHTML='';
+  STEPS.forEach((s,i)=>{
+    const cb=h('input',{type:'checkbox','data-step':i,id:'sd'+i});
+    $('#deck').append(h('article',{class:'slide',id:'sl'+i,'aria-label':'Step '+(i+1)+' of '+STEPS.length},
+      h('div',{class:'sl-top'},h('span',{text:'Step '+(i+1)+' of '+STEPS.length}),h('label',{class:'done',for:'sd'+i},cb,'Done')),
+      h('div',{},h('h2',{text:s.t}),h('p',{class:'lead',text:s.lead}),h('ul',{class:'do'},s.do.map(d=>h('li',{text:d})))),
+      h('div',{class:'ex'},h('b',{text:'Example'}),h('p',{text:s.ex}),s.go?h('button',{type:'button',class:'btn pri','data-go':s.go,text:s.goL}):null)));
+    $('#cl').append(h('li',{'data-i':i},h('label',{},h('input',{type:'checkbox','data-step':i,'aria-label':'Step '+(i+1)+' done'}),h('span',{text:s.t})),h('button',{type:'button',class:'linkb','aria-label':'Go to step '+(i+1),onclick:()=>{show('start');goSlide(i)}},'View')));
+  });
+  renderSteps();setView(prefs.view);
+}
+function renderSteps(){const n=STEPS.filter((s,i)=>prefs.steps[i]).length;$$('input[data-step]').forEach(c=>{c.checked=!!prefs.steps[c.dataset.step]});$$('#cl li').forEach(li=>li.classList.toggle('ok',!!prefs.steps[li.dataset.i]));$('#myProg').textContent=n+' of '+STEPS.length+' steps';$('#bigProg').textContent=n+' of '+STEPS.length;$('#myBar').style.width=(n/STEPS.length*100)+'%';$('#progNote').textContent=n===STEPS.length?'All five done. Your first build is finished.':'Tick each step as you finish it. Your ticks are saved for you only.'}
+document.addEventListener('change',e=>{const c=e.target.closest('input[data-step]');if(!c)return;if(c.checked)prefs.steps[c.dataset.step]=true;else delete prefs.steps[c.dataset.step];savePrefs();renderSteps()});
+$('#resetSteps').addEventListener('click',()=>{prefs.steps={};savePrefs();renderSteps()});
+const deck=$('#deck');
+const slideIdx=()=>Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth+16));
+function goSlide(i){i=Math.max(0,Math.min(STEPS.length-1,i));if(prefs.view==='doc')$('#sl'+i).scrollIntoView({behavior:'smooth',block:'start'});else deck.scrollTo({left:i*(deck.clientWidth+16),behavior:'smooth'})}
+function setView(v){prefs.view=v;deck.classList.toggle('doc',v==='doc');$('#vSlides').setAttribute('aria-pressed',String(v==='slides'));$('#vDoc').setAttribute('aria-pressed',String(v==='doc'));['#prev','#next','#cnt'].forEach(s=>{$(s).hidden=v==='doc'});updCnt()}
+function updCnt(){$('#cnt').textContent=(slideIdx()+1)+' / '+STEPS.length}
+let scT=0;deck.addEventListener('scroll',()=>{cancelAnimationFrame(scT);scT=requestAnimationFrame(updCnt)});
+$('#prev').addEventListener('click',()=>goSlide(slideIdx()-1));
+$('#next').addEventListener('click',()=>goSlide(slideIdx()+1));
+$('#vSlides').addEventListener('click',()=>{setView('slides');savePrefs()});
+$('#vDoc').addEventListener('click',()=>{setView('doc');savePrefs()});
+document.addEventListener('keydown',e=>{if(cur!=='start'||prefs.view!=='slides'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.target.closest('input,textarea,select,[role=tab]'))return;if(e.key==='ArrowRight'){e.preventDefault();goSlide(slideIdx()+1)}else if(e.key==='ArrowLeft'){e.preventDefault();goSlide(slideIdx()-1)}});
+function markdown(){return'# Build your own Claude tools\n\nA five-step walkthrough for finance teams.\n\n'+STEPS.map((s,i)=>'## Step '+(i+1)+'. '+s.t+'\n\n'+s.lead+'\n\n'+s.do.map(d=>'- '+d).join('\n')+'\n\n**Example:** '+s.ex+'\n').join('\n')}
+$('#copyMd').addEventListener('click',async()=>{const md=markdown();try{await navigator.clipboard.writeText(md);toast('Walkthrough copied as Markdown. Paste it into a doc or slide notes.')}catch(e){$('#mdWrap').hidden=false;$('#mdBox').value=md;$('#mdBox').focus();$('#mdBox').select();toast('Copy is blocked here: the Markdown is selected below, press Ctrl or Cmd + C.')}});
+
+/* ---------- tracker ---------- */
+function tone(s){const i=cfg.statuses.indexOf(s),n=cfg.statuses.length;if(i===n-1)return'done';if(/block|risk|late|hold|stuck|overdue|issue/i.test(s))return'bad';if(i<=0)return'todo';return'doing'}
+const TONE_CSS={todo:'--todo',doing:'--accent',bad:'--bad',done:'--ok'};
+const probe=h('i',{hidden:true});document.body.append(probe);let DOTS={};
+function dot(t){if(!DOTS[t]){probe.style.color='var('+TONE_CSS[t]+')';DOTS[t]="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" rx="3" fill="'+getComputedStyle(probe).color+'"/></svg>')+"\")"}return DOTS[t]}
+function statusOf(r){return cfg.statuses.includes(r.status)?r.status:cfg.statuses[0]}
+function renderTracker(){
+  DOTS={};const ro=readOnly||mode==='wait';
+  const ti=$('#tTitle');if(document.activeElement!==ti)ti.value=cfg.title;ti.disabled=ro;
+  if(!$('#cfgBox').open||!(document.activeElement||document.body).closest('#cfgBox')){$('#cItem').value=cfg.itemLabel;$('#cCount').value=cfg.countLabel;$('#cSt').value=cfg.statuses.join(', ')}
+  $$('#cfgBox input,#cSave').forEach(x=>{x.disabled=ro});$('#addRow').disabled=ro;$('#loadSample').disabled=ro;
+  const last=cfg.statuses[cfg.statuses.length-1],il=cfg.itemLabel.toLowerCase(),cl=cfg.countLabel.toLowerCase();
+  const done=rows.filter(r=>statusOf(r)===last),tot=rows.reduce((a,r)=>a+r.count,0),dc=done.reduce((a,r)=>a+r.count,0),late=rows.filter(r=>r.due&&r.due<today()&&statusOf(r)!==last).length;
+  const pct=rows.length?Math.round(done.length/rows.length*100):0;
+  $('#figs').innerHTML='';
+  [[pct+'%','done',plural(done.length,il)+' of '+rows.length],[fmt(dc)+' / '+fmt(tot),cl+' covered',''],[String(late),'past due',late?'not finished and past the due date':'nothing overdue']].forEach(([b,s,x])=>$('#figs').append(h('div',{},h('b',{text:b}),h('small',{text:s+(x?' · '+x:'')}))));
+  const stk=$('#stk');stk.innerHTML='';$('#leg').innerHTML='';
+  cfg.statuses.forEach(s=>{const n=rows.filter(r=>statusOf(r)===s).length,t=tone(s);if(n)stk.append(h('span',{class:'t-'+t,style:'flex-grow:'+n,text:rows.length&&n/rows.length>.08?String(n):''}));
+    $('#leg').append(h('button',{type:'button',class:'chip','aria-pressed':String(filt.st===s),onclick:()=>{filt.st=filt.st===s?null:s;renderTracker()}},h('i',{class:'t-'+t}),s+' · '+n))});
+  const owners=[...new Set(rows.map(r=>r.owner).filter(Boolean))].sort();
+  $('#owners').innerHTML='';owners.forEach(o=>$('#owners').append(h('option',{value:o})));
+  $('#own').innerHTML='';
+  owners.map(o=>{const rs=rows.filter(r=>r.owner===o);return{o,n:rs.length,d:rs.filter(r=>statusOf(r)===last).length,w:rs.filter(r=>tone(statusOf(r))==='doing').length}}).sort((a,b)=>b.n-a.n).forEach(x=>{
+    $('#own').append(h('li',{},h('button',{type:'button','aria-pressed':String(filt.own===x.o),onclick:()=>{filt.own=filt.own===x.o?null:x.o;renderTracker()}},h('span',{text:x.o}),h('em',{text:x.d+' of '+x.n+' done'}),h('span',{class:'ob'},h('b',{style:'width:'+(x.d/x.n*100)+'%'}),h('s',{style:'width:'+(x.w/x.n*100)+'%'})))))});
+  if(!owners.length)$('#own').append(h('li',{class:'note',text:'Owners appear here once rows have one.'}));
+  const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value;
+  let list=rows.filter(r=>(!filt.st||statusOf(r)===filt.st)&&(!filt.own||r.owner===filt.own)&&(!q||(r.item+' '+r.owner+' '+r.notes).toLowerCase().includes(q)));
+  const si=s=>cfg.statuses.indexOf(statusOf(s));
+  list.sort(so==='due'?(a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.pos-b.pos:so==='status'?(a,b)=>si(a)-si(b)||a.pos-b.pos:so==='owner'?(a,b)=>a.owner.localeCompare(b.owner)||a.pos-b.pos:(a,b)=>a.pos-b.pos||a.at-b.at);
+  const sh=$('#showing');sh.textContent='';if(list.length!==rows.length){sh.append('Showing '+list.length+' of '+rows.length+' ',h('button',{type:'button',class:'linkb',text:'Clear filters',onclick:()=>{filt={st:null,own:null};$('#q').value='';renderTracker()}}))}
+  const heads=[cfg.itemLabel,'Owner','Status',cfg.countLabel,'Due','Notes',''],cls=['c-item','c-own','c-st','c-n r','c-due','c-notes','c-del'];
+  $('#thd').innerHTML='';$('#thd').append(h('tr',{},heads.map((x,i)=>h('th',{class:cls[i],scope:'col',text:x}))));
+  $('#tEmpty').hidden=rows.length>0||mode==='wait';
+  const tb=$('#tb'),have={};$$('tr',tb).forEach(tr=>{have[tr.dataset.id]=tr});
+  list.forEach(r=>{const tr=have[r.id]||makeTr(r.id);delete have[r.id];fillTr(tr,r,ro,heads);tb.append(tr)});
+  Object.values(have).forEach(tr=>tr.remove());
+}
+function makeTr(id){
+  const tr=h('tr',{'data-id':id});
+  const fld=(f,type,a)=>{const el=type==='select'?h('select',{'data-f':f}):h('input',Object.assign({type,'data-f':f},a||{}));el.addEventListener(type==='text'?'input':'change',()=>edit(id,f,type==='number'?num(el.value):el.value,type==='text'?700:0));if(type==='text')el.addEventListener('change',()=>{if(timers[id]){clearTimeout(timers[id]);commit(id)}});return el};
+  tr.append(h('td',{class:'c-item'},fld('item','text',{maxlength:'120'})),h('td',{class:'c-own'},fld('owner','text',{maxlength:'40',list:'owners'})),h('td',{class:'c-st'},fld('status','select')),h('td',{class:'c-n r'},fld('count','number',{min:'0',step:'1',inputmode:'numeric'})),h('td',{class:'c-due'},fld('due','date')),h('td',{class:'c-notes'},fld('notes','text',{maxlength:'200'})),h('td',{class:'c-del'},h('button',{type:'button',class:'x','aria-label':'Delete row',title:'Delete row',onclick:()=>delRow(id)},'×')));
+  return tr;
+}
+function fillTr(tr,r,ro,heads){
+  const st=statusOf(r);tr.classList.toggle('late',!!(r.due&&r.due<today()&&st!==cfg.statuses[cfg.statuses.length-1]));
+  $$('td',tr).forEach((td,i)=>td.setAttribute('data-l',heads[i]));
+  $$('[data-f]',tr).forEach(el=>{const f=el.dataset.f;el.disabled=ro;el.setAttribute('aria-label',(f==='item'?heads[0]:f==='count'?heads[3]:f[0].toUpperCase()+f.slice(1))+(r.item?' for '+r.item:''));
+    if(f==='status'){const key=cfg.statuses.join('|');if(el.dataset.opts!==key){el.innerHTML='';cfg.statuses.forEach(s=>el.append(h('option',{value:s,text:s})));el.dataset.opts=key}if(document.activeElement!==el)el.value=st;el.style.backgroundImage=dot(tone(st))}
+    else if(document.activeElement!==el){const v=f==='count'?String(r.count):r[f]||'';if(el.value!==v)el.value=v}});
+  $('.x',tr).disabled=ro;
+}
+function edit(id,f,v,delay){const r=rows.find(x=>x.id===id);if(!r||readOnly)return;r[f]=v;if(f!=='item'&&f!=='notes'&&f!=='owner')renderTracker();else if(f==='owner')clearTimeout(timers['o'+id]),timers['o'+id]=setTimeout(renderTracker,800);
+  if(mode==='local'){saveLocal();return}dirty[id]=Object.assign(dirty[id]||{},{[f]:v});clearTimeout(timers[id]);timers[id]=setTimeout(()=>commit(id),delay)}
+function commit(id){const p=dirty[id];delete dirty[id];if(!p||!db)return;p.at=Date.now();if(uid)p.by=uid;put(rowRef(id),'update',p)}
+function addRow(r,quiet){const id=r.id||rid();const row=Object.assign({item:'',owner:'',status:cfg.statuses[0],count:0,due:'',notes:''},r,{id,pos:r.pos||Math.max(0,...rows.map(x=>x.pos))+1,at:Date.now()});rows.push(row);
+  if(mode==='live'){const d=Object.assign({},row);delete d.id;if(uid)d.by=uid;put(rowRef(id),'set',d)}else saveLocal();
+  if(!quiet){renderTracker();renderTabs()}return id}
+function delRow(id){const r=rows.find(x=>x.id===id);if(!r||readOnly)return;rows=rows.filter(x=>x!==r);delete dirty[id];if(mode==='live')put(rowRef(id),'delete');else saveLocal();renderTracker();renderTabs();toast('Deleted “'+(r.item||'untitled row')+'”.',()=>addRow(r))}
+$('#addRow').addEventListener('click',()=>{filt={st:null,own:null};$('#q').value='';$('#sort').value='pos';const id=addRow({});const tr=$('#tb tr[data-id="'+id+'"]');if(tr){tr.classList.add('fresh');$('input',tr).focus()}});
+$('#loadSample').addEventListener('click',async()=>{if(mode==='live'){$('#loadSample').disabled=true;for(const r of sampleRows()){const d=Object.assign({},r);delete d.id;if(uid)d.by=uid;rows.push(r);try{await run(rowRef(r.id),'set',d)}catch(e){writeErr(e);break}}}else{rows=sampleRows();saveLocal()}renderTracker();renderTabs()});
+function setCfg(c){cfg=cleanCfg(c);if(mode==='live')put(REF.cfg,'set',Object.assign({},cfg,{at:Date.now()}));else saveLocal();renderTracker()}
+$('#tTitle').addEventListener('change',e=>{const v=str(e.target.value,80);if(v&&v!==cfg.title)setCfg(Object.assign({},cfg,{title:v}))});
+$('#tTitle').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('#cSave').addEventListener('click',()=>{const st=$('#cSt').value.split(',').map(s=>str(s,24)).filter(Boolean);if(st.length<2){$('#cMsg').textContent='Give at least two status steps.';return}const old=cfg.statuses;setCfg(Object.assign({},cfg,{itemLabel:$('#cItem').value,countLabel:$('#cCount').value,statuses:st}));const lost=rows.filter(r=>old.includes(r.status)&&!cfg.statuses.includes(r.status)).length;$('#cMsg').textContent='Saved.'+(lost?' '+plural(lost,'row')+' now show the first status; set them again.':'')});
+$('#q').addEventListener('input',renderTracker);$('#sort').addEventListener('change',renderTracker);
+
+/* ---------- ask claude ---------- */
+function setAsk(){const off=!sample&&mode!=='wait';$('#draftBtn').disabled=off;if(off)$('#askLive').textContent=mode==='local'?'Ask Claude works when Framecraft is open on claude.ai.':'Ask Claude is not available in this view.'}
+PRESETS.forEach(p=>$('#presets').append(h('button',{type:'button',class:'chip',text:p,onclick:()=>{$('#askIn').value=p;$('#askIn').focus()}})));
+const SHAPE='{"summary":"one or two plain sentences telling the team what you set up and why","title":"short tracker title","itemLabel":"one or two words naming a row, e.g. Task","countLabel":"one or two words naming what the count counts, e.g. Invoices","statuses":["3 to 5 steps in workflow order; the last one means finished"],"rows":[{"item":"","owner":"","status":"one of statuses","count":0,"due":"YYYY-MM-DD","notes":""}]}';
+function buildPrompt(text,prev,change){return'You set up simple shared trackers for finance teams (FP&A, accounting, close, audit, procurement). Today is '+today()+'.\nThe tracker has fixed columns: an item name, an owner, a status, one whole-number count, a due date and notes. You choose the title, what a row is called, what the count counts, and the status steps.\n\nThe team describes what they need:\n"""'+text+'"""\n\n'+(prev?'Your previous draft was:\n'+JSON.stringify(prev)+'\n\nThey asked for this change:\n"""'+change+'"""\nKeep what they did not ask to change.\n\n':'')+'Reply with JSON only, no prose and no code fence, in exactly this shape:\n'+SHAPE+'\n\nWrite 6 to 10 realistic starter rows for this team. Owners are role titles (for example "AP lead" or "FP&A analyst") unless the description names people. Due dates fall within the next 30 days. Notes are short, or empty.'}
+function parseJson(t){const s=String(t||''),a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('no json');return JSON.parse(s.slice(a,b+1))}
+function cleanDraft(o){if(!o||typeof o!=='object')throw new Error('bad');const c=cleanCfg(o);const rs=(Array.isArray(o.rows)?o.rows:[]).slice(0,20).map(r=>cleanRow(r)).filter(r=>r.item).map(r=>Object.assign(r,{status:c.statuses.includes(r.status)?r.status:c.statuses[0]}));if(!rs.length)throw new Error('no rows');return Object.assign(c,{summary:str(o.summary,400),rows:rs})}
+async function ask(prompt,label){if(!sample)return;if(ctrl)ctrl.abort();ctrl=new AbortController();const my=ctrl;$('#draftBtn').disabled=true;$('#stopBtn').hidden=false;$('#askLive').textContent='Thinking…';
+  try{const r=await sample(prompt,{signal:my.signal,modelTier:'default',onText:({text})=>{if(my===ctrl)$('#askLive').textContent=text?'Drafting… '+fmt(text.length)+' characters so far':'Thinking…'}});
+    const d=cleanDraft(parseJson(r&&r.text));draft=d;$('#askLive').textContent='';renderDraft();saveDraft(label,d)}
+  catch(e){if(my.signal.aborted){$('#askLive').textContent='Stopped.';return}const c=e&&e.code;$('#askLive').textContent=c==='not_granted'?'Ask Claude is turned off for this page.':c==='rate_limited'?'Claude is busy. Try again in a minute.':'That reply did not come back as a tracker. Try again, or say more about what you track.';if(c==='not_granted'){sample=null;setAsk()}}
+  finally{if(my===ctrl){ctrl=null;$('#draftBtn').disabled=!sample;$('#stopBtn').hidden=true}}}
+$('#draftBtn').addEventListener('click',()=>{const t=$('#askIn').value.trim();if(!t){$('#askIn').focus();return}draftPrompt=t;ask(buildPrompt(t),t)});
+$('#stopBtn').addEventListener('click',()=>{if(ctrl)ctrl.abort()});
+function saveDraft(prompt,d){const rec={prompt:str(prompt,2000),reply:d,at:Date.now()};if(mode==='live'&&!readOnly){if(uid)rec.by=uid;db.collection('starterkit/ask/prompts').add(rec).catch(()=>{})}else{prompts.unshift(Object.assign({id:rid()},rec));prompts=prompts.slice(0,30);saveLocal();renderSaved()}}
+function renderDraft(){const box=$('#draft');box.innerHTML='';const d=draft;if(!d)return;const ro=readOnly||mode==='wait';
+  const tb=h('tbody',{},d.rows.map(r=>h('tr',{},h('td',{text:r.item}),h('td',{text:r.owner}),h('td',{text:r.status}),h('td',{class:'r',text:fmt(r.count)}),h('td',{text:r.due}))));
+  const conf=h('div',{class:'confirm',hidden:true},h('p',{style:'margin:0 0 10px',text:'This replaces the Tracker’s '+plural(rows.length,'row')+', its title, columns and statuses for everyone. You can undo it straight after.'}),h('div',{class:'arow'},h('button',{type:'button',class:'btn pri',text:'Replace the Tracker',onclick:()=>apply('replace')}),h('button',{type:'button',class:'btn',text:'Cancel',onclick:()=>{conf.hidden=true}})));
+  const chg=h('input',{class:'in',type:'text',id:'chgIn',placeholder:'What should change? e.g. add a reviewer step',style:'flex:1;min-width:200px','aria-label':'Change to the draft'});
+  box.append(h('p',{class:'note',style:'margin:0',text:'Draft · '+plural(d.rows.length,'row')}),h('h3',{text:d.title}),d.summary?h('p',{style:'margin:0',text:d.summary}):null,
+    h('div',{class:'sts'},d.statuses.map(s=>h('span',{class:'chip'},h('i',{class:'t-'+(s===d.statuses[d.statuses.length-1]?'done':/block|risk|late|hold|stuck|overdue|issue/i.test(s)?'bad':s===d.statuses[0]?'todo':'doing')}),s))),
+    h('div',{class:'scroll'},h('table',{class:'pv'},h('thead',{},h('tr',{},[d.itemLabel,'Owner','Status',d.countLabel,'Due'].map((x,i)=>h('th',{class:i===3?'r':null,text:x})))),tb)),
+    h('div',{class:'arow',style:'margin-top:14px'},h('button',{type:'button',class:'btn pri',disabled:ro,text:'Apply to Tracker',onclick:()=>{if(rows.length)conf.hidden=false;else apply('replace')}}),h('button',{type:'button',class:'btn',disabled:ro,text:'Add rows only',onclick:()=>apply('add')}),h('button',{type:'button',class:'btn',text:'Discard',onclick:()=>{draft=null;renderDraft();$('#draft').append(h('p',{class:'note',text:'Draft discarded. It stays in your saved prompts.'}))}})),
+    conf,h('div',{class:'arow',style:'margin-top:14px'},chg,h('button',{type:'button',class:'btn',disabled:!sample,text:'Refine',onclick:()=>{const c=chg.value.trim();if(!c){chg.focus();return}ask(buildPrompt(draftPrompt||d.title,d,c),(draftPrompt||d.title)+' (then: '+c+')')}})),
+    ro?h('p',{class:'note',text:'You can view drafts. Applying them needs edit access.'}):null);
+}
+async function apply(how){const d=draft;if(!d||readOnly)return;const prev={cfg:Object.assign({},cfg),rows:rows.map(r=>Object.assign({},r))};
+  if(how==='replace'){setCfg(d);const old=rows;rows=[];if(mode==='live'){for(const r of old){try{await run(rowRef(r.id),'delete')}catch(e){}}}d.rows.forEach((r,i)=>addRow(Object.assign({},r,{pos:i+1}),true))}
+  else{d.rows.forEach(r=>addRow(Object.assign({},r,{status:cfg.statuses.includes(r.status)?r.status:cfg.statuses[0]}),true))}
+  saveLocal();renderTracker();renderTabs();show('tracker');
+  toast(how==='replace'?'Tracker replaced with “'+d.title+'”.':plural(d.rows.length,'row')+' added.',async()=>{const now=rows;rows=[];if(mode==='live'){for(const r of now){try{await run(rowRef(r.id),'delete')}catch(e){}}}setCfg(prev.cfg);prev.rows.forEach(r=>addRow(r,true));saveLocal();renderTracker();renderTabs()})}
+function renderSaved(){const ul=$('#saved');ul.innerHTML='';$('#savedNone').hidden=prompts.length>0;
+  prompts.forEach(p=>{let d=null;try{d=cleanDraft(p.reply)}catch(e){}
+    ul.append(h('li',{},h('p',{text:p.prompt||'(no prompt)'}),h('small',{text:ago(p.at)+(d?' · '+d.title+' · '+plural(d.rows.length,'row'):'')}),h('span',{class:'acts'},d?h('button',{type:'button',class:'btn',text:'Open',onclick:()=>{draft=d;draftPrompt=p.prompt;$('#askIn').value=p.prompt;renderDraft();show('ask');$('#draft').scrollIntoView({behavior:'smooth',block:'start'})}}):null,(readOnly&&mode==='live')?null:h('button',{type:'button',class:'x','aria-label':'Delete saved prompt',title:'Delete',onclick:()=>{if(mode==='live')put(db.collection('starterkit/ask/prompts').doc(p.id),'delete');else{prompts=prompts.filter(x=>x!==p);saveLocal();renderSaved()}}},'×'))))});
+}
+
+/* ---------- toast ---------- */
+let toT=null;function toast(msg,undo){$('#toastT').textContent=msg;const u=$('#toastU');u.hidden=!undo;u.onclick=undo?()=>{$('#toast').hidden=true;undo()}:null;$('#toast').hidden=false;clearTimeout(toT);toT=setTimeout(()=>{$('#toast').hidden=true},undo?9000:4500)}
+
+/* ---------- boot ---------- */
+renderStart();cur=prefs.last;show(cur);renderTracker();renderSaved();
+const themeObs=new MutationObserver(()=>renderTracker());themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>renderTracker())}catch(e){}
+connect();
+}
+</script>
+</body>
+</html>

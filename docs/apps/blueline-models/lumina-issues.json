@@ -1,0 +1,38 @@
+{
+  "note": "Sample issues raised in the Lumina team's meetings, and sample owners. Not live Pigment issues: Pigment reports no formula errors on this model.",
+  "owners": {
+    "byStage": { "erp": "tom", "dw": "tom", "ingest": "tom", "structure": "priya", "calc": "priya", "report": "priya", "consume": "priya", "analyze": "priya" },
+    "byId": {
+      "board": "maya",
+      "dChan": "aisha", "ch": "aisha", "chP": "aisha", "tCh": "aisha", "ai_mix": "aisha",
+      "dAge": "lena", "age": "lena", "ageMap": "lena", "ageR": "lena", "ageU": "lena", "pre": "lena", "suc": "lena", "tGen": "lena", "ai_launch": "lena",
+      "dCur": "sofia", "fxA": "sofia", "fxB": "sofia", "fxi": "sofia", "lcC": "sofia", "usdC": "sofia", "cc": "sofia", "tFx": "sofia", "ai_fx": "sofia"
+    }
+  },
+  "issues": [
+    { "id": "launch", "title": "Launch date is the announcement date, not the on-shelf date", "type": "Data quality", "sev": "high", "src": "ns_item", "owner": "lena",
+      "detail": "Watch SE Gen 2 carries its announcement date in the NetSuite item record, so Months Since Launch is off by one and its launch curve is shifted.",
+      "reported": "lena", "quote": "We should fix the launch date at the source in the item master, not patch it in Pigment.",
+      "next": "Correct the item record, then rerun DIM_PRODUCT (Tom, by Wednesday)." },
+    { "id": "pii", "title": "Customer records hold personal data without masking", "type": "Governance", "sev": "high", "src": "raw_cust", "owner": "tom",
+      "detail": "CUSTOMERS lands in Snowflake RAW as-is, with names and billing countries. Only data engineering can read it today, but no masking policy is in place.",
+      "reported": "tom", "quote": "",
+      "next": "Add a masking policy on CUSTOMERS and document who may unmask it." },
+    { "id": "mkt", "title": "Marketplace's last week of June is missing", "type": "Freshness", "sev": "medium", "src": "x_amz", "owner": "tom",
+      "detail": "The Amazon settlements file lands weekly, so Sales Actuals lags for Marketplace and the channel mix makes June look weaker than it was.",
+      "reported": "kenji", "quote": "The Amazon settlements file lands weekly, so the last week of June is missing from Sales Actuals.",
+      "next": "Flag the latest month as provisional on the channel mix until the file is loaded (Aisha with Tom)." },
+    { "id": "fxrate", "title": "Budget FX rate for the yen is stale", "type": "Assumption", "sev": "medium", "src": "fxB", "owner": "sofia",
+      "detail": "The budget rate was set in December and never refreshed, so FX impact for Japan is large even though local-currency revenue is up.",
+      "reported": "sofia", "quote": "We should refresh the budget FX rate each quarter instead of keeping the December rate all year.",
+      "next": "Decide between a quarterly refresh and a separate forecast rate." },
+    { "id": "budget", "title": "Budget file still has the old EMEA phasing", "type": "Data quality", "sev": "medium", "src": "x_bud", "owner": "priya",
+      "detail": "The budget was loaded once in January, so the EMEA phasing is out of date and the variance may overstate the miss.",
+      "reported": "priya", "quote": "I worry the budget vs actual KPI is overstating the miss.",
+      "next": "Keep the original budget as the baseline and compare against a Forecast version instead." },
+    { "id": "brazil", "title": "FX rates do not reconcile for Brazil", "type": "Reconciliation", "sev": "low", "src": "m_fx", "owner": "tom",
+      "detail": "NetSuite's daily rates, Snowflake's monthly averages and Pigment's budget rate give three different answers for the real.",
+      "reported": "sofia", "quote": "Those three do not reconcile for Brazil.",
+      "next": "Add a month-end rate column to FX_RATES_MONTHLY next to the average." }
+  ]
+}

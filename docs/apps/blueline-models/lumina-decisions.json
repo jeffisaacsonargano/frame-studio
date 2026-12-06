@@ -1,0 +1,366 @@
+{
+  "note": "Sample data from the Lumina team's meetings (three fictional meetings). Owners and participants are declared in the transcripts; links to blocks are inferred from what was said, not read from Pigment.",
+  "meetings": [
+    {
+      "id": "s-forecast",
+      "n": "Q2 forecast review",
+      "date": "2026-07-14",
+      "s": "Forecast review"
+    },
+    {
+      "id": "s-fx",
+      "n": "FX risk call",
+      "date": "2026-07-21",
+      "s": "FX risk call"
+    },
+    {
+      "id": "s-launch",
+      "n": "Watch SE Gen 2 launch post-mortem",
+      "date": "2026-08-04",
+      "s": "Launch post-mortem"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d1",
+      "title": "Keep the original budget as the baseline",
+      "status": "agreed",
+      "owner": "maya",
+      "participants": [
+        "priya"
+      ],
+      "when": {
+        "meeting": "s-forecast",
+        "at": "02:36"
+      },
+      "quote": "I'd keep the original budget file.",
+      "by": "priya",
+      "quoteAt": "02:10",
+      "reads": [
+        "x_bud",
+        "tBud",
+        "bNet"
+      ],
+      "changes": [],
+      "next": "",
+      "open": "The FX risk call reopened part of this: should the budget FX rate stay frozen too? See the open question on the budget rate.",
+      "related": [
+        "d9"
+      ]
+    },
+    {
+      "id": "d2",
+      "title": "Add a Forecast version next to Actual and Budget",
+      "status": "agreed",
+      "owner": "priya",
+      "participants": [
+        "maya",
+        "tom"
+      ],
+      "when": {
+        "meeting": "s-forecast",
+        "at": "02:36"
+      },
+      "quote": "Going forward the Version dimension carries Actual, Budget and Forecast, and the budget file stays frozen.",
+      "by": "maya",
+      "quoteAt": "02:36",
+      "reads": [
+        "m_rev",
+        "tSales"
+      ],
+      "changes": [
+        "dVer",
+        "vNR",
+        "vU"
+      ],
+      "next": "Tom drafts the forecast load from Snowflake into Sales Actuals by Friday.",
+      "open": "Where the forecast numbers come from, and who enters them, was not said.",
+      "related": [
+        "d1"
+      ]
+    },
+    {
+      "id": "d3",
+      "title": "Flag the latest month as provisional on the channel mix",
+      "status": "agreed",
+      "owner": "aisha",
+      "participants": [
+        "maya",
+        "tom",
+        "kenji"
+      ],
+      "when": {
+        "meeting": "s-forecast",
+        "at": "04:52"
+      },
+      "quote": "Let's flag the latest month as provisional on the channel mix chart until the settlement file is loaded.",
+      "by": "maya",
+      "quoteAt": "04:52",
+      "reads": [
+        "x_amz",
+        "tSales",
+        "sLast"
+      ],
+      "changes": [
+        "tCh"
+      ],
+      "next": "Aisha takes it with Tom.",
+      "open": "The Amazon settlement file still lands weekly; nobody said what clears the flag each month."
+    },
+    {
+      "id": "d4",
+      "title": "Show the Retail split for EMEA in revenue by channel",
+      "status": "agreed",
+      "owner": "daniel",
+      "participants": [
+        "maya",
+        "priya"
+      ],
+      "when": {
+        "meeting": "s-forecast",
+        "at": "06:50"
+      },
+      "quote": "Then we'll show the Retail split in the revenue by channel view for EMEA.",
+      "by": "maya",
+      "quoteAt": "06:50",
+      "reads": [
+        "m_chan",
+        "ch",
+        "aV"
+      ],
+      "changes": [
+        "dChan",
+        "tCh",
+        "tAvB"
+      ],
+      "next": "Priya raises the change by end of week.",
+      "open": "Not said whether DIM_CHANNEL already carries Specialist and General, or needs a new mapping.",
+      "related": [
+        "d5"
+      ]
+    },
+    {
+      "id": "d5",
+      "title": "Report revenue by channel at the top level only",
+      "status": "superseded",
+      "owner": "priya",
+      "participants": [
+        "maya"
+      ],
+      "when": {
+        "meeting": "s-forecast",
+        "at": "06:34",
+        "note": "Decided last quarter; recalled here"
+      },
+      "quote": "We decided last quarter to report revenue by channel at the top level only.",
+      "by": "priya",
+      "quoteAt": "06:34",
+      "reads": [
+        "ch"
+      ],
+      "changes": [
+        "tCh"
+      ],
+      "next": "",
+      "open": "Superseded for EMEA by the Retail split. Still the rule for the other regions.",
+      "supersededBy": "d4",
+      "related": [
+        "d4"
+      ]
+    },
+    {
+      "id": "d6",
+      "title": "Keep FX_RATES_MONTHLY as the average; add a month-end column",
+      "status": "agreed",
+      "owner": "tom",
+      "participants": [
+        "maya",
+        "sofia"
+      ],
+      "when": {
+        "meeting": "s-fx",
+        "at": "02:40"
+      },
+      "quote": "We'll keep FX_RATES_MONTHLY as the average and add a month-end column for treasury.",
+      "by": "maya",
+      "quoteAt": "02:40",
+      "reads": [
+        "ns_fx",
+        "raw_fx"
+      ],
+      "changes": [
+        "m_fx",
+        "fxA"
+      ],
+      "next": "Tom adds the column to FX_RATES_MONTHLY by next week.",
+      "open": "Brazil's rates still do not reconcile across NetSuite, Snowflake and the Pigment budget rate."
+    },
+    {
+      "id": "d7",
+      "title": "Add a region view to the FX chart",
+      "status": "agreed",
+      "owner": "maya",
+      "participants": [
+        "carlos",
+        "priya"
+      ],
+      "when": {
+        "meeting": "s-fx",
+        "at": "03:48"
+      },
+      "quote": "Let's add a region view to the FX chart, with EMEA, APAC, LATAM and NAM as the first level.",
+      "by": "maya",
+      "quoteAt": "03:48",
+      "reads": [
+        "fxi",
+        "dRegion",
+        "dCountry"
+      ],
+      "changes": [
+        "tFx"
+      ],
+      "next": "",
+      "open": "Nobody took the action in the meeting: the person who builds it is still to be named."
+    },
+    {
+      "id": "d8",
+      "title": "Show budget vs actual at constant currency next to reported",
+      "status": "agreed",
+      "owner": "maya",
+      "participants": [
+        "priya",
+        "daniel",
+        "sofia"
+      ],
+      "when": {
+        "meeting": "s-fx",
+        "at": "04:58"
+      },
+      "quote": "Every budget vs actual number in the exec pack is shown at constant currency next to reported.",
+      "by": "maya",
+      "quoteAt": "04:58",
+      "reads": [
+        "cc",
+        "fxB",
+        "aV"
+      ],
+      "changes": [
+        "tAvB",
+        "board"
+      ],
+      "next": "",
+      "open": "Which board pages make up the exec pack was not said."
+    },
+    {
+      "id": "d9",
+      "title": "Refresh the budget FX rate quarterly, or hold it?",
+      "status": "open",
+      "owner": "sofia",
+      "participants": [
+        "maya",
+        "priya"
+      ],
+      "when": {
+        "meeting": "s-fx",
+        "at": "06:05"
+      },
+      "quote": "Do we refresh the budget rate quarterly, or hold it and report a separate forecast rate?",
+      "by": "maya",
+      "quoteAt": "06:05",
+      "reads": [
+        "fxB",
+        "fxi",
+        "cc"
+      ],
+      "changes": [],
+      "next": "Sofia brings a hedging proposal for the yen and the real by month end.",
+      "open": "Unresolved. A moving budget rate pulls against keeping the budget frozen.",
+      "related": [
+        "d1"
+      ]
+    },
+    {
+      "id": "d10",
+      "title": "Fix launch dates at the source in the item master",
+      "status": "agreed",
+      "owner": "lena",
+      "participants": [
+        "tom",
+        "maya"
+      ],
+      "when": {
+        "meeting": "s-launch",
+        "at": "02:32"
+      },
+      "quote": "We should fix the launch date at the source in the item master, not patch it in Pigment.",
+      "by": "lena",
+      "quoteAt": "02:15",
+      "reads": [
+        "age",
+        "tGen"
+      ],
+      "changes": [
+        "ns_item",
+        "m_prod",
+        "dProduct"
+      ],
+      "next": "Tom corrects the item record and reruns DIM_PRODUCT by Wednesday.",
+      "open": "Only Watch SE Gen 2 was checked; not said whether other items carry the announcement date too."
+    },
+    {
+      "id": "d11",
+      "title": "Note APAC's later start on the launch chart, not age by country",
+      "status": "agreed",
+      "owner": "maya",
+      "participants": [
+        "kenji",
+        "lena",
+        "priya"
+      ],
+      "when": {
+        "meeting": "s-launch",
+        "at": "04:15"
+      },
+      "quote": "Instead of a product age per country, we'll add a note on the launch chart.",
+      "by": "maya",
+      "quoteAt": "04:15",
+      "reads": [
+        "age",
+        "dAge",
+        "ageR"
+      ],
+      "changes": [
+        "tGen"
+      ],
+      "next": "",
+      "open": "Who adds the note was not said. Product age per country is parked, not rejected."
+    },
+    {
+      "id": "d12",
+      "title": "Put discount next to the launch curve",
+      "status": "open",
+      "owner": "priya",
+      "participants": [
+        "maya",
+        "carlos"
+      ],
+      "when": {
+        "meeting": "s-launch",
+        "at": "05:48"
+      },
+      "quote": "We need to put discount next to the launch curve, otherwise we celebrate the wrong thing.",
+      "by": "maya",
+      "quoteAt": "05:30",
+      "reads": [
+        "mDiscP",
+        "ageR"
+      ],
+      "changes": [
+        "tGen",
+        "tDisc"
+      ],
+      "next": "Priya proposes a discount overlay on the launch chart by Friday.",
+      "open": "The overlay is a proposal: how it is drawn is not yet agreed."
+    }
+  ]
+}

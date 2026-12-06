@@ -21,7 +21,7 @@
   };
   const GROUP_K = { metric: '--c-metric', list: '--c-list', prop: '--c-prop', var: '--c-var', tx: '--c-tx', table: '--c-table' };
   /* Defaults are the neutral position of every control: a frame that reads none of the newer keys looks as it always did. */
-  const DEFAULT_TUNING = { color: 0.5, detail: 0.5, horizon: 0.5, specificity: 0.5, audience: 0.5, emphasis: 0.5, certainty: 0, round: 0.5, depth: 0.5, space: 0.5, precision: 0.5, alert: 0, headline: '', hide: [], highlights: [] };
+  const DEFAULT_TUNING = { color: 0.5, detail: 0.5, horizon: 0.5, specificity: 0.5, audience: 0.5, emphasis: 0.5, certainty: 0, round: 0.5, depth: 0.5, space: 0.5, precision: 0.5, alert: 0, chartH: 0.5, barW: 0.5, grid: 0.5, window: 1, headline: '', hide: [], highlights: [] };
   const freshTuning = (t) => { const o = Object.assign({}, DEFAULT_TUNING, t || {}); o.highlights = (o.highlights || []).slice(); o.hide = (o.hide || []).slice(); return o; };
 
   const app = (S.app = {
@@ -598,6 +598,7 @@
     { name: 'Nature of the data', items: [TUNE_SLIDERS[2], { key: 'certainty', name: 'Certainty', lo: 'Single number', hi: 'Range' }] },
     { name: 'Look', items: [{ key: 'round', name: 'Corners', lo: 'Square', hi: 'Soft' }, { key: 'depth', name: 'Depth', lo: 'Flat', hi: 'Lifted' }, { key: 'space', name: 'Spacing', lo: 'Tight', hi: 'Airy' }] },
     { name: 'Numbers', items: [{ key: 'precision', name: 'Precision', lo: 'Rounded', hi: 'Precise' }, { key: 'alert', name: 'Alert threshold', lo: 'Flag every change', hi: 'Only big ones' }] },
+    { name: 'Chart', items: [{ key: 'chartH', name: 'Chart height', lo: 'Short', hi: 'Tall' }, { key: 'barW', name: 'Bar width', lo: 'Thin', hi: 'Wide' }, { key: 'grid', name: 'Gridlines', lo: 'None', hi: 'Dense' }, { key: 'window', name: 'Months shown', lo: 'Last quarter', hi: 'Full year' }] },
   ];
   const TUNE_KEYS = TUNE_GROUPS.reduce((a, g) => a.concat(g.items.map((i) => i.key)), []).concat(['specificity', 'audience']);
   const TUNE_SECTIONS = [{ key: 'kpis', name: 'KPI row' }, { key: 'chart', name: 'Chart' }, { key: 'table', name: 'Table' }, { key: 'pipeline', name: 'Pipeline' }];
@@ -611,7 +612,7 @@
   function tuneSays(k, v) {
     const b = v < 0.34 ? 0 : v < 0.67 ? 1 : 2, pc = Math.round(v * 10);
     const T = {
-      color: ['Greys, with colour only where it matters', 'Brand colour on the main series', 'Full palette and gradient surfaces'],
+      color: ['Greys, with colour only where it matters', 'Brand colour on the main series', 'Full colour and gradient surfaces'],
       emphasis: ['Quiet figures and thin lines', 'Standard weight', 'Large key figures and heavier lines'],
       detail: ['Headline numbers only', 'Labels on the key points', 'Every label, column and footnote'],
       horizon: ['Actuals only, looking back', 'Actuals with plan alongside', 'Forecast to year end shown'],
@@ -622,7 +623,34 @@
       precision: ['Whole numbers ($12M)', 'One decimal ($12.3M)', 'Two decimals ($12.34M)'],
       alert: [pc ? 'Changes over ' + pc + '% are coloured' : 'Every change is coloured green or red', 'Only changes over ' + pc + '% are coloured', 'Only changes over ' + pc + '% are coloured; the rest stay grey'],
     };
+    if (k === 'chartH') return 'Chart is ' + Math.round(300 * (0.6 + 0.8 * v)) + ' px tall' + (b === 1 ? ' (standard)' : '');
+    if (k === 'barW') return ['Thin bars, more air between months', 'Standard bars', 'Wide bars, months nearly touching'][b];
+    if (k === 'grid') { const n = Math.round(2 + 4 * v); return v < 0.08 ? 'No gridlines or axis labels' : n + ' gridlines on the value axis'; }
+    if (k === 'window') { const n = Math.round(3 + 9 * v); return n >= 12 ? 'All 12 months' : 'The last ' + n + ' months only'; }
     return (T[k] || [])[b] || '';
+  }
+  /* A small live picture of what each control does, drawn at its current value. */
+  function tuneGlyph(k, v) {
+    const A = 'var(--accent)', G = 'var(--text-3)', L = 'var(--line-2)';
+    let g = '';
+    const r = (x, y, w, h, f, o) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (o && o.rx != null ? o.rx : 1) + '" fill="' + f + '"' + (o && o.st ? ' stroke="' + o.st + '" stroke-dasharray="' + (o.dash || '') + '"' : '') + (o && o.op != null ? ' opacity="' + o.op + '"' : '') + '/>';
+    switch (k) {
+      case 'color': { const c = v < 0.34 ? [G, G, G] : v < 0.67 ? [G, A, G] : [A, 'var(--c-list)', 'var(--c-metric)']; g = r(3, 10, 5, 9, c[0]) + r(10.5, 5, 5, 14, c[1]) + r(18, 8, 5, 11, c[2]); break; }
+      case 'emphasis': g = '<text x="13" y="17" text-anchor="middle" font-size="' + (9 + v * 7).toFixed(1) + '" font-weight="' + (v > 0.5 ? 700 : 400) + '" fill="currentColor">12</text>'; break;
+      case 'detail': { const n = 1 + Math.round(v * 3); g = r(2, 2, 22, 18, 'none', { st: L, rx: 3 }); for (let i = 0; i < n; i++) g += r(5, 5 + i * 3.6, i ? 10 + (i % 2) * 5 : 16, 2, i ? G : A); break; }
+      case 'horizon': { const f = Math.round(v * 3); for (let i = 0; i < 5; i++) { const fc = i >= 5 - f; g += r(2 + i * 4.6, 18 - (6 + i * 2), 3.4, 6 + i * 2, fc ? 'none' : (v < 0.34 ? G : A), fc ? { st: A, dash: '1.5 1' } : null); } break; }
+      case 'certainty': { const sp = 1 + v * 7; g = '<path d="M13 ' + (11 - sp) + 'V' + (11 + sp) + 'M10 ' + (11 - sp) + 'h6M10 ' + (11 + sp) + 'h6" stroke="' + A + '" stroke-width="1.5" fill="none"/><circle cx="13" cy="11" r="2.4" fill="' + A + '"/>'; break; }
+      case 'round': g = r(4, 3, 18, 16, 'none', { st: A, rx: (v * 8).toFixed(1) }); break;
+      case 'depth': { const d = v * 4; g = r(5 + d, 4 + d, 15, 13, '#000', { op: (0.1 + v * 0.25).toFixed(2), rx: 2 }) + r(4, 3, 15, 13, 'var(--panel)', { st: G, rx: 2 }); break; }
+      case 'space': { const gap = 1 + v * 7, w = (22 - gap) / 2; g = r(2, 5, w, 12, G) + r(2 + w + gap, 5, w, 12, G); break; }
+      case 'precision': g = '<text x="13" y="15" text-anchor="middle" font-size="7.5" font-family="var(--font-mono, monospace)" fill="currentColor">' + (v < 0.2 ? '$12M' : v > 0.67 ? '12.34' : '$12.3M') + '</text>'; break;
+      case 'alert': { const on = v < 0.2 ? 3 : v < 0.6 ? 2 : 1; ['var(--ok, #5cb85c)', 'var(--bad, #e5534b)', 'var(--ok, #5cb85c)'].forEach((c, i) => { g += r(2 + i * 8, 8, 6, 6, i < on ? c : L, { rx: 3 }); }); break; }
+      case 'chartH': { const h = 4 + v * 15; g = r(3, 20 - h, 6, h, A) + r(11, 20 - h * 0.7, 6, h * 0.7, A, { op: 0.7 }) + '<path d="M2 20.5h21" stroke="' + G + '"/>'; break; }
+      case 'barW': { const w = 2 + v * 4.6; [4.5, 12.5, 20.5].forEach((cx, i) => { g += r((cx - w / 2).toFixed(1), 8 + i * 2 - 2, w.toFixed(1), 12 - i * 2 + 2, A); }); break; }
+      case 'grid': { const n = v < 0.08 ? 0 : Math.round(2 + 4 * v); for (let i = 0; i < n; i++) { const y = 19 - (i * 16 / Math.max(1, n - 1)); g += '<path d="M2 ' + y.toFixed(1) + 'h22" stroke="' + (i ? L : G) + '"/>'; } if (!n) g = '<path d="M2 19h22" stroke="' + G + '"/>'; break; }
+      case 'window': { const n = Math.round(3 + 9 * v); for (let i = 0; i < 12; i++) g += r(1 + i * 2.05, 6, 1.4, 10, i >= 12 - n ? A : L, { rx: 0.5 }); break; }
+    }
+    return '<svg viewBox="0 0 26 22" width="26" height="22" aria-hidden="true">' + g + '</svg>';
   }
   /* Undo and redo across tuning changes, and a glide so you can see what moved. */
   const TH = { past: [], future: [] };
@@ -647,7 +675,7 @@
     }, i * 40));
   }
   function paintTuneLive() {
-    $$('#tabTune [data-tune]').forEach((inp) => { const k = inp.dataset.tune, v = Math.round((app.tuning[k] || 0) * 100); inp.value = v; paintRange(inp); const o = $('#tune-' + k + 'Out'); if (o) o.textContent = v; const sy = $('#tune-' + k + 'Says'); if (sy) sy.textContent = tuneSays(k, app.tuning[k] || 0); });
+    $$('#tabTune [data-tune]').forEach((inp) => { const k = inp.dataset.tune, v = Math.round((app.tuning[k] || 0) * 100); inp.value = v; paintRange(inp); const o = $('#tune-' + k + 'Out'); if (o) o.textContent = v; const sy = $('#tune-' + k + 'Says'); if (sy) sy.textContent = tuneSays(k, app.tuning[k] || 0); const gl = $('#tune-' + k + 'Glyph'); if (gl) gl.innerHTML = tuneGlyph(k, app.tuning[k] || 0); });
     const pad = $('#pad'); if (pad) { pad.style.setProperty('--px', app.tuning.specificity * 100 + '%'); pad.style.setProperty('--py', app.tuning.audience * 100 + '%'); }
   }
   /* Describe it: plain words become control positions. Claude reads them where the host allows; keywords otherwise. */
@@ -662,6 +690,10 @@
     [/tight|dense|compact|more on screen/, { space: 0.1 }, 'tighter'], [/airy|spacious|breathe|roomy/, { space: 0.9 }, 'airier'],
     [/precise|decimals|exact figures/, { precision: 0.9 }, 'more decimals'], [/whole numbers|round numbers|rounded numbers|no decimals/, { precision: 0.1 }, 'rounded numbers'],
     [/only big|big misses|ignore small|less red|noise/, { alert: 0.6 }, 'flag only big changes'], [/every miss|every change|all changes|strict/, { alert: 0 }, 'flag every change'],
+    [/taller chart|bigger chart|tall chart/, { chartH: 0.9 }, 'taller chart'], [/shorter chart|smaller chart|short chart/, { chartH: 0.15 }, 'shorter chart'],
+    [/thin(ner)? bars/, { barW: 0.15 }, 'thinner bars'], [/wide(r)? bars|fat(ter)? bars|chunk/, { barW: 0.9 }, 'wider bars'],
+    [/no grid|without grid|hide grid/, { grid: 0 }, 'no gridlines'], [/more grid|dense grid/, { grid: 0.9 }, 'more gridlines'],
+    [/last quarter|last 3 months|recent months/, { window: 0 }, 'last quarter only'], [/last 6 months|half.?year/, { window: 0.33 }, 'last six months'], [/full year|all months|12 months/, { window: 1 }, 'full year'],
   ];
   function tuneByWords(text) {
     const s = text.toLowerCase(), out = {}, why = [];
@@ -765,7 +797,7 @@
       '<div class="ctl-row"><button class="chipbtn" data-act="tune-undo"' + (TH.past.length ? '' : ' disabled') + '>↶ Undo</button><button class="chipbtn" data-act="tune-redo"' + (TH.future.length ? '' : ' disabled') + '>↷ Redo</button><button class="chipbtn" id="tuneCompare" type="button" title="Hold to see the saved default, release to come back">Hold to compare with ' + (app.savedTuning ? 'saved' : 'default') + '</button></div></div>';
     h += '<div class="sec"><div class="sec-title">Presets</div><div class="presets">' + TUNE_PRESETS.map((p, i) => '<button type="button" data-preset="' + i + '"><b>' + esc(p.name) + '</b><span>' + esc(p.sub) + '</span></button>').join('') + '</div></div>';
     TUNE_GROUPS.forEach((g) => {
-      h += '<div class="sec"><div class="sec-title">' + g.name + '</div>' + g.items.map((s) => { const v = Math.round((t[s.key] || 0) * 100); return '<div class="tune-row"><label class="tune-name" for="tune-' + s.key + '">' + s.name + '<small id="tune-' + s.key + 'Out">' + v + '</small></label><input type="range" id="tune-' + s.key + '" data-tune="' + s.key + '" min="0" max="100" value="' + v + '"><div class="tune-ends"><span>' + s.lo + '</span><span>' + s.hi + '</span></div><div class="tune-says" id="tune-' + s.key + 'Says">' + esc(tuneSays(s.key, t[s.key] || 0)) + '</div></div>'; }).join('') + '</div>';
+      h += '<div class="sec"><div class="sec-title">' + g.name + '</div>' + g.items.map((s) => { const v = Math.round((t[s.key] || 0) * 100); const says = tuneSays(s.key, t[s.key] || 0); return '<div class="tune-row" data-k="' + s.key + '"><span class="tune-glyph" id="tune-' + s.key + 'Glyph">' + tuneGlyph(s.key, t[s.key] || 0) + '</span><div class="tune-head"><label class="tune-name" for="tune-' + s.key + '">' + s.name + '</label><span class="tune-says" id="tune-' + s.key + 'Says">' + esc(says) + '</span><small class="tune-val" id="tune-' + s.key + 'Out">' + v + '</small></div><div class="tune-track"><span>' + s.lo + '</span><input type="range" id="tune-' + s.key + '" data-tune="' + s.key + '" min="0" max="100" value="' + v + '" aria-describedby="tune-' + s.key + 'Says"><span>' + s.hi + '</span></div></div>'; }).join('') + '</div>';
     });
     h += '<div class="sec"><div class="sec-title">Audience <span class="mono" id="padOut">' + padText(t) + '</span></div><div class="pad" id="pad" style="--px:' + t.specificity * 100 + '%;--py:' + t.audience * 100 + '%"><span class="pad-lab t">Executive</span><span class="pad-lab b">Operator</span><span class="pad-lab l">Abstract</span><span class="pad-lab r">Specific</span><span class="pad-corner tl">Narrative<br>headline</span><span class="pad-corner tr">Precise<br>summary</span><span class="pad-corner bl">Working<br>overview</span><span class="pad-corner br">Full<br>detail</span><div class="pad-dot"></div></div><div class="small muted">Drag the point. Across: how abstract or specific the numbers are. Down: who reads it.</div></div>';
     if (live) {
@@ -855,6 +887,7 @@
       app.tuning[k] = e.target.value / 100;
       $('#tune-' + k + 'Out').textContent = e.target.value;
       const sy = $('#tune-' + k + 'Says'); if (sy) sy.textContent = tuneSays(k, app.tuning[k]);
+      const gl = $('#tune-' + k + 'Glyph'); if (gl) gl.innerHTML = tuneGlyph(k, app.tuning[k]);
       const sm = $('#tuneSaveMsg'); if (sm && app.savedTuning) sm.textContent = 'Changed since the saved default.';
       pushTuning();
     });
@@ -903,7 +936,7 @@
   function tuningWords(t) {
     const w = (v, lo, hi) => (v < 0.34 ? lo : v > 0.67 ? hi : 'balanced between ' + lo.toLowerCase() + ' and ' + hi.toLowerCase());
     return [
-      'Color: ' + Math.round(t.color * 100) + '/100 (' + w(t.color, 'Monochrome, outlined surfaces', 'Expressive, Pigment editorial gradients and full chart palette') + ')',
+      'Color: ' + Math.round(t.color * 100) + '/100 (' + w(t.color, 'Monochrome, outlined surfaces', 'Expressive, Pigment editorial gradients and full chart colour set') + ')',
       'Detail: ' + Math.round(t.detail * 100) + '/100 (' + w(t.detail, 'Concise, fewest elements', 'Detailed, extra columns, data labels and footnotes') + ')',
       'Time horizon: ' + Math.round(t.horizon * 100) + '/100 (' + w(t.horizon, 'Historical, actuals and year-over-year', 'Forward-looking, plan, forecast and coverage') + ')',
       'Specificity: ' + Math.round(t.specificity * 100) + '/100 (' + w(t.specificity, 'Abstract, rounded headline numbers', 'Specific, more decimals and breakdowns') + ')',
@@ -913,6 +946,7 @@
       'Corners ' + Math.round(t.round * 100) + ', depth ' + Math.round(t.depth * 100) + ', spacing ' + Math.round(t.space * 100) + ' out of 100 (0 = square, flat, tight; 100 = soft, lifted, airy)',
       'Precision: ' + Math.round(t.precision * 100) + '/100 (' + w(t.precision, 'Whole numbers', 'Two decimals') + ')',
       'Alert threshold: colour a change only when it exceeds ' + Math.round(t.alert * 10) + '%',
+      'Chart: height ' + Math.round(300 * (0.6 + 0.8 * (t.chartH == null ? 0.5 : t.chartH))) + ' px, bar width ' + Math.round((t.barW == null ? 0.5 : t.barW) * 100) + '/100, ' + ((t.grid == null ? 0.5 : t.grid) < 0.08 ? 'no gridlines' : Math.round(2 + 4 * (t.grid == null ? 0.5 : t.grid)) + ' gridlines') + ', last ' + Math.round(3 + 9 * (t.window == null ? 1 : t.window)) + ' months shown',
       t.headline ? 'Page title: "' + t.headline + '"' : '',
       t.hide && t.hide.length ? 'Leave out these sections: ' + t.hide.join(', ') : '',
       t.highlights.length ? 'Highlight these dimension members wherever they appear: ' + t.highlights.join(', ') : '',

@@ -62,7 +62,7 @@ var PG_CSS = __PIGMENT_CSS__;
   //#endif
 
   // Optional presentation hints. Pigment ignores this; Live Frame sends it.
-  var DEFAULT_TUNING = { color: 0.5, detail: 0.5, horizon: 0.5, specificity: 0.5, audience: 0.5, emphasis: 0.5, certainty: 0, round: 0.5, depth: 0.5, space: 0.5, precision: 0.5, alert: 0, headline: '', hide: [], highlights: [] };
+  var DEFAULT_TUNING = { color: 0.5, detail: 0.5, horizon: 0.5, specificity: 0.5, audience: 0.5, emphasis: 0.5, certainty: 0, round: 0.5, depth: 0.5, space: 0.5, precision: 0.5, alert: 0, chartH: 0.5, barW: 0.5, grid: 0.5, window: 1, headline: '', hide: [], highlights: [] };
   function withDefaults(t) { var o = {}; for (var key in DEFAULT_TUNING) o[key] = t && t[key] != null ? t[key] : DEFAULT_TUNING[key]; return o; }
   var tuning = withDefaults(window.StrataTuning ? window.StrataTuning.get() : null);
   function hidden(section) { return tuning.hide.indexOf(section) >= 0; }
@@ -158,15 +158,17 @@ var PG_CSS = __PIGMENT_CSS__;
     rows.forEach(function (r) {
       for (var c = 0; c < 3; c++) { var v = num(r.values[c]); if (v != null && v > max) max = v; }
     });
-    var ticks = niceTicks(max, 4);
+    var gridOff = tuning.grid < 0.08;
+    var ticks = niceTicks(max, Math.max(1, Math.round(2 + 4 * tuning.grid)));
     var top = ticks[ticks.length - 1] || 1;
     var step = plotW / Math.max(1, rows.length);
-    var barW = Math.max(4, Math.min(36, step * 0.56));
+    var barW = Math.max(3, Math.min(48, step * (0.2 + 0.72 * tuning.barW)));
     var actualFill = colorful ? 'var(--color-chart-1)' : 'var(--color-grey-90)';
     var planStroke = colorful ? 'var(--color-chart-2)' : 'var(--color-grey-30)';
     var fcFill = colorful ? 'var(--color-chart-7)' : 'var(--color-grey-20)';
     var out = ['<svg width=\'' + width + '\' height=\'' + height + '\' viewBox=\'0 0 ' + width + ' ' + height + '\' role=\'img\' aria-label=\'Monthly bookings versus plan\'>'];
     ticks.forEach(function (t) {
+      if (gridOff && t) return;
       var y = padT + plotH - (t / top) * plotH;
       out.push('<line x1=\'' + padL + '\' x2=\'' + (width - padR) + '\' y1=\'' + y + '\' y2=\'' + y + '\' stroke=\'var(--color-grey-20)\' stroke-width=\'1\'/>');
       out.push('<text x=\'' + (padL - 8) + '\' y=\'' + (y + 4) + '\' text-anchor=\'end\' fill=\'var(--color-grey-50)\' font-size=\'11\'>' + fmtMoney(t) + '</text>');
@@ -343,7 +345,8 @@ var PG_CSS = __PIGMENT_CSS__;
     var host = root.querySelector('[data-chart=\'bookings\']');
     if (host && state.months) {
       var cw = Math.max(240, host.clientWidth || (w - 96));
-      host.innerHTML = chartSvg(state.months.rows, cw, concise ? 260 : 300);
+      var shown = Math.round(3 + 9 * tuning.window);
+      host.innerHTML = chartSvg(shown >= state.months.rows.length ? state.months.rows : state.months.rows.slice(-shown), cw, Math.round((concise ? 260 : 300) * (0.6 + 0.8 * tuning.chartH)));
     }
   }
 

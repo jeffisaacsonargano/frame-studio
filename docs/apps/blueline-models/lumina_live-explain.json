@@ -1,0 +1,427 @@
+{
+ "note": "Values read from the live Pigment app (Revenue Planning, Trial - Argano 4) through the Pigment MCP on 5 Dec 2026. Every equation was checked: the parts add up to the number shown. The source-system and warehouse steps are the sample upstream.",
+ "traces": [
+  {
+   "id": "fc_watch",
+   "title": "Forecast net revenue",
+   "value": 2397758.19,
+   "fmt": "usd",
+   "at": "Forecast Q4 \u00b7 Oct 26 \u00b7 Lumina Watch Ultra \u00b7 United States",
+   "says": "Why is the forecast for Lumina Watch Ultra in the US in October 2026 $2,397,758? Last October's actuals, grown by the planners' two assumptions.",
+   "steps": [
+    {
+     "value": 2397758.19,
+     "fmt": "usd",
+     "label": "On the board",
+     "eq": "Revenue Reporting shows Net Revenue USD for this cell",
+     "from": [
+      "p_net_revenue_usd"
+     ],
+     "id": "board"
+    },
+    {
+     "value": 2397758.19,
+     "fmt": "usd",
+     "label": "Reporting line picks the forecast",
+     "eq": "Is Actual is blank for Oct 26 (Forecast Q4 switches over in Jul 26), so Net Revenue USD = Forecast Net Revenue USD",
+     "from": [
+      "p_is_actual",
+      "p_forecast_net_revenue_usd"
+     ],
+     "id": "p_net_revenue_usd"
+    },
+    {
+     "value": null,
+     "fmt": "flag",
+     "label": "Actuals or plan?",
+     "eq": "Oct 26 is on or after the switchover month Jul 26, so the month is plan, not actual",
+     "id": "p_is_actual",
+     "from": []
+    },
+    {
+     "value": 2397758.19,
+     "fmt": "usd",
+     "label": "Units \u00d7 price",
+     "eq": "6,823.22 units \u00d7 $351.41 = $2,397,758.19",
+     "from": [
+      "p_forecast_units",
+      "p_forecast_net_price_usd"
+     ],
+     "id": "p_forecast_net_revenue_usd"
+    },
+    {
+     "value": 6823.22,
+     "fmt": "num",
+     "label": "Last year's units, grown",
+     "eq": "6,437 units in Oct 25 \u00d7 (1 + 6.0%) = 6,823.22",
+     "from": [
+      "p_actual_units",
+      "p_unit_growth_pct"
+     ],
+     "id": "p_forecast_units"
+    },
+    {
+     "value": 0.06,
+     "fmt": "pct",
+     "label": "Planner assumption",
+     "eq": "Watch range, NAM region, Forecast Q4: 6.0%, typed on the board's assumptions grid",
+     "id": "p_unit_growth_pct",
+     "from": []
+    },
+    {
+     "value": 351.4115,
+     "fmt": "usd2",
+     "label": "Last year's price, raised",
+     "eq": "$344.52 in Oct 25 \u00d7 (1 + 2.0%) = $351.41",
+     "from": [
+      "p_actual_net_price_usd",
+      "p_price_change_pct"
+     ],
+     "id": "p_forecast_net_price_usd"
+    },
+    {
+     "value": 0.02,
+     "fmt": "pct",
+     "label": "Planner assumption",
+     "eq": "Watch range, NAM region, Forecast Q4: 2.0%",
+     "id": "p_price_change_pct",
+     "from": []
+    },
+    {
+     "value": 344.5211,
+     "fmt": "usd2",
+     "label": "Actual price per unit",
+     "eq": "$2,217,682.38 \u00f7 6,437 units = $344.52",
+     "from": [
+      "p_actual_net_revenue_usd",
+      "p_actual_units"
+     ],
+     "id": "p_actual_net_price_usd"
+    },
+    {
+     "value": 6437,
+     "fmt": "num",
+     "label": "Units sold in Oct 25",
+     "eq": "2,570 + 1,181 + 1,297 + 1,243 + 146 = 6,437 units across five channels",
+     "from": [
+      "tSales"
+     ],
+     "id": "p_actual_units"
+    },
+    {
+     "value": 2217682.38,
+     "fmt": "usd",
+     "label": "Revenue in Oct 25",
+     "eq": "$917,225.92 + $392,978.24 + $434,977.54 + $422,490.09 + $50,010.59 = $2,217,682.38",
+     "from": [
+      "tSales"
+     ],
+     "id": "p_actual_net_revenue_usd"
+    },
+    {
+     "value": 5,
+     "fmt": "rows",
+     "label": "Five transaction rows",
+     "eq": "Lumina Watch Ultra \u00b7 United States \u00b7 Oct 25, one row per channel",
+     "rows": {
+      "cols": [
+       "Channel",
+       "Units",
+       "Gross Revenue USD",
+       "Net Revenue USD"
+      ],
+      "data": [
+       [
+        "Direct",
+        2570,
+        962402.6,
+        917225.92
+       ],
+       [
+        "Retail - Specialist",
+        1181,
+        435006.7,
+        392978.24
+       ],
+       [
+        "Retail - General",
+        1297,
+        486381.47,
+        434977.54
+       ],
+       [
+        "Marketplace",
+        1243,
+        460782.11,
+        422490.09
+       ],
+       [
+        "B2B Direct",
+        146,
+        56973.82,
+        50010.59
+       ]
+      ]
+     },
+     "from": [
+      "m_rev"
+     ],
+     "id": "tSales"
+    },
+    {
+     "value": null,
+     "fmt": "none",
+     "label": "Warehouse fact (sample upstream)",
+     "eq": "FCT_NET_REVENUE is where the sales rows would be loaded from",
+     "from": [
+      "raw_tl"
+     ],
+     "id": "m_rev"
+    },
+    {
+     "value": null,
+     "fmt": "none",
+     "label": "Raw lines (sample upstream)",
+     "eq": "Fivetran lands the NetSuite transaction lines",
+     "from": [
+      "ns_inv"
+     ],
+     "id": "raw_tl"
+    },
+    {
+     "value": null,
+     "fmt": "none",
+     "label": "Invoices in the ERP (sample upstream)",
+     "eq": "Each sale starts as an invoice in NetSuite",
+     "id": "ns_inv",
+     "from": []
+    }
+   ]
+  },
+  {
+   "id": "mix_jun",
+   "title": "Mix effect vs budget",
+   "value": 462903.75,
+   "fmt": "usd",
+   "at": "Jun 26 \u00b7 all countries and products",
+   "says": "Revenue came in $506,582 under budget in June 2026. Price and volume explain more than that, so mix must be +$462,904.",
+   "steps": [
+    {
+     "value": 462903.75,
+     "fmt": "usd",
+     "label": "In the live frame",
+     "eq": "The variance bridge shows the mix effect for Jun 26",
+     "from": [
+      "p_mix_effect_usd"
+     ],
+     "id": "frame"
+    },
+    {
+     "value": 462903.75,
+     "fmt": "usd",
+     "label": "What is left after price and volume",
+     "eq": "$34,643,905.68 \u2212 $35,150,487.58 \u2212 (\u2212$360,162.54) \u2212 (\u2212$609,323.11) = $462,903.75",
+     "from": [
+      "p_comparison_actual_net_revenue_usd",
+      "p_comparison_budget_net_revenue_usd",
+      "p_price_effect_usd",
+      "p_volume_effect_usd"
+     ],
+     "id": "p_mix_effect_usd"
+    },
+    {
+     "value": null,
+     "fmt": "flag",
+     "label": "Both actual and budget exist",
+     "eq": "Jun 26 has actuals and budget, so it is in the comparison window",
+     "id": "p_is_comparison_month",
+     "from": []
+    },
+    {
+     "value": 34643905.68,
+     "fmt": "usd",
+     "label": "Actual revenue",
+     "eq": "Actual Net Revenue USD for Jun 26, all products and countries = $34,643,905.68",
+     "from": [
+      "p_actual_net_revenue_usd",
+      "p_is_comparison_month"
+     ],
+     "id": "p_comparison_actual_net_revenue_usd"
+    },
+    {
+     "value": 35150487.58,
+     "fmt": "usd",
+     "label": "Budget revenue",
+     "eq": "Budget Net Revenue USD for Jun 26 = $35,150,487.58",
+     "from": [
+      "p_budget_net_revenue_usd",
+      "p_is_comparison_month"
+     ],
+     "id": "p_comparison_budget_net_revenue_usd"
+    },
+    {
+     "value": -360162.54,
+     "fmt": "usd",
+     "label": "Sold for less than budgeted",
+     "eq": "Sum over product-country lines of (actual price \u2212 budget price) \u00d7 actual units = \u2212$360,162.54",
+     "from": [
+      "p_actual_net_price_usd",
+      "p_budget_net_revenue_usd",
+      "p_budget_units",
+      "p_actual_units"
+     ],
+     "id": "p_price_effect_usd"
+    },
+    {
+     "value": -609323.11,
+     "fmt": "usd",
+     "label": "Sold fewer units",
+     "eq": "(214,960 \u2212 218,752 units) \u00d7 $160.69 average budget price = \u2212$609,323.11",
+     "from": [
+      "p_actual_units",
+      "p_budget_units",
+      "p_budget_net_revenue_usd"
+     ],
+     "id": "p_volume_effect_usd"
+    },
+    {
+     "value": 214960,
+     "fmt": "num",
+     "label": "Units sold in Jun 26",
+     "eq": "214,960 units from Sales Actuals",
+     "from": [
+      "tSales"
+     ],
+     "id": "p_actual_units"
+    },
+    {
+     "value": 218752,
+     "fmt": "num",
+     "label": "Units budgeted",
+     "eq": "218,752 units, imported from the budget file",
+     "from": [
+      "x_bud"
+     ],
+     "id": "p_budget_units"
+    },
+    {
+     "value": 35150487.58,
+     "fmt": "usd",
+     "label": "Budgeted revenue",
+     "eq": "$35,150,487.58, imported from the budget file",
+     "from": [
+      "x_bud"
+     ],
+     "id": "p_budget_net_revenue_usd"
+    },
+    {
+     "value": null,
+     "fmt": "none",
+     "label": "Budget file (sample upstream)",
+     "eq": "The FY26 budget submission the budget blocks are loaded from",
+     "id": "x_bud",
+     "from": []
+    },
+    {
+     "value": 27135,
+     "fmt": "rows",
+     "label": "Transaction rows",
+     "eq": "27,135 rows of monthly sales by product, country and channel",
+     "from": [
+      "m_rev"
+     ],
+     "id": "tSales"
+    }
+   ]
+  },
+  {
+   "id": "fx_de",
+   "title": "FX impact",
+   "value": 74045.19,
+   "fmt": "usd",
+   "at": "Jun 26 \u00b7 Germany",
+   "says": "Germany earned $74,045 more in June 2026 because the euro was stronger than the budget rate.",
+   "steps": [
+    {
+     "value": 74045.19,
+     "fmt": "usd",
+     "label": "In the live frame",
+     "eq": "The currency view shows the FX impact for Germany, Jun 26",
+     "from": [
+      "p_fx_impact_usd"
+     ],
+     "id": "frame"
+    },
+    {
+     "value": 74045.19,
+     "fmt": "usd",
+     "label": "Actual USD minus budget-rate USD",
+     "eq": "$3,236,106.31 \u2212 (\u20ac2,805,380.63 \u00f7 0.8872) = $3,236,106.31 \u2212 $3,162,061.12 = $74,045.19",
+     "from": [
+      "p_actual_net_revenue_usd",
+      "p_actual_net_revenue_lc",
+      "p_budget_fx_rate",
+      "p_is_comparison_month"
+     ],
+     "id": "p_fx_impact_usd"
+    },
+    {
+     "value": 3236106.31,
+     "fmt": "usd",
+     "label": "What Germany earned in dollars",
+     "eq": "All products, Jun 26 = $3,236,106.31",
+     "from": [
+      "tSales"
+     ],
+     "id": "p_actual_net_revenue_usd"
+    },
+    {
+     "value": 2805380.63,
+     "fmt": "eur",
+     "label": "The same sales in euros",
+     "eq": "\u20ac2,805,380.63 in local currency",
+     "from": [
+      "m_rev"
+     ],
+     "id": "p_actual_net_revenue_lc"
+    },
+    {
+     "value": 0.8872,
+     "fmt": "rate",
+     "label": "The rate the budget assumed",
+     "eq": "0.8872 euros per dollar for FY 26",
+     "from": [
+      "x_bud"
+     ],
+     "id": "p_budget_fx_rate"
+    },
+    {
+     "value": null,
+     "fmt": "none",
+     "label": "Budget file (sample upstream)",
+     "eq": "Budget rates arrive with the budget submission",
+     "id": "x_bud",
+     "from": []
+    },
+    {
+     "value": null,
+     "fmt": "none",
+     "label": "Transaction rows",
+     "eq": "Germany's June sales rows",
+     "from": [
+      "m_rev"
+     ],
+     "id": "tSales"
+    },
+    {
+     "value": null,
+     "fmt": "none",
+     "label": "Warehouse fact (sample upstream)",
+     "eq": "FCT_NET_REVENUE",
+     "id": "m_rev",
+     "from": []
+    }
+   ]
+  }
+ ]
+}

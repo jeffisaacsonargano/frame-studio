@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data underlayer</title>
+<style>
+:root{--bg:#F6F3EE;--surface:#FFFFFF;--raise:#FBF9F6;--ink:#1F2A44;--muted:#6B7180;--line:#E3DED6;--accent:#C2407E;--soft:#FBEAF0;--good:#2E8B57;--warn:#B7791F;--bad:#C0392B;
+  --snow:#29B5E8;--dbt:#FF694B;--duck:#F2C200;--pig:#4B5BFF;--five:#0073FF;--erp:#7A8090;--claude:#D97757;--git:#F05032}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1F1E1D;--surface:#262624;--raise:#2E2D2B;--ink:#ECEAE4;--muted:#A3A09A;--line:#3B3A37;--accent:#E07BAA;--soft:#3A2630;--good:#5CC08A;--warn:#E0B050;--bad:#E57368;--pig:#7C88FF;--erp:#9AA0AE}}
+:root[data-theme="dark"]{--bg:#1F1E1D;--surface:#262624;--raise:#2E2D2B;--ink:#ECEAE4;--muted:#A3A09A;--line:#3B3A37;--accent:#E07BAA;--soft:#3A2630;--good:#5CC08A;--warn:#E0B050;--bad:#E57368;--pig:#7C88FF;--erp:#9AA0AE}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input{font:inherit;font-size:12px;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+button{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button.on{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:600}
+h1{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 2px;font-weight:650}
+h3{font-size:11px;margin:0 0 8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+code{background:var(--raise);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.wrap{padding:14px;display:flex;flex-direction:column;gap:14px;max-width:1240px;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.sub{color:var(--muted);margin:0}
+.kicker{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.kicker .n{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.08em}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.note{font-size:11px;color:var(--muted);margin:10px 0 0}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.t-ink{fill:var(--ink)}.t-mut{fill:var(--muted)}
+.box{fill:var(--raise);stroke:var(--line)}
+.ln{stroke:var(--line);fill:none}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr);gap:18px;align-items:center;overflow:hidden;position:relative}
+.hero p{margin:0 0 10px;max-width:560px}
+.hero .lede{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{border-radius:999px;padding:4px 11px;font-size:11.5px}
+.hero svg{width:100%;height:auto;display:block}
+.dash{stroke-dasharray:6 7;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.float{animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.spin{animation:spin 30s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+
+/* pipeline */
+.pipe svg{width:100%;height:auto;display:block}
+.stage{cursor:pointer}
+.stage rect.bg{fill:var(--raise);stroke:var(--line);stroke-width:1.2;transition:stroke .2s,fill .2s}
+.stage:hover rect.bg{stroke:var(--accent)}
+.stage.sel rect.bg{stroke:var(--accent);stroke-width:2.2;fill:var(--surface)}
+.stage .pulse{fill:none;stroke-width:2;opacity:0}
+.stage.hit .pulse{animation:hit .7s ease-out}
+@keyframes hit{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+.stage .pulse{transform-box:fill-box;transform-origin:center}
+.detail{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:16px;align-items:start;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.detail .big{width:54px;height:54px}
+.detail h4{margin:0 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.detail p{margin:0}
+.detail .ttl{font-size:16px;font-weight:700;margin:0 0 2px}
+@media (max-width:860px){.detail{grid-template-columns:auto 1fr}}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+.tool{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;transition:transform .25s ease,box-shadow .25s ease,border-color .25s}
+.tool:hover{transform:translateY(-3px);box-shadow:0 10px 24px -14px rgba(0,0,0,.35);border-color:var(--c)}
+.tool:hover .logo{transform:rotate(-8deg) scale(1.08)}
+.tool .logo{width:46px;height:46px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.tool .hd{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.tool .nm{font-size:16px;font-weight:700}
+.tool .what{font-size:11.5px;color:var(--c);font-weight:700;letter-spacing:.03em}
+.tool p{margin:0 0 8px}
+.tool dl{margin:0;display:grid;grid-template-columns:86px 1fr;gap:4px 8px;font-size:12px}
+.tool dt{color:var(--muted)}
+.tool dd{margin:0}
+
+/* rosetta */
+.ros{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;margin-top:12px}
+.ros .h{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:0 10px 6px;display:flex;align-items:center;gap:6px}
+.ros .h svg{width:18px;height:18px}
+.ros .c{padding:8px 10px;border-top:1px solid var(--line);cursor:pointer;transition:background .2s}
+.ros .c b{display:block;font-size:13px}
+.ros .c span{font-size:11.5px;color:var(--muted)}
+.ros .m{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.ros .m svg{width:30px;height:12px}
+.ros .sel{background:var(--soft)}
+.ros .m.sel path{stroke:var(--accent)}
+.ros .m.sel .tr{animation:shuttle 1.1s ease-in-out infinite}
+@keyframes shuttle{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+.rosx{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;min-height:44px}
+
+/* build replay */
+.dag svg{width:100%;height:auto;display:block}
+.nd rect.b{fill:var(--raise);stroke:var(--line);stroke-width:1.2;transition:stroke .25s,fill .25s}
+.nd .pg{opacity:.2}
+.nd text{font-size:11.5px}
+.nd .rw{font-size:10px}
+.nd{cursor:pointer}
+.nd.run rect.b{stroke-width:2}
+.nd.done rect.b{stroke-width:1.6}
+.nd.sel rect.b{stroke:var(--accent)!important;stroke-width:2.6}
+.nd .ck{opacity:0;transition:opacity .3s}
+.nd.done .ck{opacity:1}
+.nd .tb{opacity:0;transition:opacity .3s,transform .3s;transform-box:fill-box;transform-origin:center;transform:scale(.4)}
+.nd.tested .tb{opacity:1;transform:none}
+.ed{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .3s,opacity .3s}
+.ed.lit{stroke-width:1.8}
+.ed.flow{stroke-dasharray:5 6;animation:dash 1s linear infinite}
+.ex rect{fill:var(--raise);stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 4;transition:all .3s}
+.ex.lit rect{stroke:var(--pig);stroke-dasharray:none;stroke-width:2}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+.clock{font-variant-numeric:tabular-nums;min-width:96px;font-weight:600}
+.split{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:10px}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.log{background:#14161C;color:#D7DAE0;border-radius:10px;padding:10px 12px;height:210px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.55}
+.log .ok{color:#7FD99A}.log .wn{color:#F2C46D}.log .dim{color:#8A8F99}.log .hl{color:#8EC5FF}
+.log div{white-space:pre;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.nodeinfo{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px;height:210px;overflow:auto}
+.nodeinfo .ttl{font-weight:700;font-size:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;margin-top:6px}
+.kv span{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.stat{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat b{font-size:20px;display:block;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* setup */
+.arch svg{width:100%;height:auto;display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:12px}
+.tile{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.tile svg{width:28px;height:28px;flex:none}
+.tile b{display:block;font-size:13px}
+.tile span{font-size:11.5px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:5px;box-shadow:0 0 0 0 var(--good);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(46,139,87,.5)}70%{box-shadow:0 0 0 7px rgba(46,139,87,0)}100%{box-shadow:0 0 0 0 rgba(46,139,87,0)}}
+
+/* people */
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media (max-width:860px){.people{grid-template-columns:1fr}}
+.person{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--raise);border-top:4px solid var(--c);position:relative}
+.person.you{box-shadow:0 0 0 2px var(--soft)}
+.person .av{width:42px;height:42px}
+.person .hd{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.person .nm{font-weight:700;font-size:14px}
+.person .tg{font-size:11px;color:var(--muted)}
+.person ul{margin:6px 0 0;padding-left:18px}
+.person li{margin-bottom:3px}
+.person .tl{display:flex;gap:6px;margin-top:8px}
+.person .tl svg{width:22px;height:22px}
+.youare{position:absolute;top:-11px;right:12px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:999px}
+.bridge{margin-top:12px;display:flex;gap:12px;align-items:center;background:var(--raise);border:1px dashed var(--accent);border-radius:12px;padding:10px 14px}
+.bridge svg{width:40px;height:40px;flex:none}
+
+/* real vs simplified */
+.rt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+.rt td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.rt td:first-child{font-weight:600;width:30%}
+.chip{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.c-real{background:rgba(46,139,87,.14);color:var(--good)}
+.c-simp{background:rgba(183,121,31,.16);color:var(--warn)}
+.c-miss{background:var(--raise);color:var(--muted);border:1px solid var(--line)}
+.verdict{display:flex;gap:14px;align-items:center;margin-top:12px}
+.gauge{width:120px;height:70px;flex:none}
+
+/* cost */
+.cost{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+@media (max-width:760px){.cost{grid-template-columns:1fr}}
+.f{display:grid;grid-template-columns:130px 1fr 64px;gap:8px;align-items:center;margin-bottom:8px;font-size:12px}
+.f label{color:var(--muted)}
+.f output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.f input[type=range]{accent-color:var(--snow);width:100%}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{padding:3px 9px}
+.total{font-size:38px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bar{height:16px;border-radius:8px;background:var(--raise);border:1px solid var(--line);overflow:hidden;display:flex;margin:8px 0}
+.bar i{display:block;height:100%;transition:width .5s cubic-bezier(.3,1,.4,1)}
+.cmp{font-size:12px;margin:0;padding:0;list-style:none}
+.cmp li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0}
+.cmp li span{color:var(--muted)}
+.meter{display:flex;align-items:flex-end;gap:2px;height:46px;margin-top:6px}
+.meter i{flex:1;background:var(--snow);opacity:.18;border-radius:2px 2px 0 0;transition:height .4s}
+.meter i.on{opacity:.85}
+
+/* glossary */
+.gtools{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.gtools input{flex:1;min-width:200px;padding:7px 10px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}
+.term{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;transition:border-color .2s}
+.term:hover{border-color:var(--c,var(--accent))}
+.term .tn{font-weight:700;display:flex;align-items:center;gap:6px}
+.term .tn i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--muted));display:inline-block}
+.term .td{font-size:12px;margin-top:3px}
+.term .tp{font-size:11.5px;color:var(--muted);margin-top:4px;display:none}
+.term.open .tp{display:block}
+.term .tp b{color:var(--pig)}
+
+/* quiz */
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:10px}
+.q{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.q p{margin:0 0 6px;font-weight:600}
+.q button{display:block;width:100%;text-align:left;margin-top:5px;background:var(--surface)}
+.q button.right{border-color:var(--good);background:rgba(46,139,87,.12);color:var(--good);font-weight:600}
+.q button.wrong{border-color:var(--bad);background:rgba(192,57,43,.1);color:var(--bad)}
+.q .why{font-size:11.5px;color:var(--muted);margin-top:6px;display:none}
+.q.done .why{display:block}
+.score{font-weight:700}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+
+/* roadmap */
+.road{position:relative;margin-top:14px;padding-left:34px}
+.road:before{content:"";position:absolute;left:14px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:2px}
+.road .prog{position:absolute;left:14px;top:6px;width:3px;background:linear-gradient(var(--snow),var(--dbt));border-radius:2px;height:0;transition:height 1.6s ease}
+.step{position:relative;margin-bottom:14px}
+.step .pin{position:absolute;left:-34px;top:0;width:30px;height:30px}
+.step b{font-size:13.5px}
+.step p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.step .chip{margin-left:6px;vertical-align:1px}
+
+/* see it */
+.see{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.see .s{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:12px}
+.see .s .hd{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.see .s svg{width:32px;height:32px}
+.see .s b{font-size:13.5px}
+.see .s p{margin:0 0 6px;font-size:12px}
+.ask{margin:6px 0 0;padding:0;list-style:none}
+.ask li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-bottom:6px;font-size:12px;display:flex;gap:8px;align-items:center}
+.ask li button{margin-left:auto;padding:2px 8px;font-size:11px}
+.foot{font-size:11px;color:var(--muted);text-align:center;padding:6px 0 18px}
+
+@media (prefers-reduced-motion: reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  .dash,.float,.spin,.ed.flow,.dot,.ros .m.sel .tr{animation:none}
+  .tool,.tool .logo{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Drawn badges in each product's colours. They are not the official logos. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="b-snow" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#29B5E8"/>
+      <g stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <g><path d="M20 7v26"/><path d="M16.5 9.8 20 12.6l3.5-2.8M16.5 30.2 20 27.4l3.5 2.8"/></g>
+        <g transform="rotate(60 20 20)"><path d="M20 7v26"/><path d="M16.5 9.8 20 12.6l3.5-2.8M16.5 30.2 20 27.4l3.5 2.8"/></g>
+        <g transform="rotate(120 20 20)"><path d="M20 7v26"/><path d="M16.5 9.8 20 12.6l3.5-2.8M16.5 30.2 20 27.4l3.5 2.8"/></g>
+      </g></symbol>
+    <symbol id="b-dbt" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#FF694B"/>
+      <g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M12 12.5 20 27.5M28 12.5 20 27.5M12 12.5h16"/></g>
+      <g fill="#fff"><circle cx="12" cy="12.5" r="4"/><circle cx="28" cy="12.5" r="4"/><circle cx="20" cy="27.5" r="4.4"/></g></symbol>
+    <symbol id="b-duck" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#F2C200"/>
+      <circle cx="18" cy="17" r="7.5" fill="#1F1F1F"/><path d="M24.5 15.2 32 17.4l-7.5 2.6z" fill="#F07D1A"/><circle cx="20.3" cy="15.2" r="1.5" fill="#fff"/>
+      <path d="M8 31c6-5.5 17-5.5 24 0" stroke="#1F1F1F" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="b-pig" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#4B5BFF"/>
+      <path d="M20 7.5c5.5 7.3 9 11.6 9 16a9 9 0 0 1-18 0c0-4.4 3.5-8.7 9-16z" fill="#fff"/><circle cx="17" cy="24.5" r="3" fill="#4B5BFF" opacity=".45"/></symbol>
+    <symbol id="b-five" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#0073FF"/>
+      <path d="M9 13l6 7-6 7M17 13l6 7-6 7M25 13l6 7-6 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="b-erp" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#7A8090"/>
+      <rect x="11" y="9" width="18" height="22" rx="2.5" stroke="#fff" stroke-width="2.2" fill="none"/><path d="M15 15h10M15 20h10M15 25h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="b-claude" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#D97757"/>
+      <path d="M11 13.5 17.5 20 11 26.5M20.5 27h9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="b-git" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#F05032"/>
+      <g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M14 15v10"/><path d="M26 20.5c0 4-5 5.5-9.5 5.5"/></g>
+      <g fill="#fff"><circle cx="14" cy="12" r="3.2"/><circle cx="14" cy="28" r="3.2"/><circle cx="26" cy="17.5" r="3.2"/></g></symbol>
+    <symbol id="b-clock" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#6B5BD6"/>
+      <circle cx="20" cy="20" r="10" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M20 14v6.5l4 2.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="b-blue" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#1E4FA8"/>
+      <rect x="10" y="10" width="20" height="20" rx="1.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M10 24h20M24 24v6M14 15h8M14 19h11" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="b-key" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#FF694B"/>
+      <circle cx="15" cy="20" r="5.5" stroke="#fff" stroke-width="2.6" fill="none"/><path d="M20.5 20H31M27 20v4.5M31 20v3.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="b-eye" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#29B5E8"/>
+      <path d="M8 20s4.5-7 12-7 12 7 12 7-4.5 7-12 7-12-7-12-7z" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="20" cy="20" r="3.4" fill="#fff"/></symbol>
+    <symbol id="p-de" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#29B5E8"/><circle cx="20" cy="15" r="6" fill="#fff"/><path d="M9 32c1.5-6 6-9 11-9s9.5 3 11 9" fill="#fff"/><path d="M14 9.5h12" stroke="#1F2A44" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="p-ae" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#FF694B"/><circle cx="20" cy="15" r="6" fill="#fff"/><path d="M9 32c1.5-6 6-9 11-9s9.5 3 11 9" fill="#fff"/><circle cx="17.5" cy="15" r="2" fill="none" stroke="#1F2A44" stroke-width="1.4"/><circle cx="22.5" cy="15" r="2" fill="none" stroke="#1F2A44" stroke-width="1.4"/></symbol>
+    <symbol id="p-epm" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#4B5BFF"/><circle cx="20" cy="15" r="6" fill="#fff"/><path d="M9 32c1.5-6 6-9 11-9s9.5 3 11 9" fill="#fff"/><path d="M16 29l3-3 2 2 4-4" stroke="#4B5BFF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="card hero">
+    <div>
+      <div class="kicker"><span class="n">LEARN · DATA ENGINEERING FOR EPM PEOPLE</span></div>
+      <h1>The data underlayer</h1>
+      <p class="lede">Everything that happens to a number <b>before</b> it reaches a Pigment model: where it is born, how it is copied, cleaned, tested and shaped, and who owns each step.</p>
+      <p class="sub">This tab explains the warehouse side of Framecraft, using the real Lumina build we ran on Snowflake with dbt. Click anything that moves.</p>
+      <div class="chips" id="jump"></div>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="Badges for ERP, Fivetran, Snowflake, dbt and Pigment joined by a flowing line">
+      <path id="heroPath" d="M50 230 C 120 230 110 140 170 140 S 230 60 290 70 S 360 170 410 150 S 450 60 480 60" class="ln" stroke-width="2.5"/>
+      <path d="M50 230 C 120 230 110 140 170 140 S 230 60 290 70 S 360 170 410 150 S 450 60 480 60" stroke="var(--accent)" stroke-width="2.5" fill="none" class="dash" opacity=".7"/>
+      <g id="heroDots"></g>
+      <g class="float" style="animation-delay:0s"><use href="#b-erp" x="22" y="202" width="56" height="56"/><text x="50" y="276" text-anchor="middle" class="t-mut" font-size="11">Source (ERP)</text></g>
+      <g class="float" style="animation-delay:.6s"><use href="#b-five" x="142" y="112" width="56" height="56"/><text x="170" y="186" text-anchor="middle" class="t-mut" font-size="11">Load</text></g>
+      <g class="float" style="animation-delay:1.2s"><g class="spin"><use href="#b-snow" x="252" y="32" width="76" height="76"/></g><text x="290" y="126" text-anchor="middle" class="t-ink" font-size="12" font-weight="700">Warehouse</text></g>
+      <g class="float" style="animation-delay:1.8s"><use href="#b-dbt" x="382" y="122" width="56" height="56"/><text x="410" y="196" text-anchor="middle" class="t-mut" font-size="11">Transform</text></g>
+      <g class="float" style="animation-delay:2.4s"><use href="#b-pig" x="452" y="32" width="56" height="56"/><text x="480" y="106" text-anchor="middle" class="t-mut" font-size="11">Plan</text></g>
+      <g class="float" style="animation-delay:3s"><use href="#b-duck" x="300" y="200" width="40" height="40"/><text x="320" y="254" text-anchor="middle" class="t-mut" font-size="10">local twin</text></g>
+      <path d="M340 222 C 380 222 400 200 405 182" stroke="var(--duck)" stroke-width="1.6" fill="none" stroke-dasharray="3 4"/>
+    </svg>
+  </div>
+
+  <!-- 1 FLOW -->
+  <div class="card rv pipe" id="s-flow">
+    <div class="kicker"><span class="n">01</span><h2>How a number travels: source to board</h2></div>
+    <p class="sub">The modern data stack in seven stops. Watch the dots: grey and jittery when raw, steady once dbt has cleaned them, blue once Pigment owns them. Click a stop.</p>
+    <svg id="pipeSvg" viewBox="0 0 1120 250" role="img" aria-label="Pipeline from source systems to Pigment boards"></svg>
+    <div class="row" style="margin-top:4px"><button id="pipePlay" class="on" type="button">Pause flow</button><span class="note" style="margin:0">ELT = Extract, Load, then Transform inside the warehouse. The older ETL transformed data before loading it.</span></div>
+    <div class="detail" id="pipeDetail"></div>
+  </div>
+
+  <!-- 2 TOOLS -->
+  <div class="card rv" id="s-tools">
+    <div class="kicker"><span class="n">02</span><h2>Meet the tools</h2></div>
+    <p class="sub">What each one is, in Pigment terms, and what it does in Framecraft today.</p>
+    <div class="tools" id="tools"></div>
+    <p class="note">Badges are drawn in each product's colours for this page; they are not the official logos.</p>
+  </div>
+
+  <!-- 3 ROSETTA -->
+  <div class="card rv" id="s-rosetta">
+    <div class="kicker"><span class="n">03</span><h2>Rosetta stone: what you already know</h2></div>
+    <p class="sub">Most data-engineering ideas have a twin in Pigment. Click a row to see it in the Lumina build.</p>
+    <div class="ros" id="ros"></div>
+    <div class="rosx" id="rosx"></div>
+  </div>
+
+  <!-- 4 BUILD REPLAY -->
+  <div class="card rv dag" id="s-build">
+    <div class="kicker"><span class="n">04</span><h2>Watch the real build</h2></div>
+    <p class="sub">A replay of <code>dbt build</code> on Snowflake for the Lumina sample: real timings, row counts and test results. dbt runs independent models in parallel and waits for upstream ones, so the graph fills left to right. Click a box for details.</p>
+    <div class="stats" id="bstats"></div>
+    <svg id="dagSvg" viewBox="0 0 1120 440" role="img" aria-label="dbt build graph replay" style="margin-top:8px"></svg>
+    <div class="legend"><span><i style="background:var(--snow)"></i>raw (seed)</span><span><i style="background:var(--dbt)"></i>staging (view)</span><span><i style="background:#B8509A"></i>mart (table)</span><span><i style="background:var(--pig)"></i>Pigment exposure</span><span>✓ tests passed &nbsp; ! test warning</span></div>
+    <div class="ctl">
+      <button id="bPlay" type="button">▶ Play</button><button id="bRestart" type="button">↺ Restart</button>
+      <span class="seg" id="bSpeed"></span>
+      <input type="range" id="bScrub" min="0" max="9400" step="10" value="0" aria-label="Build time">
+      <span class="clock" id="bClock">0.0 s / 9.3 s</span>
+    </div>
+    <div class="split">
+      <div class="log" id="bLog" aria-live="polite"></div>
+      <div class="nodeinfo" id="bInfo"><div class="ttl">Click a box</div><p class="sub">Each box is one dbt node: a seed (CSV loaded as a table), a view, or a table. The badge shows its tests.</p></div>
+    </div>
+  </div>
+
+  <!-- 5 SETUP -->
+  <div class="card rv arch" id="s-setup">
+    <div class="kicker"><span class="n">05</span><h2>What you have built so far</h2></div>
+    <p class="sub">Claude Code reads every system through a read-only connection (blue). Building goes through one separate lane with its own role and key (orange), and it can only touch the Lumina database.</p>
+    <svg id="archSvg" viewBox="0 0 1120 330" role="img" aria-label="Connections between Claude Code, Pigment, dbt and Snowflake"></svg>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <!-- 6 PEOPLE -->
+  <div class="card rv" id="s-people">
+    <div class="kicker"><span class="n">06</span><h2>Who does what</h2></div>
+    <p class="sub">Three roles share this pipeline. In a small company one person may do all three; in a big one each is a team.</p>
+    <div class="people" id="people"></div>
+    <div class="bridge"><svg viewBox="0 0 40 40"><use href="#b-dbt"/></svg><div><b>Where you meet: the mart tables.</b> The columns, grain and tests of <code>fct_net_revenue</code> and the <code>dim_</code> tables are the contract between the warehouse and your model. EPM consultants who learn SQL and dbt tend to grow into <b>analytics engineering</b>: it is the same business logic you write in Pigment formulas, one layer down.</div></div>
+  </div>
+
+  <!-- 7 REAL? -->
+  <div class="card rv" id="s-real">
+    <div class="kicker"><span class="n">07</span><h2>Is this a realistic setup?</h2></div>
+    <div class="verdict">
+      <svg class="gauge" id="gauge" viewBox="0 0 120 70"></svg>
+      <div><b>Yes: the architecture is the real thing.</b> Snowflake + dbt feeding a planning tool is one of the most common patterns at companies that buy Pigment. What is simplified is the scale and the operations around it (loading, scheduling, environments, review), and those are next on the roadmap.</div>
+    </div>
+    <table class="rt" id="realT"></table>
+  </div>
+
+  <!-- 8 COST -->
+  <div class="card rv" id="s-cost">
+    <div class="kicker"><span class="n">08</span><h2>What it costs: a credit calculator</h2></div>
+    <p class="sub">Snowflake bills compute in <b>credits</b> for every second a warehouse runs (one minute minimum each time it wakes), plus a small monthly storage fee. A warehouse that is suspended costs nothing.</p>
+    <div class="cost">
+      <div>
+        <div class="f"><label>Edition</label><div class="seg" id="cEd"></div><output></output></div>
+        <div class="f"><label>Warehouse size</label><div class="seg" id="cSz"></div><output id="cSzO"></output></div>
+        <div class="f"><label for="cMin">Minutes per build</label><input id="cMin" type="range" min="1" max="30" value="1"><output id="cMinO"></output></div>
+        <div class="f"><label for="cBpd">Builds per day</label><input id="cBpd" type="range" min="1" max="24" value="4"><output id="cBpdO"></output></div>
+        <div class="f"><label for="cDays">Days per month</label><input id="cDays" type="range" min="1" max="31" value="22"><output id="cDaysO"></output></div>
+        <div class="f"><label for="cAdhoc">Query hours / month</label><input id="cAdhoc" type="range" min="0" max="40" value="5"><output id="cAdhocO"></output></div>
+        <div class="f"><label for="cGb">Storage (GB)</label><input id="cGb" type="range" min="1" max="500" value="1"><output id="cGbO"></output></div>
+      </div>
+      <div>
+        <h3>Estimated monthly bill</h3>
+        <div class="total" id="cTot">$0</div>
+        <div class="bar"><i id="cBarC" style="background:var(--snow)"></i><i id="cBarS" style="background:var(--dbt)"></i></div>
+        <ul class="cmp" id="cBreak"></ul>
+        <h3 style="margin-top:12px">Warehouse awake, hours per day</h3>
+        <div class="meter" id="cMeter"></div>
+        <p class="note">List prices on demand, AWS US regions, approximate: about $2 a credit on Standard, $3 on Enterprise; storage about $23 per TB per month. An extra-small warehouse uses 1 credit an hour, and each size up doubles it. The first Lumina build took about 11 seconds, so it is billed as one minute plus the 60 seconds before the warehouse suspends. dbt Core and DuckDB are free.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 GLOSSARY -->
+  <div class="card rv" id="s-words">
+    <div class="kicker"><span class="n">09</span><h2>Glossary</h2></div>
+    <p class="sub">Click a term for its Pigment twin.</p>
+    <div class="gtools"><input id="gq" type="search" placeholder="Filter terms: grain, view, credit…" aria-label="Filter glossary"><span class="seg" id="gtag"></span></div>
+    <div class="gl" id="gl"></div>
+  </div>
+
+  <!-- 10 QUIZ -->
+  <div class="card rv" id="s-quiz">
+    <div class="kicker"><span class="n">10</span><h2>Check yourself</h2><span class="score" id="qScore" style="margin-left:auto"></span></div>
+    <div class="quiz" id="quiz"></div>
+  </div>
+
+  <!-- 11 ROADMAP -->
+  <div class="card rv" id="s-next">
+    <div class="kicker"><span class="n">11</span><h2>Building out the underlayer: the roadmap</h2></div>
+    <p class="sub">Each step adds one thing a real data team runs. Done steps are lit.</p>
+    <div class="road" id="road"><div class="prog" id="roadProg"></div></div>
+  </div>
+
+  <!-- 12 SEE IT -->
+  <div class="card rv" id="s-see">
+    <div class="kicker"><span class="n">12</span><h2>See it for yourself</h2></div>
+    <div class="see" id="see"></div>
+  </div>
+
+  <div class="foot">The Lumina data is a made-up sample. Timings, row counts, lineage and test results are real output from the dbt build on Snowflake.</div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n) => Number(n).toLocaleString('en-US');
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const badge = (id, size, extra) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}" ${extra || ''}><use href="#${id}"/></svg>`;
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* ---------- section chips + reveal ---------- */
+const SECTIONS = [['s-flow', 'The flow'], ['s-tools', 'Tools'], ['s-rosetta', 'Rosetta stone'], ['s-build', 'Build replay'], ['s-setup', 'Your setup'], ['s-people', 'Who does what'], ['s-real', 'Realistic?'], ['s-cost', 'Cost'], ['s-words', 'Glossary'], ['s-quiz', 'Quiz'], ['s-next', 'Roadmap'], ['s-see', 'See it']];
+$('#jump').innerHTML = SECTIONS.map(([id, t]) => `<button type="button" data-go="${id}">${t}</button>`).join('');
+$('#jump').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) document.getElementById(b.dataset.go).scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
+const seen = new Set();
+const io = new IntersectionObserver((es) => es.forEach((x) => {
+  if (x.isIntersecting) { x.target.classList.add('in'); if (!seen.has(x.target.id)) { seen.add(x.target.id); onFirstSee(x.target.id); } }
+  visible[x.target.id] = x.isIntersecting;
+}), { threshold: 0.12 });
+const visible = {};
+document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+
+/* ---------- one animation loop for every flowing dot ---------- */
+const flows = []; // {path, len, dots:[{t,speed,el,seg?}], section, color(t), jitter(t), onPass}
+let paused = false;
+function addFlow(path, opt) {
+  const len = path.getTotalLength();
+  const f = Object.assign({ path, len, dots: [], n: 6, r: 4, speed: 0.08, section: null, color: () => css('--accent'), jitter: () => 0, layer: path.parentNode, active: () => true }, opt);
+  for (let i = 0; i < f.n; i++) {
+    const c = svgEl('circle', { r: f.r, opacity: 0.9 }, f.layer);
+    f.dots.push({ t: i / f.n, el: c, ph: Math.random() * 6.28, last: -1 });
+  }
+  flows.push(f);
+  place(f, 0);
+  return f;
+}
+function place(f, dt) {
+  const on = f.active();
+  for (const d of f.dots) {
+    if (on) d.t = (d.t + dt * f.speed * (f.reverse ? 1 : 1)) % 1;
+    const tt = f.reverse ? 1 - d.t : d.t;
+    const p = f.path.getPointAtLength(tt * f.len);
+    const j = f.jitter(tt);
+    d.ph += dt * 9;
+    d.el.setAttribute('cx', (p.x + (j ? Math.sin(d.ph * 1.3) * j : 0)).toFixed(1));
+    d.el.setAttribute('cy', (p.y + (j ? Math.cos(d.ph) * j : 0)).toFixed(1));
+    d.el.setAttribute('fill', f.color(tt));
+    d.el.style.opacity = on ? '' : '0';
+    if (f.onPass) f.onPass(d, tt);
+  }
+}
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (!paused && !RM) for (const f of flows) if (!f.section || visible[f.section]) place(f, dt);
+  if (replay.playing) replay.tick(dt);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- hero dots ---------- */
+{
+  const hp = $('#heroPath');
+  const cols = ['#7A8090', '#0073FF', '#29B5E8', '#FF694B', '#4B5BFF'];
+  addFlow(hp, { n: 7, r: 4.5, speed: 0.07, layer: $('#heroDots'), color: (t) => cols[Math.min(4, Math.floor(t * 5))], jitter: (t) => (t < 0.55 ? 2.2 : 0) });
+}
+
+/* ---------- 01 pipeline ---------- */
+const STAGES = [
+  { id: 'src', b: 'b-erp', c: '--erp', name: 'Source systems', sub: 'ERP · CRM', who: 'de',
+    what: 'Where numbers are born: invoices, customers and products live in operational systems such as NetSuite or Salesforce. They are built to run the business, not to report on it.',
+    pig: 'The systems your Pigment imports come from today, usually as a CSV export or a direct ERP connector.',
+    ex: 'Lumina\'s sample NetSuite: 3,704 transaction lines, 36 customers, 10 items, 9 subsidiaries, 3,822 daily FX rates.' },
+  { id: 'ingest', b: 'b-five', c: '--five', name: 'Ingest (EL)', sub: 'Fivetran', who: 'de',
+    what: 'A loader copies source tables into the warehouse on a schedule, unchanged. Extract and Load; the Transform happens later, inside the warehouse.',
+    pig: 'Like a scheduled import, except it lands raw copies of everything, not the shape your model needs.',
+    ex: 'In our build, dbt seeds (CSV files kept in the project) stand in for Fivetran, so the sample loads without a paid connector.' },
+  { id: 'raw', b: 'b-snow', c: '--snow', name: 'Warehouse: RAW', sub: 'Snowflake', who: 'de',
+    what: 'Snowflake stores the copies as tables and runs SQL on them. Storage and compute are separate: data sits cheaply, and a "warehouse" (a compute cluster) wakes only while a query runs.',
+    pig: 'One big, cheap, queryable hub that every tool reads, Pigment included.',
+    ex: 'LUMINA_DW: 7 raw tables, loaded on an extra-small warehouse that suspends after 60 seconds idle.' },
+  { id: 'stg', b: 'b-dbt', c: '--dbt', name: 'Staging', sub: 'dbt views', who: 'ae',
+    what: 'dbt cleans each raw table one to one: rename columns, cast types, fix codes. Each model is a SELECT in a .sql file; dbt turns it into a view and works out the run order from ref() calls.',
+    pig: 'The clean-up you would otherwise do with import mappings and helper properties, done once, upstream, for every consumer.',
+    ex: '6 staging views such as stg_netsuite__customers, and one join, int_revenue_lines.' },
+  { id: 'mart', b: 'b-dbt', c: '--dbt', name: 'Marts', sub: 'dbt tables', who: 'ae',
+    what: 'Business-ready tables: dimensions (one row per product, country…) and facts (one row per revenue event). dbt tests check them on every build: unique keys, no nulls, valid relationships.',
+    pig: 'The contract with your model: a dim_ table feeds a dimension list, a fct_ table feeds a transaction list.',
+    ex: 'dim_product, dim_country, dim_channel, dim_campaign, fx_rates_monthly and fct_net_revenue (3,018 rows), checked by 26 tests.' },
+  { id: 'import', b: 'b-pig', c: '--pig', name: 'Load to Pigment', sub: 'Snowflake import', who: 'epm',
+    what: 'Pigment pulls the mart tables through its Snowflake integration on a schedule. The tables are already clean, so the import is a straight column mapping.',
+    pig: 'Your import configuration, pointed at a curated table instead of a raw ERP export.',
+    ex: 'dbt "exposures" record the plan: fct_net_revenue → Sales Actuals, and the four dimensions → a dimension refresh. Not wired yet; it is on the roadmap.' },
+  { id: 'plan', b: 'b-pig', c: '--pig', name: 'Plan & report', sub: 'Pigment boards', who: 'epm',
+    what: 'The planning model: drivers, scenarios, versions, input, boards. Actuals arrive already trusted, so the model spends its effort on the forecast.',
+    pig: 'Home turf: metrics, lists, boards and Frames.',
+    ex: 'The Lumina Revenue Outlook model and the Lumina frame in Framecraft.' }
+];
+const WHO = { de: ['Data engineer', 'p-de'], ae: ['Analytics engineer', 'p-ae'], epm: ['EPM consultant (you)', 'p-epm'] };
+{
+  const s = $('#pipeSvg');
+  const X = (i) => 80 + i * 160, Y = 92;
+  const path = svgEl('path', { d: `M${X(0)} ${Y} L${X(6)} ${Y}`, class: 'ln', 'stroke-width': 3 }, s);
+  const dotLayer = svgEl('g', {}, s);
+  const nodes = [];
+  STAGES.forEach((st, i) => {
+    const g = svgEl('g', { class: 'stage', tabindex: 0, role: 'button', 'aria-label': st.name }, s);
+    g.innerHTML = `<rect class="pulse" x="${X(i) - 62}" y="${Y - 50}" width="124" height="100" rx="14" stroke="var(${st.c})"/>
+      <rect class="bg" x="${X(i) - 62}" y="${Y - 50}" width="124" height="100" rx="14"/>
+      <use href="#${st.b}" x="${X(i) - 19}" y="${Y - 40}" width="38" height="38"/>
+      <text x="${X(i)}" y="${Y + 18}" text-anchor="middle" class="t-ink" font-size="12.5" font-weight="700">${st.name}</text>
+      <text x="${X(i)}" y="${Y + 35}" text-anchor="middle" class="t-mut" font-size="11">${st.sub}</text>`;
+    g.addEventListener('click', () => pick(i));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } });
+    nodes.push(g);
+  });
+  // role brackets
+  [['de', 0, 2], ['ae', 3, 4], ['epm', 5, 6]].forEach(([w, a, b]) => {
+    const x1 = X(a) - 58, x2 = X(b) + 58, y = 172;
+    const col = w === 'de' ? '#29B5E8' : w === 'ae' ? '#FF694B' : '#4B5BFF';
+    svgEl('path', { d: `M${x1} ${y - 8} V${y} H${x2} V${y - 8}`, stroke: col, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, s);
+    const cx = (x1 + x2) / 2;
+    svgEl('use', { href: '#' + WHO[w][1], x: cx - 14, y: y + 8, width: 28, height: 28 }, s);
+    const t = svgEl('text', { x: cx, y: y + 52, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700, fill: col }, s);
+    t.textContent = WHO[w][0];
+  });
+  const segOf = (t) => Math.min(6, Math.max(0, Math.floor(t * 6 + 0.0001)));
+  const colors = () => STAGES.map((st) => css(st.c));
+  let cache = null;
+  addFlow(path, { n: 10, r: 5, speed: 0.06, layer: dotLayer, section: 's-flow',
+    color: (t) => { cache = cache || colors(); const i = segOf(t); return i < 3 ? cache[0] : i < 5 ? cache[3] : cache[5]; },
+    jitter: (t) => (t < 0.5 ? 3.2 : 0),
+    onPass: (d, t) => { const i = Math.round(t * 6); if (Math.abs(t * 6 - i) < 0.02 && d.last !== i) { d.last = i; const g = nodes[i]; g.classList.remove('hit'); void g.getBBox(); g.classList.add('hit'); } } });
+  new MutationObserver(() => { cache = null; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  function pick(i) {
+    nodes.forEach((n, k) => n.classList.toggle('sel', k === i));
+    const st = STAGES[i];
+    $('#pipeDetail').innerHTML = `<svg class="big" viewBox="0 0 40 40"><use href="#${st.b}"/></svg>
+      <div><p class="ttl">${st.name}</p><p class="sub" style="margin-bottom:6px">${st.sub} · owned by the ${WHO[st.who][0].replace(' (you)', '')}</p><p>${st.what}</p></div>
+      <div><h4>In Pigment terms</h4><p>${st.pig}</p></div>
+      <div><h4>In the Lumina build</h4><p>${st.ex}</p></div>`;
+  }
+  pick(2);
+  $('#pipePlay').addEventListener('click', (e) => { paused = !paused; e.target.textContent = paused ? 'Play flow' : 'Pause flow'; e.target.classList.toggle('on', !paused); });
+  if (RM) { $('#pipePlay').textContent = 'Motion reduced'; $('#pipePlay').disabled = true; }
+}
+
+/* ---------- 02 tools ---------- */
+const TOOLS = [
+  { b: 'b-snow', c: '--snow', n: 'Snowflake', w: 'Cloud data warehouse',
+    p: 'A database in the cloud that stores every table the company has and answers SQL against them at any scale. You pay for storage, and for compute only while it runs.',
+    like: 'A data hub every system loads into, and the place Pigment imports actuals from.', fc: 'A trial account holding the built Lumina warehouse (LUMINA_DW), plus Snowflake\'s sample data.', cost: 'Credits per second of compute; about $10–30 a month for light building.' },
+  { b: 'b-dbt', c: '--dbt', n: 'dbt', w: 'Transformation framework',
+    p: 'You write each table as a SELECT statement in a .sql file; dbt works out the order from ref() calls, builds them in the warehouse, tests them and writes docs and lineage.',
+    like: 'Formulas and their dependency graph, but for warehouse tables, in files under version control.', fc: 'The Lumina project: 13 models, 7 seeds, 26 tests, 2 exposures, built to both DuckDB and Snowflake.', cost: 'dbt Core is free and open source; dbt Cloud adds a hosted IDE and scheduler.' },
+  { b: 'b-duck', c: '--duck', n: 'DuckDB', w: 'Embedded analytics database',
+    p: 'A whole analytics database in one file on your laptop. No server, no account, very fast, and it speaks nearly the same SQL as Snowflake.',
+    like: 'A private sandbox copy of the warehouse where you can break things for free.', fc: 'The local twin: lumina.duckdb, built by the same dbt project. Same row counts as Snowflake.', cost: 'Free.' },
+  { b: 'b-five', c: '--five', n: 'Fivetran', w: 'Managed data loading',
+    p: 'Prebuilt connectors that copy tables from NetSuite, Salesforce, Workday and hundreds more into the warehouse, and keep them in sync.',
+    like: 'Hundreds of ready-made imports, maintained by someone else.', fc: 'Not used: dbt seeds stand in for it. The RAW layer is shaped as if Fivetran had loaded it.', cost: 'Paid per volume of changed rows; often the second-largest data bill.' },
+  { b: 'b-pig', c: '--pig', n: 'Pigment', w: 'Planning platform',
+    p: 'Where the business plans: dimensions, metrics, scenarios and boards. It reads actuals from the warehouse and can write plans back.',
+    like: 'Your home turf.', fc: 'The Revenue Planning app on a trial workspace, read through the Pigment connection. Lumina mirrors its blocks.', cost: 'Per-seat licence.' },
+  { b: 'b-claude', c: '--claude', n: 'Claude Code + MCP', w: 'The reader on top',
+    p: 'Each system gets a Model Context Protocol (MCP) server: a small adapter that gives Claude a set of named, read-only tools for it.',
+    like: 'A colleague who can open every system and trace a number end to end.', fc: '4 connections: Pigment, dbt (DuckDB), dbt (Snowflake), Snowflake. All read-only.', cost: 'Your Claude plan.' }
+];
+$('#tools').innerHTML = TOOLS.map((t) => `<div class="tool" style="--c:var(${t.c})"><div class="hd"><svg class="logo" viewBox="0 0 40 40"><use href="#${t.b}"/></svg><div><div class="nm">${t.n}</div><div class="what">${t.w}</div></div></div>
+  <p>${t.p}</p><dl><dt>Think of it as</dt><dd>${t.like}</dd><dt>In Framecraft</dt><dd>${t.fc}</dd><dt>Cost</dt><dd>${t.cost}</dd></dl></div>`).join('');
+
+/* ---------- 03 rosetta ---------- */
+const ROS = [
+  ['Application', 'one model, its blocks and boards', 'Database', 'LUMINA_DW', 'LUMINA_DW holds every table of the Lumina warehouse, the way one Pigment application holds one model.'],
+  ['Folder', 'groups blocks', 'Schema', 'RAW, STAGING, ANALYTICS', 'Schemas group tables by layer. dbt decides the schema from the folder the .sql file lives in.'],
+  ['Dimension list', 'Product, Country, Channel', 'Dimension table (dim_)', 'dim_product, 10 rows', 'dim_product has one row per product with its properties, exactly what a dimension list import needs. Its key is tested unique and not null.'],
+  ['Transaction list', 'one row per event', 'Fact table (fct_)', 'fct_net_revenue, 3,018 rows', 'fct_net_revenue is the table Pigment would load as Sales Actuals. Its grain (what one row means) is the most important thing to agree on.'],
+  ['Metric formula', 'Revenue = Units × Price', 'SQL model', 'a SELECT in a .sql file', 'A dbt model is one SELECT. Where Pigment recalculates a metric when its inputs change, dbt rebuilds a model when you run a build.'],
+  ['Block dependencies', 'lineage and impact', 'DAG / lineage', 'ref() builds the graph', 'Each ref(\'stg_netsuite__items\') inside a model is an edge in the graph. The build replay above is that graph running.'],
+  ['Data load / import', 'scheduled CSV or connector', 'Ingest + Pigment import', 'seeds now, Fivetran in real life', 'Two imports in a row: source to warehouse (Fivetran), then warehouse to Pigment (the Snowflake integration).'],
+  ['Checks & alerts', 'a metric flagging bad data', 'dbt tests', '26 tests, 1 warning', 'Tests are queries that should return zero rows. The warning (assert_launch_month_matches_first_sale) flags a sample inconsistency between product launch months and first sales.'],
+  ['Access rights / roles', 'who sees which cells', 'Roles & grants', 'BLUELINE_READER, BLUELINE_BUILDER', 'Snowflake grants rights to roles, and users act as a role. Claude reads as BLUELINE_READER; builds run as BLUELINE_BUILDER, which owns only LUMINA_DW.'],
+  ['Scenarios & versions', 'what-if copies', 'Targets, branches, environments', 'DuckDB target and Snowflake target', 'The same project builds into different places (targets). Teams add dev and prod environments, and git branches for changes under review.'],
+  ['Boards', 'what users look at', 'Exposures / BI dashboards', '2 Pigment exposures', 'An exposure tells dbt who depends on a table, so its lineage reaches past the warehouse into Pigment.']
+];
+{
+  const el = $('#ros');
+  el.innerHTML = `<div class="h">${badge('b-pig', 18)} Pigment</div><div></div><div class="h">${badge('b-dbt', 18)} Data stack</div>` +
+    ROS.map((r, i) => `<div class="c" data-i="${i}"><b>${r[0]}</b><span>${r[1]}</span></div><div class="m" data-i="${i}"><svg viewBox="0 0 30 12"><g class="tr"><path d="M2 6h26M22 2l5 4-5 4M8 2 3 6l5 4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg></div><div class="c" data-i="${i}"><b>${r[2]}</b><span>${r[3]}</span></div>`).join('');
+  const sel = (i) => { el.querySelectorAll('[data-i]').forEach((x) => x.classList.toggle('sel', +x.dataset.i === i)); $('#rosx').innerHTML = `<b>${ROS[i][0]} ↔ ${ROS[i][2]}.</b> ${ROS[i][4]}`; };
+  el.addEventListener('click', (e) => { const c = e.target.closest('[data-i]'); if (c) sel(+c.dataset.i); });
+  sel(3);
+}
+
+/* ---------- 04 build replay (real dbt run on Snowflake) ---------- */
+const RUN = { len: 9.307, built: 20, tests: 26, pass: 25, warn: 1, seeds: 7, views: 7, tables: 6 };
+const N = [{"id":"raw_camp","n":"campaigns","l":"raw","deps":[],"s":0.0,"e":2.036,"rows":4,"tp":0,"tw":0,"mat":"seed"},{"id":"raw_cust","n":"customers","l":"raw","deps":[],"s":0.029,"e":2.486,"rows":36,"tp":2,"tw":0,"mat":"seed"},{"id":"raw_fx","n":"currency_rates","l":"raw","deps":[],"s":0.023,"e":2.778,"rows":3822,"tp":0,"tw":0,"mat":"seed"},{"id":"raw_item","n":"items","l":"raw","deps":[],"s":2.04,"e":3.631,"rows":10,"tp":2,"tw":0,"mat":"seed"},{"id":"raw_sub","n":"subsidiaries","l":"raw","deps":[],"s":2.351,"e":4.184,"rows":9,"tp":0,"tw":0,"mat":"seed"},{"id":"raw_tl","n":"transaction_lines","l":"raw","deps":[],"s":2.489,"e":5.427,"rows":3704,"tp":1,"tw":0,"mat":"seed"},{"id":"country_regions","n":"country_regions","l":"raw","deps":[],"s":0.015,"e":2.349,"rows":9,"tp":2,"tw":0,"mat":"seed"},{"id":"int_revenue_lines","n":"int_revenue_lines","l":"stg","deps":["stg_transaction_lines","stg_customers","stg_subsidiaries"],"s":7.036,"e":7.371,"rows":3704,"tp":1,"tw":0,"mat":"view"},{"id":"stg_campaigns","n":"stg_netsuite__campaigns","l":"stg","deps":["raw_camp"],"s":2.787,"e":3.05,"rows":4,"tp":0,"tw":0,"mat":"view"},{"id":"stg_currency_rates","n":"stg_netsuite__currency_rates","l":"stg","deps":["raw_fx"],"s":3.881,"e":4.335,"rows":3822,"tp":0,"tw":0,"mat":"view"},{"id":"stg_customers","n":"stg_netsuite__customers","l":"stg","deps":["raw_cust"],"s":4.342,"e":4.636,"rows":36,"tp":2,"tw":0,"mat":"view"},{"id":"stg_items","n":"stg_netsuite__items","l":"stg","deps":["raw_item"],"s":4.819,"e":5.181,"rows":10,"tp":0,"tw":0,"mat":"view"},{"id":"stg_subsidiaries","n":"stg_netsuite__subsidiaries","l":"stg","deps":["raw_sub"],"s":4.477,"e":4.806,"rows":9,"tp":0,"tw":0,"mat":"view"},{"id":"stg_transaction_lines","n":"stg_netsuite__transaction_lines","l":"stg","deps":["raw_tl"],"s":6.516,"e":6.761,"rows":3704,"tp":1,"tw":0,"mat":"view"},{"id":"m_camp","n":"dim_campaign","l":"mart","deps":["stg_campaigns"],"s":3.929,"e":4.804,"rows":4,"tp":2,"tw":0,"mat":"table"},{"id":"m_chan","n":"dim_channel","l":"mart","deps":["stg_customers"],"s":5.629,"e":6.291,"rows":3,"tp":2,"tw":0,"mat":"table"},{"id":"m_ctry","n":"dim_country","l":"mart","deps":["stg_subsidiaries","country_regions"],"s":5.413,"e":6.521,"rows":9,"tp":4,"tw":0,"mat":"table"},{"id":"m_fx","n":"fx_rates_monthly","l":"mart","deps":["stg_currency_rates"],"s":4.644,"e":5.621,"rows":144,"tp":1,"tw":0,"mat":"table"},{"id":"m_prod","n":"dim_product","l":"mart","deps":["stg_items"],"s":5.434,"e":6.666,"rows":10,"tp":3,"tw":1,"mat":"table"},{"id":"m_rev","n":"fct_net_revenue","l":"mart","deps":["int_revenue_lines","m_fx"],"s":7.79,"e":8.94,"rows":3018,"tp":4,"tw":1,"mat":"table"}];
+const EXPO = [{ id: 'x_dims', n: 'Pigment dimension refresh', from: ['m_prod', 'm_ctry', 'm_chan', 'm_camp'], row: 2 }, { id: 'x_sales', n: 'Pigment Sales Actuals import', from: ['m_rev'], row: 6 }];
+const DESC = {
+  raw_camp: 'Marketing campaigns as the ERP stores them.', raw_cust: 'Customer master, including the sales channel.', raw_fx: 'Daily exchange rates per currency.',
+  raw_item: 'Products (items) with family and launch month.', raw_sub: 'Legal entities and the country each sits in.', raw_tl: 'Every invoice and credit-memo line: the revenue events.',
+  country_regions: 'A small hand-kept mapping of country to region. Reference data like this is a dbt seed in real projects too.',
+  stg_campaigns: 'Renames and types the raw campaign columns. A view: nothing stored, always current.', stg_customers: 'Cleans customer columns and channel codes.',
+  stg_currency_rates: 'Types the daily rates and dates.', stg_items: 'Cleans item columns.', stg_subsidiaries: 'Cleans subsidiary columns.', stg_transaction_lines: 'Types amounts, dates and signs on each line.',
+  int_revenue_lines: 'Joins each revenue line to its customer and subsidiary. "int_" models are in-between steps nobody outside the warehouse reads.',
+  m_camp: 'Campaign dimension: one row per campaign. Feeds a Pigment list.', m_chan: 'Channel dimension: 3 channels taken from customers.', m_ctry: 'Country dimension with region, from subsidiaries plus the region mapping.',
+  m_prod: 'Product dimension: one row per product, with family and launch month.', m_fx: 'Monthly average and month-end rate per currency (144 rows). The one SQL line changed to run on Snowflake: arg_max became max_by.',
+  m_rev: 'Net revenue converted to USD: the fact table Pigment loads as Sales Actuals.'
+};
+const LCOL = { raw: '#29B5E8', stg: '#FF694B', mart: '#B8509A' };
+const POS = { raw_camp: [0, 0], raw_cust: [0, 1], raw_sub: [0, 2], country_regions: [0, 3], raw_item: [0, 4], raw_fx: [0, 5], raw_tl: [0, 6],
+  stg_campaigns: [1, 0], stg_customers: [1, 1], stg_subsidiaries: [1, 2], stg_items: [1, 4], stg_currency_rates: [1, 5], stg_transaction_lines: [1, 6],
+  int_revenue_lines: [2, 6], m_camp: [3, 0], m_chan: [3, 1], m_ctry: [3, 2.5], m_prod: [3, 4], m_fx: [3, 5], m_rev: [3, 6.1] };
+const CX = [16, 248, 480, 700, 940], W = 168, H = 36, RY = (r) => 44 + r * 56;
+const byId = Object.fromEntries(N.map((n) => [n.id, n]));
+const replay = { t: 0, playing: false, speed: 1, els: {}, edges: [], logged: new Set(), tick: null };
+{
+  const s = $('#dagSvg');
+  ['RAW · seeds', 'STAGING · views', 'INTERMEDIATE', 'MARTS · tables', 'PIGMENT · exposures'].forEach((h, i) => {
+    const t = svgEl('text', { x: CX[i] + W / 2, y: 18, 'text-anchor': 'middle', class: 't-mut', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '.06em' }, s); t.textContent = h;
+  });
+  const eg = svgEl('g', {}, s), ng = svgEl('g', {}, s);
+  const anchorR = (id) => { const [c, r] = POS[id]; return [CX[c] + W, RY(r) + H / 2]; };
+  const anchorL = (id) => { const [c, r] = POS[id]; return [CX[c], RY(r) + H / 2]; };
+  const curve = (a, b) => { const mx = (a[0] + b[0]) / 2; return `M${a[0]} ${a[1]} C${mx} ${a[1]} ${mx} ${b[1]} ${b[0]} ${b[1]}`; };
+  N.forEach((n) => n.deps.forEach((d) => {
+    const p = svgEl('path', { d: curve(anchorR(d), anchorL(n.id)), class: 'ed' }, eg);
+    replay.edges.push({ p, from: d, to: n.id });
+  }));
+  EXPO.forEach((x) => x.from.forEach((d) => {
+    const p = svgEl('path', { d: curve(anchorR(d), [CX[4], RY(x.row) + H / 2]), class: 'ed' }, eg);
+    replay.edges.push({ p, from: d, to: x.id, expo: true });
+  }));
+  N.forEach((n) => {
+    const [c, r] = POS[n.id], x = CX[c], y = RY(r), col = LCOL[n.l === 'stg' && n.id === 'int_revenue_lines' ? 'stg' : n.l];
+    const g = svgEl('g', { class: 'nd', tabindex: 0, role: 'button', 'aria-label': n.n }, ng);
+    const short = n.n.replace('stg_netsuite__', 'stg_ns__');
+    g.innerHTML = `<rect class="b" x="${x}" y="${y}" width="${W}" height="${H}" rx="8"/>
+      <rect class="pg" x="${x}" y="${y}" width="0" height="${H}" rx="8" fill="${col}"/>
+      <circle cx="${x + 12}" cy="${y + H / 2}" r="4" fill="${col}"/>
+      <text x="${x + 22}" y="${y + 15}" class="t-ink" font-weight="600">${esc(short)}</text>
+      <text x="${x + 22}" y="${y + 28}" class="t-mut rw">${fmt(n.rows)} rows · ${n.mat}</text>
+      <path class="ck" d="M${x + W - 22} ${y + 18} l4 4 7 -8" stroke="${col}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      ${n.tp + n.tw ? `<g class="tb"><circle cx="${x + W - 2}" cy="${y + 2}" r="9" fill="${n.tw ? 'var(--warn)' : 'var(--good)'}"/><text x="${x + W - 2}" y="${y + 5.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">${n.tw ? '!' : '✓' + n.tp}</text></g>` : ''}`;
+    g.addEventListener('click', () => info(n.id));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter') info(n.id); });
+    replay.els[n.id] = { g, pg: g.querySelector('.pg'), rect: g.querySelector('.b'), col };
+  });
+  EXPO.forEach((x) => {
+    const y = RY(x.row);
+    const g = svgEl('g', { class: 'ex' }, ng);
+    g.innerHTML = `<rect x="${CX[4]}" y="${y - 6}" width="${W}" height="${H + 12}" rx="10"/><use href="#b-pig" x="${CX[4] + 8}" y="${y + 3}" width="30" height="30"/>
+      <text x="${CX[4] + 46}" y="${y + 15}" class="t-ink" font-size="11.5" font-weight="600">${x.n.replace('Pigment ', '')}</text><text x="${CX[4] + 46}" y="${y + 29}" class="t-mut" font-size="10">into Pigment (planned)</text>`;
+    replay.els[x.id] = { g, expo: true };
+  });
+  const st = $('#bstats');
+  const tiles = [['seeds', 'raw tables loaded'], ['views', 'views'], ['tables', 'tables'], ['tests', 'tests run'], ['warn', 'warning'], ['clock', 'seconds']];
+  st.innerHTML = tiles.map(([k, l]) => `<div class="stat"><b data-k="${k}">0</b><span>${l}</span></div>`).join('');
+
+  function line(html) { const d = document.createElement('div'); d.innerHTML = html; $('#bLog').appendChild(d); $('#bLog').scrollTop = 1e6; }
+  const pad = (x, n) => (String(x) + ' '.repeat(n)).slice(0, n);
+  function resetLog() { $('#bLog').innerHTML = ''; replay.logged.clear(); line('<span class="dim">$ dbt build --target snowflake</span>'); line('<span class="dim">Found 13 models, 7 seeds, 26 data tests, 2 exposures</span>'); line('<span class="hl">Concurrency: 4 threads (target=\'snowflake\')</span>'); }
+  function render(t) {
+    const done = { seed: 0, view: 0, table: 0 }; let tests = 0, warn = 0;
+    N.forEach((n) => {
+      const E = replay.els[n.id], on = t >= n.s, fin = t >= n.e, frac = fin ? 1 : on ? (t - n.s) / (n.e - n.s) : 0;
+      E.g.classList.toggle('run', on && !fin); E.g.classList.toggle('done', fin); E.g.classList.toggle('tested', t >= n.e + 0.25);
+      E.pg.setAttribute('width', (W * frac).toFixed(1));
+      E.pg.style.opacity = fin ? 0.16 : 0.3;
+      E.rect.style.stroke = on ? E.col : '';
+      if (fin) { done[n.mat]++; }
+      if (fin && !replay.logged.has(n.id)) {
+        replay.logged.add(n.id);
+        const verb = n.mat === 'seed' ? 'loaded seed ' : n.mat === 'view' ? 'created view' : 'created table';
+        line(`<span class="dim">${pad(n.e.toFixed(2) + 's', 7)}</span><span class="ok">OK </span> ${verb} ${pad(n.n, 32)}<span class="dim">${pad(fmt(n.rows) + ' rows', 12)} in ${(n.e - n.s).toFixed(2)}s</span>`);
+        if (n.id === 'm_rev') line(`<span class="dim">${pad((n.e + 0.2).toFixed(2) + 's', 7)}</span><span class="wn">WARN</span> assert_launch_month_matches_first_sale <span class="dim">(severity: warn, build continues)</span>`);
+      }
+    });
+    tests = t >= RUN.len ? RUN.tests : Math.round(RUN.tests * Math.min(1, Math.max(0, (t - 2.3) / (RUN.len - 2.3))));
+    warn = t >= 9.14 ? 1 : 0;
+    replay.edges.forEach((e) => {
+      const tgt = e.expo ? null : byId[e.to];
+      const lit = e.expo ? t >= RUN.len : t >= tgt.s;
+      const flowing = !e.expo && t >= tgt.s && t < tgt.e;
+      e.p.classList.toggle('lit', lit); e.p.classList.toggle('flow', flowing);
+      e.p.style.stroke = lit ? (e.expo ? css('--pig') : replay.els[e.from].col) : '';
+      e.p.style.opacity = lit ? 0.85 : '';
+    });
+    EXPO.forEach((x) => replay.els[x.id].g.classList.toggle('lit', t >= RUN.len));
+    if (t >= RUN.len && !replay.logged.has('end')) {
+      replay.logged.add('end');
+      line(`<span class="hl">Finished running 7 seeds, 7 view models, 6 table models, 26 data tests in ${RUN.len.toFixed(2)}s</span>`);
+      line(`<span class="ok">Done. PASS=45</span> <span class="wn">WARN=1</span> <span class="dim">ERROR=0 SKIP=0</span>`);
+    }
+    const sv = { seeds: done.seed, views: done.view, tables: done.table, tests, warn, clock: Math.min(t, RUN.len).toFixed(1) };
+    st.querySelectorAll('[data-k]').forEach((b) => { b.textContent = sv[b.dataset.k]; });
+    $('#bClock').textContent = `${Math.min(t, RUN.len).toFixed(1)} s / ${RUN.len.toFixed(1)} s`;
+    $('#bScrub').value = Math.round(t * 1000);
+  }
+  function seek(t) {
+    if (t < replay.t) { resetLog(); }
+    replay.t = t; render(t);
+  }
+  replay.tick = (dt) => { let t = replay.t + dt * replay.speed; if (t >= RUN.len + 0.1) { t = RUN.len + 0.1; setPlay(false); } replay.t = t; render(t); };
+  function setPlay(on) { replay.playing = on; $('#bPlay').textContent = on ? '❚❚ Pause' : '▶ Play'; $('#bPlay').classList.toggle('on', on); }
+  $('#bPlay').addEventListener('click', () => { if (!replay.playing && replay.t >= RUN.len) seek(0); setPlay(!replay.playing); });
+  $('#bRestart').addEventListener('click', () => { seek(0); setPlay(true); });
+  $('#bScrub').addEventListener('input', (e) => { setPlay(false); seek(+e.target.value / 1000); });
+  $('#bSpeed').innerHTML = [0.5, 1, 2].map((v) => `<button type="button" data-v="${v}" class="${v === 1 ? 'on' : ''}">${v}×</button>`).join('');
+  $('#bSpeed').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; replay.speed = +b.dataset.v; $('#bSpeed').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); });
+  function info(id) {
+    const n = byId[id];
+    Object.values(replay.els).forEach((E) => E.g.classList.remove('sel')); replay.els[id].g.classList.add('sel');
+    const ups = n.deps.map((d) => byId[d].n), downs = N.filter((m) => m.deps.includes(id)).map((m) => m.n).concat(EXPO.filter((x) => x.from.includes(id)).map((x) => x.n));
+    $('#bInfo').innerHTML = `<div class="ttl">${esc(n.n)}</div><p style="margin:4px 0">${esc(DESC[id] || '')}</p>
+      <div class="kv"><span>Layer</span><b>${n.l === 'raw' ? 'raw (seed)' : id === 'int_revenue_lines' ? 'intermediate' : n.l === 'stg' ? 'staging' : 'mart'}</b>
+      <span>Built as</span><b>${n.mat}</b><span>Rows</span><b>${fmt(n.rows)}</b>
+      <span>Ran</span><b>${n.s.toFixed(2)}s → ${n.e.toFixed(2)}s (${(n.e - n.s).toFixed(2)}s)</b>
+      <span>Tests</span><b>${n.tp + n.tw ? `${n.tp} pass${n.tw ? `, <span style="color:var(--warn)">${n.tw} warning</span>` : ''}` : 'none'}</b>
+      <span>Reads from</span><b>${ups.length ? ups.map(esc).join(', ') : 'the source CSV'}</b>
+      <span>Feeds</span><b>${downs.length ? downs.map(esc).join(', ') : '—'}</b></div>`;
+  }
+  resetLog(); render(0); info('m_rev');
+  replay.start = () => { if (!RM) { seek(0); setPlay(true); } else { seek(RUN.len + 0.1); } };
+}
+
+/* ---------- 05 your setup ---------- */
+{
+  const s = $('#archSvg');
+  const box = (x, y, w, h, b, t1, t2, cls) => {
+    const g = svgEl('g', {}, s);
+    g.innerHTML = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" class="box ${cls || ''}" stroke-width="1.2"/>
+      <use href="#${b}" x="${x + 12}" y="${y + h / 2 - 17}" width="34" height="34"/>
+      <text x="${x + 56}" y="${y + h / 2 - 2}" class="t-ink" font-size="12.5" font-weight="700">${t1}</text>
+      <text x="${x + 56}" y="${y + h / 2 + 14}" class="t-mut" font-size="10.5">${t2}</text>`;
+    return g;
+  };
+  const lanes = svgEl('g', {}, s), dots = svgEl('g', {}, s);
+  box(20, 105, 210, 80, 'b-claude', 'Claude Code', 'on your Mac');
+  const conns = [['pigment-workspace2', 'Pigment connector · OAuth', 'b-pig', 30], ['dbt', 'local dbt-mcp · DuckDB target', 'b-dbt', 95], ['dbt-snowflake', 'local dbt-mcp · Snowflake target', 'b-dbt', 160], ['snowflake', 'local server · role BLUELINE_READER', 'b-snow', 225]];
+  const sys = [['Pigment', 'Revenue Planning app (trial)', 'b-pig', 22, 52], ['dbt project lumina_dw', '13 models · 7 seeds · 26 tests', 'b-dbt', 92, 52], ['DuckDB file', 'lumina.duckdb (local twin)', 'b-duck', 150, 46], ['Snowflake', 'LUMINA_DW · sample data', 'b-snow', 212, 62]];
+  conns.forEach(([a, b, ic, y]) => box(400, y, 270, 46, ic, a, b));
+  sys.forEach(([a, b, ic, y, h]) => box(850, y, 250, h, ic, a, b));
+  const P = [];
+  const lane = (d, col, write) => { const p = svgEl('path', { d, stroke: col, 'stroke-width': write ? 2.4 : 1.8, fill: 'none', opacity: write ? 0.8 : 0.45, 'stroke-dasharray': write ? '6 5' : '' }, lanes); P.push([p, col, write]); return p; };
+  const blue = '#29B5E8', orange = '#FF694B';
+  // systems -> connection -> Claude (read: data flows toward Claude)
+  lane('M850 48 C 760 48 760 53 670 53', blue); lane('M400 53 C 300 53 300 132 230 132', blue);
+  lane('M850 118 C 760 118 760 118 670 118', blue); lane('M400 118 C 320 118 300 140 230 140', blue);
+  lane('M850 173 C 760 173 760 118 670 125', blue);
+  lane('M850 118 C 760 120 760 183 670 183', blue); lane('M400 183 C 320 183 300 152 230 152', blue);
+  lane('M850 243 C 760 243 760 248 670 248', blue); lane('M400 248 C 300 248 300 165 230 165', blue);
+  // write lane
+  const w = lane('M125 185 C 125 300 300 300 500 300 S 900 300 975 274', orange, true);
+  const kg = svgEl('g', {}, s);
+  kg.innerHTML = `<use href="#b-key" x="470" y="283" width="30" height="30"/><text x="508" y="296" class="t-ink" font-size="11.5" font-weight="700">Build lane: dbt-snowflake.sh build</text><text x="508" y="311" class="t-mut" font-size="10.5">role BLUELINE_BUILDER · key-pair service user · owns LUMINA_DW only</text>`;
+  const t1 = svgEl('text', { x: 240, y: 98, class: 't-mut', 'font-size': 10.5 }, s); t1.textContent = 'read-only MCP tools ←';
+  P.forEach(([p, col, write]) => addFlow(p, { n: write ? 4 : 2, r: write ? 4 : 3, speed: write ? 0.09 : 0.12, layer: dots, section: 's-setup', reverse: !write, color: () => col }));
+  const TILES = [
+    ['b-snow', 'Snowflake trial', 'Enterprise edition, 30 days, $400 of credits'],
+    ['b-dbt', 'LUMINA_DW built', '7 seeds, 7 views, 6 tables in about 9 seconds'],
+    ['b-dbt', 'Tests', '25 pass, 1 warning (a sample-data finding)'],
+    ['b-duck', 'Two targets', 'Same dbt project builds to DuckDB and Snowflake; row counts match'],
+    ['b-claude', '4 connections', 'Pigment, dbt ×2, Snowflake. Every one read-only'],
+    ['b-key', 'No secrets in files', 'Token and key passphrase live in the macOS Keychain']
+  ];
+  $('#tiles').innerHTML = TILES.map(([b, t, d]) => `<div class="tile">${badge(b, 28)}<div><b><span class="dot"></span>${t}</b><span>${d}</span></div></div>`).join('');
+}
+
+/* ---------- 06 people ---------- */
+const PEOPLE = [
+  { av: 'p-de', c: '--snow', n: 'Data engineer', t: 'Builds the pipes', l: ['Connects sources (Fivetran, APIs, files)', 'Runs Snowflake: warehouses, roles, security, cost', 'Keeps loads fresh and alerts when they break', 'Scheduling and orchestration'], tools: ['b-five', 'b-snow', 'b-git'] },
+  { av: 'p-ae', c: '--dbt', n: 'Analytics engineer', t: 'Shapes the data', l: ['Writes dbt models: staging, joins, marts', 'Defines grain, keys and business logic in SQL', 'Writes tests and docs', 'Owns the tables tools like Pigment read'], tools: ['b-dbt', 'b-snow', 'b-duck'] },
+  { av: 'p-epm', c: '--pig', n: 'EPM consultant', t: 'Turns data into a plan', you: true, l: ['Designs the planning model in Pigment', 'Maps mart tables to lists and transaction lists', 'Builds drivers, scenarios and boards', 'Asks for the columns and grain the model needs'], tools: ['b-pig', 'b-claude'] }
+];
+$('#people').innerHTML = PEOPLE.map((p) => `<div class="person ${p.you ? 'you' : ''}" style="--c:var(${p.c})">${p.you ? '<span class="youare">YOU ARE HERE</span>' : ''}<div class="hd"><svg class="av" viewBox="0 0 40 40"><use href="#${p.av}"/></svg><div><div class="nm">${p.n}</div><div class="tg">${p.t}</div></div></div><ul>${p.l.map((x) => `<li>${x}</li>`).join('')}</ul><div class="tl">${p.tools.map((b) => badge(b, 22)).join('')}</div></div>`).join('');
+
+/* ---------- 07 realistic? ---------- */
+const REAL = [
+  ['Snowflake as the warehouse', 'real', 'One of the most common cloud warehouses at companies that buy Pigment, next to Databricks, BigQuery and Redshift.'],
+  ['dbt for transformation', 'real', 'The default way teams write warehouse SQL today: models, tests, docs, lineage.'],
+  ['Pigment reading actuals from the warehouse', 'real', 'A standard pattern: the warehouse is the single source of actuals, and Pigment imports curated tables from it.'],
+  ['Separate read and build roles; key-pair service user', 'real', 'Least privilege and no passwords for machines: what a security review asks for.'],
+  ['Extra-small warehouse that suspends after 60 s', 'real', 'How teams keep small workloads cheap.'],
+  ['DuckDB as a local twin', 'real', 'Increasingly common for local development and testing. Not where a planning tool reads from in production.'],
+  ['dbt seeds instead of Fivetran', 'simp', 'Real stacks load sources continuously with Fivetran, Airbyte or native connectors. Seeds are meant for small reference tables only.'],
+  ['Thousands of rows', 'simp', 'Real revenue tables run to millions of rows, which brings incremental models and partitioning.'],
+  ['One person in all three roles', 'simp', 'Normal at a small company; larger ones split the roles into teams.'],
+  ['Git, pull requests and CI', 'miss', 'Real teams review every model change and run dbt build in CI before it merges.'],
+  ['Separate dev and prod environments', 'miss', 'Each developer builds into their own schema; only CI or a scheduled job builds production.'],
+  ['A scheduler', 'miss', 'Something runs the build every morning after loads finish: dbt Cloud, Airflow, Dagster or GitHub Actions.']
+];
+$('#realT').innerHTML = REAL.map(([a, k, d]) => `<tr><td>${a}</td><td style="width:110px"><span class="chip c-${k}">${k === 'real' ? 'Real' : k === 'simp' ? 'Simplified' : 'Not yet'}</span></td><td>${d}</td></tr>`).join('');
+function gauge(score) {
+  const g = $('#gauge'), a = (p) => { const ang = Math.PI * (1 - p); return [60 + 48 * Math.cos(ang), 62 - 48 * Math.sin(ang)]; };
+  const arc = (p0, p1, col, w) => { const [x0, y0] = a(p0), [x1, y1] = a(p1); return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A48 48 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`; };
+  g.innerHTML = arc(0, 1, 'var(--line)', 10) + `<path id="gArc" d="" stroke="var(--good)" stroke-width="10" fill="none" stroke-linecap="round"/><text x="60" y="58" text-anchor="middle" class="t-ink" font-size="18" font-weight="800" id="gTxt">0%</text><text x="60" y="69" text-anchor="middle" class="t-mut" font-size="8">architecture match</text>`;
+  const t0 = performance.now(), dur = RM ? 1 : 1400;
+  const step = (now) => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3), v = score * e; const [x0, y0] = a(0), [x1, y1] = a(Math.max(0.001, v));
+    $('#gArc').setAttribute('d', `M${x0.toFixed(1)} ${y0.toFixed(1)} A48 48 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`); $('#gTxt').textContent = Math.round(v * 100) + '%'; if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+gauge(0); // drawn empty, filled when it scrolls into view
+
+/* ---------- 08 cost ---------- */
+{
+  const S = { ed: 3, sz: 1 };
+  const EDS = [['Standard', 2], ['Enterprise', 3]], SZS = [['XS', 1], ['S', 2], ['M', 4], ['L', 8]];
+  $('#cEd').innerHTML = EDS.map(([n, v]) => `<button type="button" data-v="${v}" class="${v === S.ed ? 'on' : ''}">${n}</button>`).join('');
+  $('#cSz').innerHTML = SZS.map(([n, v]) => `<button type="button" data-v="${v}" class="${v === S.sz ? 'on' : ''}">${n}</button>`).join('');
+  const segClick = (id, k) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; S[k] = +b.dataset.v; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); calc(); });
+  segClick('#cEd', 'ed'); segClick('#cSz', 'sz');
+  ['#cMin', '#cBpd', '#cDays', '#cAdhoc', '#cGb'].forEach((i) => $(i).addEventListener('input', calc));
+  const meter = $('#cMeter'); meter.innerHTML = Array.from({ length: 24 }, () => '<i></i>').join('');
+  let shown = 0;
+  function calc() {
+    const min = +$('#cMin').value, bpd = +$('#cBpd').value, days = +$('#cDays').value, adhoc = +$('#cAdhoc').value, gb = +$('#cGb').value;
+    const billedMin = Math.max(1, min) + 1; // + the idle minute before auto-suspend
+    const buildH = billedMin / 60 * bpd * days;
+    const credits = S.sz * (buildH + adhoc);
+    const compute = credits * S.ed, storage = gb * 0.023, total = compute + storage;
+    $('#cSzO').textContent = S.sz + ' cr/h'; $('#cMinO').textContent = min + ' min'; $('#cBpdO').textContent = bpd; $('#cDaysO').textContent = days; $('#cAdhocO').textContent = adhoc + ' h'; $('#cGbO').textContent = gb + ' GB';
+    $('#cBreak').innerHTML = `<li><span>Build hours billed</span><b>${buildH.toFixed(1)} h</b></li><li><span>Credits</span><b>${credits.toFixed(1)}</b></li><li><span>Compute</span><b>$${compute.toFixed(2)}</b></li><li><span>Storage</span><b>$${storage.toFixed(2)}</b></li><li><span>Per day it runs</span><b>$${(total / days).toFixed(2)}</b></li>`;
+    $('#cBarC').style.width = (total ? compute / total * 100 : 0) + '%'; $('#cBarS').style.width = (total ? Math.max(1.5, storage / total * 100) : 0) + '%';
+    const awake = billedMin * bpd / 60 + adhoc / days;
+    meter.querySelectorAll('i').forEach((el, h) => { const on = h < Math.ceil(awake); el.classList.toggle('on', on); el.style.height = (on ? Math.min(100, 30 + Math.min(1, awake - h) * 70) : 12) + '%'; });
+    const from = shown, to = total, t0 = performance.now();
+    const step = (now) => { const p = RM ? 1 : Math.min(1, (now - t0) / 450), v = from + (to - from) * (1 - Math.pow(1 - p, 3)); $('#cTot').textContent = '$' + v.toFixed(v < 100 ? 2 : 0); shown = v; if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  calc();
+}
+
+/* ---------- 09 glossary ---------- */
+const TAGS = { sf: ['Snowflake', '--snow'], dbt: ['dbt', '--dbt'], gen: ['General', '--accent'] };
+const GL = [
+  ['ELT', 'gen', 'Extract, Load, Transform: copy raw data into the warehouse first, then transform it there with SQL.', 'Like importing the raw export into a staging table, then reshaping it with formulas.'],
+  ['Data warehouse', 'gen', 'A database built for analysis: big scans and aggregations rather than one-row updates.', 'The analytical store under every planning tool.'],
+  ['Schema', 'sf', 'A folder of tables inside a database. Snowflake addresses a table as DATABASE.SCHEMA.TABLE.', 'An application folder.'],
+  ['View', 'gen', 'A saved SELECT. It stores no data; it runs whenever someone reads it.', 'A metric with a formula: always current, recalculated when read.'],
+  ['Table', 'gen', 'Stored rows. Fast to read, but only as fresh as its last build.', 'A metric holding imported or copied values.'],
+  ['Materialization', 'dbt', 'How dbt builds a model: view, table, incremental or ephemeral. One line of config.', 'Choosing between a formula and a data-loaded metric.'],
+  ['Seed', 'dbt', 'A CSV kept in the dbt project and loaded as a table. Meant for small reference data.', 'A small list you type in by hand.'],
+  ['Source', 'dbt', 'A raw table dbt did not create (loaded by Fivetran), declared so lineage starts there.', 'The import source of a list.'],
+  ['Model', 'dbt', 'One .sql file with one SELECT; dbt builds it as a view or table.', 'A metric or list with a formula.'],
+  ['ref()', 'dbt', 'How a model names another model. dbt reads the refs to work out the build order.', 'Referencing another block in a formula.'],
+  ['Test', 'dbt', 'A query that should return no rows: unique, not_null, relationships, accepted_values, or custom SQL.', 'A check metric that flags bad cells.'],
+  ['Severity: warn', 'dbt', 'A failing test that reports but does not stop the build.', 'A conditional format, not a blocked import.'],
+  ['Exposure', 'dbt', 'A declared downstream user of models: a dashboard, an app, a Pigment import.', 'Lineage that continues into the board.'],
+  ['DAG', 'gen', 'Directed acyclic graph: the dependency graph of models, with no loops.', 'The block dependency graph. Pigment also refuses circular references.'],
+  ['Grain', 'gen', 'What one row means, such as one row per invoice line per month. The first question about any fact table.', 'The dimensionality of a metric.'],
+  ['Dimension table', 'gen', 'One row per thing (product, country) with its attributes.', 'A dimension list with properties.'],
+  ['Fact table', 'gen', 'One row per event or measurement, with keys to dimensions and numeric columns.', 'A transaction list.'],
+  ['Incremental model', 'dbt', 'Builds only new or changed rows each run instead of rebuilding the table.', 'Loading only the latest month of actuals.'],
+  ['Snapshot', 'dbt', 'Keeps history of rows that change over time (slowly changing dimensions).', 'Versioned properties, or a Pigment snapshot.'],
+  ['Virtual warehouse', 'sf', 'A compute cluster that runs queries. Sized XS to 6XL; suspends when idle.', 'The engine that calculates, but you choose its size and pay while it runs.'],
+  ['Credit', 'sf', 'Snowflake\'s unit of compute billing. XS = 1 credit an hour, billed per second, 60 seconds minimum each time it wakes.', 'A licence you pay for by the minute.'],
+  ['Auto-suspend', 'sf', 'Stops a warehouse after N idle seconds so it costs nothing.', '—'],
+  ['Role & grant', 'sf', 'Rights belong to roles; users act as a role. GRANT SELECT ON … TO ROLE ….', 'Access rights and roles.'],
+  ['Service user', 'sf', 'A non-human login for a tool. Signs in with a key pair or token, never a password.', 'An API key for an integration.'],
+  ['Programmatic access token', 'sf', 'A long string that lets a tool sign in as a user, limited to one role and an expiry date.', 'An API token for an import.'],
+  ['Target / profile', 'dbt', 'Where dbt builds: which warehouse, database and credentials. One project, many targets.', 'Which workspace an import points at.'],
+  ['dbt docs', 'dbt', 'A generated website of every model, column, test and the lineage graph.', 'Block descriptions plus the dependency view.'],
+  ['Reverse ETL', 'gen', 'Sending warehouse data back out into business apps.', 'Pushing data from the warehouse into a tool, or from Pigment back.'],
+  ['MCP', 'gen', 'Model Context Protocol: a standard adapter that gives Claude a named set of tools for one system.', 'The Pigment connector Claude uses is one.'],
+  ['Idempotent', 'gen', 'Running it twice gives the same result as once. Good builds are.', 'Re-running an import without doubling the data.']
+];
+{
+  let tag = '';
+  $('#gtag').innerHTML = `<button type="button" data-t="" class="on">All</button>` + Object.entries(TAGS).map(([k, [n]]) => `<button type="button" data-t="${k}">${n}</button>`).join('');
+  function draw() {
+    const q = $('#gq').value.trim().toLowerCase();
+    $('#gl').innerHTML = GL.filter(([t, k, d, p]) => (!tag || k === tag) && (!q || (t + ' ' + d + ' ' + p).toLowerCase().includes(q)))
+      .map(([t, k, d, p]) => `<div class="term" style="--c:var(${TAGS[k][1]})"><div class="tn"><i></i>${esc(t)}</div><div class="td">${esc(d)}</div><div class="tp"><b>In Pigment:</b> ${esc(p)}</div></div>`).join('') || '<p class="sub">No match.</p>';
+  }
+  $('#gq').addEventListener('input', draw);
+  $('#gtag').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; tag = b.dataset.t; $('#gtag').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
+  $('#gl').addEventListener('click', (e) => { const t = e.target.closest('.term'); if (t) t.classList.toggle('open'); });
+  draw();
+}
+
+/* ---------- 10 quiz ---------- */
+const QZ = [
+  ['In this stack, where does the T of ELT happen?', ['In Fivetran, while loading', 'In Snowflake, run by dbt', 'In Pigment, during import'], 1, 'dbt sends SQL to Snowflake, and Snowflake does the work. Fivetran only copies; Pigment receives clean tables.'],
+  ['A Pigment transaction list would normally load from…', ['a dim_ table', 'a fct_ table', 'a staging view'], 1, 'Fact tables hold one row per event, like a transaction list. Dimension tables feed lists.'],
+  ['Why are the staging models views rather than tables?', ['They store nothing, cost nothing to keep, and are always current', 'Pigment cannot read tables', 'Views are always faster'], 0, 'Staging is a thin clean-up layer. Heavier joins and the marts are tables so readers do not recompute them.'],
+  ['What does Snowflake charge compute by?', ['Rows stored', 'Credits for each second a warehouse runs', 'Number of users'], 1, 'Per second, one minute minimum each time it wakes. A suspended warehouse costs nothing.'],
+  ['One test ended with WARN. What happened?', ['The build failed', 'A data check found something worth a look; severity warn let the build finish', 'Snowflake ran out of credits'], 1, 'assert_launch_month_matches_first_sale flagged a sample inconsistency. Severity error would have stopped downstream models.'],
+  ['Which Snowflake role does Claude\'s connection read as?', ['ACCOUNTADMIN', 'BLUELINE_BUILDER', 'BLUELINE_READER'], 2, 'Read-only on purpose. Building uses BLUELINE_BUILDER through a separate key, and it can only touch LUMINA_DW.']
+];
+{
+  let right = 0, answered = 0;
+  $('#quiz').innerHTML = QZ.map(([q, opts, a, why], i) => `<div class="q" data-q="${i}"><p>${i + 1}. ${esc(q)}</p>${opts.map((o, k) => `<button type="button" data-k="${k}">${esc(o)}</button>`).join('')}<div class="why">${esc(why)}</div></div>`).join('');
+  const score = () => { $('#qScore').textContent = answered ? `${right} / ${QZ.length}` : ''; };
+  $('#quiz').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const q = b.closest('.q'); if (q.classList.contains('done')) return;
+    const i = +q.dataset.q, k = +b.dataset.k, ok = k === QZ[i][2];
+    q.classList.add('done'); answered++; if (ok) right++;
+    q.querySelectorAll('button').forEach((x) => { if (+x.dataset.k === QZ[i][2]) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+    score(); if (answered === QZ.length && right === QZ.length) confetti();
+  });
+  function confetti() {
+    if (RM) return;
+    const c = document.createElement('canvas'); c.className = 'confetti'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
+    const x = c.getContext('2d'), cols = ['#29B5E8', '#FF694B', '#F2C200', '#4B5BFF', '#C2407E'];
+    const ps = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 10 - 3, c: cols[Math.floor(Math.random() * 5)], r: Math.random() * 6.28, s: 4 + Math.random() * 5 }));
+    let n = 0; const f = () => { x.clearRect(0, 0, c.width, c.height); ps.forEach((p) => { p.vy += 0.3; p.x += p.vx; p.y += p.vy; p.r += 0.2; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }); if (++n < 150) requestAnimationFrame(f); else c.remove(); };
+    f();
+  }
+}
+
+/* ---------- 11 roadmap ---------- */
+const ROAD = [
+  ['done', 'b-claude', 'Connect Claude to Pigment, dbt and Snowflake', 'Four read-only connections, a connection record for each, and a health check script.'],
+  ['done', 'b-snow', 'Build Lumina in Snowflake with dbt', 'A builder role and key-pair service user; 45 checks pass, 1 warning, same rows as DuckDB.'],
+  ['next', 'b-git', 'Put the dbt project in git, with CI', 'Every change goes through a pull request, and GitHub Actions runs dbt build against a CI schema before it merges.'],
+  ['', 'b-clock', 'Schedule the build', 'A daily job (GitHub Actions or dbt Cloud) rebuilds LUMINA_DW and alerts on failures.'],
+  ['', 'b-pig', 'Pigment imports from Snowflake', 'Point Pigment\'s Snowflake integration at fct_net_revenue and the four dimension tables: the two exposures become real.'],
+  ['', 'b-blue', 'Blueline Connections section', 'Show the connection records live in Blueline: status, last checked, object counts, lineage from source to board.'],
+  ['', 'b-dbt', 'Grow up the models', 'Incremental fact table, snapshots for changing dimensions, dev and prod environments, and a Snowflake resource monitor to cap spend.']
+];
+{
+  const r = $('#road');
+  r.insertAdjacentHTML('beforeend', ROAD.map(([st, b, t, d]) => `<div class="step"><svg class="pin" viewBox="0 0 40 40" style="${st ? '' : 'filter:grayscale(1);opacity:.55'}"><use href="#${b}"/></svg><b>${t}</b>${st === 'done' ? '<span class="chip c-real">Done</span>' : st === 'next' ? '<span class="chip c-simp">Next</span>' : ''}<p>${d}</p></div>`).join(''));
+}
+
+/* ---------- 12 see it ---------- */
+const SEE = [
+  ['b-snow', 'Snowsight (Snowflake\'s web app)', 'Sign in to your trial. Data → Databases → LUMINA_DW to browse the tables; Projects → Worksheets to run SQL; Admin → Cost management for credits used.'],
+  ['b-dbt', 'dbt docs', 'In the project folder run <code>dbt docs generate</code> then <code>dbt docs serve</code>. Open the lineage graph from the bottom-right button.'],
+  ['b-duck', 'DuckDB UI', 'Run <code>connections/duckdb_ui.py</code> and open localhost:4213 to query the local twin in a notebook.']
+];
+const ASK = ['Using the snowflake connection, how many rows does fct_net_revenue have per month?', 'From the dbt connection, show me everything upstream of fct_net_revenue.', 'Which Pigment blocks would change if dim_product gained a column?', 'Explain what the warning test in the Lumina build checks, in Pigment terms.'];
+$('#see').innerHTML = SEE.map(([b, t, d]) => `<div class="s"><div class="hd">${badge(b, 32)}<b>${t}</b></div><p>${d}</p></div>`).join('') +
+  `<div class="s" style="grid-column:1/-1"><div class="hd">${badge('b-claude', 32)}<b>Ask Claude Code</b></div><p>These work in any Claude Code session on your Mac, because the connections are registered for every project.</p><ul class="ask">${ASK.map((a) => `<li>${esc(a)}<button type="button" data-copy="${esc(a)}">Copy</button></li>`).join('')}</ul></div>`;
+$('#see').addEventListener('click', async (e) => { const b = e.target.closest('[data-copy]'); if (!b) return; try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch (_) { b.textContent = 'Select it'; } setTimeout(() => { b.textContent = 'Copy'; }, 1400); });
+
+/* ---------- first-time-in-view effects ---------- */
+function onFirstSee(id) {
+  if (id === 's-build') setTimeout(() => replay.start(), RM ? 0 : 500);
+  if (id === 's-real') gauge(REAL.filter((r) => r[1] !== 'miss').length / REAL.length);
+  if (id === 's-next') { const done = ROAD.filter((r) => r[0] === 'done').length, steps = document.querySelectorAll('.step'); const last = steps[done]; if (last) $('#roadProg').style.height = (last.offsetTop + 14) + 'px'; }
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

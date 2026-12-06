@@ -42,7 +42,7 @@
   --color-negative-90: #740c19;
   --color-backdrop: rgba(2, 13, 35, 0.6);
 
-  /* Colors — illustrative palette */
+  /* Colors — illustrative set */
   --color-cobalt-soft: hsl(212, 100%, 85%);
   --color-cobalt-vivid: hsl(219, 98%, 48%);
   --color-cobalt-bold: hsl(227, 72%, 29%);
@@ -65,7 +65,7 @@
   --color-fuchsia-vivid: hsl(345, 87%, 63%);
   --color-fuchsia-bold: hsl(328, 89%, 24%);
 
-  /* Colors — categorical / random-assignment palette (lists of entities: apps, boards, scenarios...) */
+  /* Colors — categorical / random-assignment set (lists of entities: apps, boards, scenarios...) */
   --color-categorical-1-fg: #013496;
   --color-categorical-1-bg: rgba(3, 85, 243, 0.24);
   --color-categorical-2-fg: #0a5442;
@@ -113,7 +113,7 @@
   --color-categorical-23-fg: #001391;
   --color-categorical-23-bg: rgba(0, 19, 145, 0.24);
 
-  /* Colors — chart palette (ordered categorical series for data visualization) */
+  /* Colors — chart set (ordered categorical series for data visualization) */
   --color-chart-1: #0355f3;
   --color-chart-2: #4bc766;
   --color-chart-3: #ffbe5c;

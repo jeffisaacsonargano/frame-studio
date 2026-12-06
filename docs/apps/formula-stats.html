@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formula stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: a model auditor's ledger in Pigment's own design language: calm, exact, every number traceable to a formula.
+   IDEA: the census of a Pigment model: who uses which modifier, which dimension, which block, and what it costs.
+   PICTURE: the transform map: dimensions down the side, what formulas do to them across the top.
+   COLOUR and TYPE: Pigment tokens (grey scale, primary blue, chart colours), platform sans and mono, weights 400/500/600.
+   LAYOUT: a resizable, collapsible filter pane on the left drives every tab; detail fills the main screen. */
+:root{color-scheme:light;
+  --color-white:#ffffff;--color-grey-10:#f7f7f8;--color-grey-20:#e8eaed;--color-grey-30:#949fb2;--color-grey-50:#5a657a;--color-grey-90:#020d23;
+  --color-neutral-alpha:rgba(2,13,35,.08);--color-background-alpha:rgba(2,13,35,.04);
+  --color-primary-10:#f0f5ff;--color-primary-20:#95b9ff;--color-primary-50:#0355f3;--color-primary-90:#0038a4;--color-primary-light-transparent:rgba(3,85,243,.05);
+  --color-cautious-10:#fff8e5;--color-cautious-90:#7a5d11;--color-negative-10:#fff0f2;--color-negative-50:#d02b41;--color-negative-90:#740c19;
+  --color-chart-1:#0355f3;--color-chart-2:#4bc766;--color-chart-3:#ffbe5c;--color-chart-4:#f95a77;--color-chart-5:#6b1cb0;--color-chart-6:#1b2970;
+  --color-emerald-bold:hsl(147,56%,26%);--color-sienna-bold:hsl(19,83%,28%);--color-fuchsia-bold:hsl(328,89%,24%);
+  --text-primary:var(--color-grey-90);--text-secondary:var(--color-grey-50);--text-disabled:var(--color-grey-30);--text-highlight:var(--color-primary-50);
+  --border:var(--color-neutral-alpha);
+  --font-sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:"Roboto Mono",ui-monospace,Menlo,monospace;
+  --radius-xxs:2px;--radius-xs:4px;--radius-circular:5000px;
+  --shadow-card:0 1px 1px 0 rgba(2,13,35,.04),0 0 0 1px rgba(2,13,35,.06),0 2px 5px 0 rgba(2,13,35,.05);
+  --motion-snappy:150ms ease-in;--motion-soft:200ms ease-in-out;--focus-ring:0 0 0 3px var(--color-primary-20);
+  --fx-block:#0038a4;--fx-fn:#7a2ff0;--fx-fn-bg:rgba(122,47,240,.08);--fx-mod:#0355f3;--fx-mod-bg:rgba(3,85,243,.08);--fx-punct:#740c19;--fx-op:#d02b41;--fx-lit:#ff344f;--fx-dim-bg:rgba(0,56,164,.06);
+  --blk-metric:#8207e6;--blk-list:#0b8466;--blk-table:#d0106a;--blk-dim:#0068c9;
+  --land:var(--color-chart-6);--reshape:var(--color-chart-1);--spread:var(--color-chart-2);--narrow:var(--color-chart-5);--time:var(--color-chart-3);--base:var(--color-grey-20)}
+/* Dark: the same tokens at night, for FrameCraft's dark theme. Pigment itself ships light only. */
+:root[data-theme="dark"]{color-scheme:dark;
+  --color-white:#16181d;--color-grey-10:#1c1f25;--color-grey-20:#2c3038;--color-grey-30:#6c7486;--color-grey-50:#a4acbc;--color-grey-90:#eef1f6;
+  --color-neutral-alpha:rgba(255,255,255,.1);--color-background-alpha:rgba(255,255,255,.05);
+  --color-primary-10:rgba(91,140,255,.16);--color-primary-20:#3b5ea8;--color-primary-50:#6b98ff;--color-primary-light-transparent:rgba(91,140,255,.1);
+  --color-cautious-10:rgba(243,185,33,.14);--color-cautious-90:#f3cf73;--color-negative-10:rgba(208,43,65,.18);--color-negative-90:#ff9aa8;
+  --color-chart-6:#8b9be6;--color-chart-5:#b07ae0;--color-emerald-bold:#6fd39a;--color-sienna-bold:#f0a36b;--color-fuchsia-bold:#f37ab4;
+  --fx-block:#8fb2ff;--fx-fn:#b98cff;--fx-fn-bg:rgba(185,140,255,.14);--fx-mod:#6ea0ff;--fx-mod-bg:rgba(110,160,255,.14);--fx-punct:#e8909b;--fx-op:#ff7d8f;--fx-lit:#ff8a9a;--fx-dim-bg:rgba(143,178,255,.1);--blk-metric:#c48cff;--blk-list:#4fd1ad;--blk-table:#ff78b6;--blk-dim:#72b9ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --color-white:#16181d;--color-grey-10:#1c1f25;--color-grey-20:#2c3038;--color-grey-30:#6c7486;--color-grey-50:#a4acbc;--color-grey-90:#eef1f6;
+  --color-neutral-alpha:rgba(255,255,255,.1);--color-background-alpha:rgba(255,255,255,.05);
+  --color-primary-10:rgba(91,140,255,.16);--color-primary-20:#3b5ea8;--color-primary-50:#6b98ff;--color-primary-light-transparent:rgba(91,140,255,.1);
+  --color-cautious-10:rgba(243,185,33,.14);--color-cautious-90:#f3cf73;--color-negative-10:rgba(208,43,65,.18);--color-negative-90:#ff9aa8;
+  --color-chart-6:#8b9be6;--color-chart-5:#b07ae0;--color-emerald-bold:#6fd39a;--color-sienna-bold:#f0a36b;--color-fuchsia-bold:#f37ab4;
+  --fx-block:#8fb2ff;--fx-fn:#b98cff;--fx-fn-bg:rgba(185,140,255,.14);--fx-mod:#6ea0ff;--fx-mod-bg:rgba(110,160,255,.14);--fx-punct:#e8909b;--fx-op:#ff7d8f;--fx-lit:#ff8a9a;--fx-dim-bg:rgba(143,178,255,.1);--blk-metric:#c48cff;--blk-list:#4fd1ad;--blk-table:#ff78b6;--blk-dim:#72b9ff}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--color-white);color:var(--text-primary);font:400 14px/20px var(--font-sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+code{font-family:var(--font-mono);font-size:12px}
+:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-xs)}
+[hidden]{display:none!important}
+
+/* shell: filter pane + main */
+.shell{display:flex;min-height:100vh}
+.pane{--pw:272px;position:sticky;top:0;align-self:flex-start;height:100vh;width:var(--pw);flex:none;background:var(--color-grey-10);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:6}
+.pane.closed{width:48px}
+.grip{position:absolute;top:0;right:-4px;width:8px;height:100%;cursor:col-resize;z-index:3;touch-action:none}
+.grip::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:2px;background:transparent;transition:background var(--motion-snappy)}
+.grip:hover::after,.grip.drag::after,.grip:focus-visible::after{background:var(--color-primary-50)}
+.grip:focus-visible{box-shadow:none}
+.phead{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 4px;border-bottom:1px solid var(--border);min-height:48px}
+.pt{font-size:16px;font-weight:600;line-height:24px}
+.pane.closed .phead{flex-direction:column;padding:12px 8px;border-bottom:0}
+.pane.closed .pt,.pane.closed .pbody,.pane.closed .pclr,.pane.closed .grip{display:none}
+.ibtn{width:32px;height:32px;flex:none;border:0;border-radius:var(--radius-xs);background:transparent;color:var(--text-secondary);display:grid;place-items:center;transition:background var(--motion-snappy),color var(--motion-snappy)}
+.ibtn:hover{background:var(--color-background-alpha);color:var(--text-primary)}
+.ibtn svg{width:16px;height:16px}
+.badge{display:inline-block;min-width:20px;height:16px;padding:0 4px;border-radius:var(--radius-xs);background:var(--color-primary-50);color:#fff;font-size:12px;font-weight:500;line-height:16px;text-align:center}
+.pclr{margin-left:auto;border:0;background:none;color:var(--text-highlight);font-size:12px;font-weight:500;line-height:16px;padding:8px;border-radius:var(--radius-xs)}
+.pclr:hover{background:var(--color-primary-10)}
+.pbody{flex:1;overflow:auto;padding:12px 8px 24px 12px;display:flex;flex-direction:column;gap:8px}
+.pcount{margin:0;font-size:12px;line-height:16px;color:var(--text-secondary)}
+.tin{display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 10px;border:1px solid var(--color-grey-20);border-radius:8px;background:var(--color-white);color:var(--text-disabled);box-shadow:0 1px 2px rgba(2,13,35,.06);transition:border-color var(--motion-snappy),box-shadow var(--motion-snappy),color var(--motion-snappy)}
+.tin:hover{border-color:var(--color-grey-30)}
+.tin:focus-within{border-color:var(--color-primary-50);box-shadow:var(--focus-ring);color:var(--color-primary-50)}
+.tin>svg{width:16px;height:16px;flex:none}
+.tin input{border:0;outline:0;background:none;flex:1;min-width:0;font-size:13px;font-weight:400;color:var(--text-primary);height:100%;padding:0}
+.tin input::placeholder{color:var(--text-disabled)}
+.tin input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.tin kbd{flex:none;font:500 11px/16px var(--font-mono);color:var(--text-secondary);background:var(--color-grey-10);border:1px solid var(--color-grey-20);border-radius:4px;padding:0 5px}
+.tin:focus-within kbd,.tin.has kbd{display:none}
+.tin .qx{display:none;flex:none;width:24px;height:24px;border:0;border-radius:var(--radius-circular);background:var(--color-grey-20);color:var(--text-secondary);place-items:center;padding:0}
+.tin .qx svg{width:10px;height:10px}
+.tin .qx:hover{background:var(--color-grey-30);color:#fff}
+.tin.has .qx{display:grid}
+#facets{display:flex;flex-direction:column;gap:8px}
+.fg{display:flex;flex-direction:column;gap:0}
+.fg+.fg{border-top:1px solid var(--border);padding-top:4px}
+.fgh{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 4px 4px 0;width:100%;font-size:11px;line-height:16px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary);text-align:left;min-height:24px}
+.fgh svg{width:12px;height:12px;margin-left:auto;transition:transform var(--motion-snappy)}
+.fgh[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.fgo{display:flex;flex-direction:column}
+.fgo.long{max-height:320px;overflow:auto}
+.fga{margin-left:auto;border:0;background:none;color:var(--text-highlight);font-size:11px;line-height:16px;letter-spacing:0;text-transform:none;padding:0 4px;border-radius:var(--radius-xxs)}
+.fga:hover{background:var(--color-primary-10)}
+.ow{display:flex;align-items:center}
+.ow .opt{flex:1}
+.sx{width:24px;height:24px;flex:none;border:0;background:none;border-radius:var(--radius-xs);color:var(--text-secondary);display:grid;place-items:center;transition:background var(--motion-snappy)}
+.sx:hover{background:var(--color-background-alpha);color:var(--text-primary)}
+.sx svg{width:12px;height:12px;transition:transform var(--motion-snappy)}
+.sx[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.subs{display:flex;flex-direction:column;margin:0 0 4px 36px;padding-left:8px;border-left:1px solid var(--color-grey-20)}
+.subh{font-size:10px;line-height:16px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-disabled);padding:4px 4px 0}
+.subs .opt{min-height:20px;gap:6px}
+.subs .opt input{width:14px;height:14px}
+.subs .opt .ol.m{font-size:11px;font-weight:400}
+.subs .opt .on{font-size:11px}
+.opt .ol.m.b{font-weight:600}
+.opt.z .ol,.opt.z .ic,.opt.z .dot{opacity:.45}
+.fgas{display:flex;gap:0;margin-left:auto;flex:none}
+.fgas .fga{margin:0}
+.fga:disabled{color:var(--text-disabled);background:none;cursor:default}
+.fg .ow .fgh{flex:1;width:auto}
+.more{align-self:flex-start;border:0;background:none;color:var(--text-highlight);font-size:12px;line-height:16px;padding:4px;border-radius:var(--radius-xs)}
+.more:hover{background:var(--color-primary-10)}
+.opt{display:flex;align-items:center;gap:8px;min-height:24px;padding:2px 4px;border-radius:var(--radius-xs);cursor:pointer;font-size:13px;line-height:16px;transition:background var(--motion-snappy)}
+.opt:hover{background:var(--color-background-alpha)}
+.opt input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;flex:none;border:1px solid var(--color-grey-50);border-radius:var(--radius-xxs);background:var(--color-white);display:grid;place-items:center;cursor:pointer}
+.opt input[type=radio]{border-radius:var(--radius-circular)}
+.opt input:checked{background:var(--color-primary-50);border-color:var(--color-primary-50)}
+.opt input[type=checkbox]:checked::after{content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.opt input[type=radio]:checked::after{content:"";width:8px;height:8px;border-radius:var(--radius-circular);background:#fff}
+.opt input:indeterminate{background:var(--color-primary-50);border-color:var(--color-primary-50)}
+.opt input:indeterminate::after{content:"";width:8px;height:2px;background:#fff}
+.opt .ic{display:grid;place-items:center;flex:none}.opt .ic svg,.ic svg{width:16px;height:16px;display:block}
+.opt .ol{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt .ol2{flex:1;min-width:0;display:flex;flex-direction:column}.opt .ol2 .ol{flex:none}
+.opt .osub{font-size:11px;line-height:14px;color:var(--color-grey-50);white-space:normal}
+.opt.z .osub{opacity:.45}
+.opt .ol.m{font-family:var(--font-mono);font-size:12px}
+.opt .ol.fn{color:var(--fx-fn)}.opt .ol.mod{color:var(--fx-mod)}.opt .ol.blk{color:var(--blk-dim)}
+.ow .fgh{flex:1;width:auto}
+.tgl{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary);cursor:pointer}
+.tgl input{appearance:none;-webkit-appearance:none;width:28px;height:16px;margin:0;border-radius:var(--radius-circular);background:var(--color-grey-30);position:relative;flex:none;cursor:pointer;transition:background var(--motion-snappy)}
+.tgl input::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:var(--radius-circular);background:#fff;transition:transform var(--motion-snappy)}
+.tgl input:checked{background:var(--color-primary-50)}.tgl input:checked::after{transform:translateX(12px)}
+.disp .dh{width:100%;font-size:11px;line-height:16px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary)}
+.disp .ds{width:100%;font-size:12px;line-height:16px;font-weight:500;color:var(--text-primary);margin-top:4px}
+.opt .on{font-size:12px;line-height:16px;color:var(--text-disabled);font-variant-numeric:tabular-nums}
+.opt .dot{width:8px;height:8px;border-radius:var(--radius-circular);flex:none}
+
+.body{flex:1;min-width:0}
+.top{position:sticky;top:0;z-index:5;background:var(--color-white);padding:16px 32px 0;border-bottom:1px solid var(--border)}
+.row1{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.row1 h1{margin:0;font-size:24px;line-height:32px;font-weight:500}
+.in-canvas .row1 h1{display:none}
+.samp{display:inline-flex;align-items:center;height:20px;padding:2px 8px;border-radius:var(--radius-circular);background:var(--color-cautious-10);color:var(--color-cautious-90);font-size:12px;line-height:12px;white-space:nowrap}
+.tabs{display:flex;gap:24px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.tabs button{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:8px 0;font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary);border-bottom:2px solid transparent;white-space:nowrap;border-radius:0;transition:color var(--motion-snappy)}
+.tabs button:hover{color:var(--text-highlight)}
+.tabs button[aria-selected="true"]{color:var(--text-highlight);border-bottom-color:var(--color-primary-50)}
+.tabs .ti{display:grid;place-items:center;width:16px;height:16px;flex:none}
+.tabs .ti svg{width:16px;height:16px;display:block}
+.tabs .ti.fx{font:italic 600 13px/16px var(--font-mono);color:var(--fx-fn)}
+.active{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 32px 0;font-size:12px;line-height:16px;color:var(--text-secondary)}
+.achip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 8px;border-radius:var(--radius-circular);background:var(--color-primary-10);color:var(--color-primary-50);border:0;font-size:12px;line-height:12px}
+.achip i{font-style:normal;width:16px;height:16px;display:grid;place-items:center;border-radius:var(--radius-circular)}
+.achip:hover i{background:var(--color-primary-50);color:#fff}
+.alink{border:0;background:none;color:var(--text-highlight);font-size:12px;font-weight:500;padding:4px;border-radius:var(--radius-xs)}
+
+main{padding:16px 32px 48px;max-width:1360px}
+.find{font-size:22px;line-height:32px;font-weight:500;margin:0 0 4px;text-wrap:balance;max-width:64ch}
+.lede{color:var(--text-secondary);margin:0 0 24px;max-width:80ch}
+h2{font-size:16px;line-height:24px;margin:0;font-weight:600}
+.sub{color:var(--text-secondary);font-size:12px;line-height:16px;margin:0}
+.grid{display:grid;gap:24px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sec{margin-top:32px}
+.sec>h2+.sub{margin-bottom:12px}
+.sec>h2:only-of-type+.flist,.sec>h2+.flist,.sec>h2+.tips{margin-top:12px}
+/* Section header sits outside and 12px above its bordered surface. */
+.card{display:flex;flex-direction:column;gap:12px}
+.sh{display:flex;flex-direction:column}
+.surf{background:var(--color-white);border:1px solid var(--border);border-radius:var(--radius-xs);padding:24px}
+.surf.flush{padding:0}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:0 0 32px}
+.kpi{background:var(--color-white);border:1px solid var(--border);border-radius:var(--radius-xs);padding:16px}
+.kpi b{display:block;font-size:28px;line-height:36px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi span{font-size:12px;line-height:16px;color:var(--text-secondary)}
+.banner{display:flex;gap:8px;align-items:flex-start;background:var(--color-cautious-10);color:var(--color-cautious-90);border-radius:var(--radius-xs);padding:12px 16px;font-size:12px;line-height:16px;margin-bottom:24px}
+.banner b{font-weight:500;white-space:nowrap}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:minmax(96px,38%) minmax(0,1fr) auto;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:4px 8px;border-radius:var(--radius-xs);min-height:32px;width:100%;transition:background var(--motion-snappy)}
+button.bar:hover{background:var(--color-background-alpha)}
+.bar.on{background:var(--color-primary-light-transparent)}
+.bl{font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl.m{font-family:var(--font-mono);font-size:12px}
+.bt{height:8px;background:var(--color-background-alpha);border-radius:var(--radius-xxs);overflow:hidden;display:flex}
+.bt i{display:block;height:100%;background:var(--color-primary-50);transform-origin:left;animation:grow 200ms ease-in-out both;animation-delay:calc(var(--i,0) * 40ms)}
+.bv{font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--text-primary)}
+.bv small{color:var(--text-disabled);margin-left:8px;font-size:12px}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* heat map */
+.heat{border-collapse:separate;border-spacing:4px;font-size:12px;width:100%}
+.heat th{font-weight:400;color:var(--text-secondary);font-size:11px;line-height:16px;padding:0 4px;white-space:nowrap}
+.heat thead th{vertical-align:bottom;text-align:center;text-transform:uppercase;letter-spacing:.6px}
+.heat thead th span{display:inline-flex;align-items:center;gap:4px}
+.heat thead th span::before{content:"";width:8px;height:8px;border-radius:var(--radius-circular);background:var(--fam,var(--base))}
+.heat tbody th{text-align:right;color:var(--text-primary);font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.heat tbody th .hic{gap:6px;justify-content:flex-end;max-width:100%}.heat tbody th .hic svg{width:14px;height:14px;flex:none}
+.heat thead th .hx{display:block;margin-top:2px;max-width:112px;white-space:normal;text-transform:none;letter-spacing:0;font-size:10px;line-height:13px;color:var(--color-grey-50);font-family:var(--font-mono)}
+.heat th.fxk{color:var(--fx-mod);font-family:var(--font-mono)}.bl.fxk{color:var(--fx-mod)}.bl.fxf{color:var(--fx-fn)}
+.stk .bl.hic{display:flex;gap:6px;min-width:0}.stk .bl.hic svg{width:14px;height:14px;flex:none}.stk .bl .stn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi .hic svg{width:14px;height:14px}
+.heat td{padding:0}
+.heat td button,.heat td>span{display:flex;align-items:center;justify-content:center;width:100%;min-width:36px;height:32px;border:0;border-radius:var(--radius-xs);font-variant-numeric:tabular-nums;font-weight:500;font-size:12px;background:color-mix(in srgb,var(--fam,var(--color-primary-50)) calc(var(--v) * 1%),var(--color-grey-10));color:var(--text-primary);transition:box-shadow var(--motion-snappy)}
+.heat td .hi{color:#fff}
+.heat td button:hover{box-shadow:inset 0 0 0 2px var(--text-primary)}
+.heat td .z{color:transparent;background:var(--color-background-alpha)}
+.heat .tot{color:var(--text-disabled);text-align:left;padding-left:8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;line-height:16px;color:var(--text-secondary);margin-top:16px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:var(--radius-circular);margin-right:4px}
+
+/* stages */
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.stage{padding:16px;background:var(--color-white);border:1px solid var(--border);border-radius:var(--radius-xs);position:relative;display:flex;flex-direction:column;gap:4px}
+.stage .n{font-size:28px;line-height:36px;font-weight:500}
+.stage .t{font-weight:500;display:flex;align-items:center;gap:8px}
+.stage .t::before{content:"";width:8px;height:8px;border-radius:var(--radius-circular);background:var(--fam)}
+.stage .d{font-size:12px;line-height:16px;color:var(--text-secondary);margin-bottom:8px}
+.stage+.stage::before{content:"";position:absolute;left:-12px;top:50%;width:8px;height:8px;border-top:1.5px solid var(--text-disabled);border-right:1.5px solid var(--text-disabled);transform:translate(-2px,-50%) rotate(45deg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:2px 8px;border-radius:var(--radius-circular);background:var(--color-background-alpha);color:var(--text-secondary);font-size:12px;line-height:12px;white-space:nowrap;border:0;flex:none}
+button.chip{transition:background var(--motion-snappy),color var(--motion-snappy)}
+button.chip:hover{background:var(--color-primary-10);color:var(--color-primary-50)}
+.chip.m{font-family:var(--font-mono)}
+.chip .dot{width:8px;height:8px;border-radius:var(--radius-circular);flex:none}
+.chip.add{background:var(--color-primary-10);color:var(--color-primary-50)}
+.chip.warn{background:var(--color-negative-10);color:var(--color-negative-90)}
+
+.ins{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ins li{background:var(--color-white);border:1px solid var(--border);border-radius:var(--radius-xs);padding:16px;color:var(--text-secondary)}
+.ins li b{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-weight:500;color:var(--text-primary)}
+.ins li b::before{content:"";width:8px;height:8px;border-radius:var(--radius-circular);background:var(--fam,var(--color-primary-50));flex:none}
+
+/* tables (Pigment TR1) */
+.scroll{overflow-x:auto}
+.tbl{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+.tbl th{position:sticky;top:0;z-index:1;background:var(--color-white);text-align:left;border-bottom:1px solid var(--color-grey-20);padding:0;font-weight:400;color:var(--text-secondary);white-space:nowrap;font-size:11px;line-height:16px;text-transform:uppercase;letter-spacing:.6px}
+.tbl th button{border:0;background:none;padding:12px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;width:100%;text-align:inherit;min-height:40px;border-radius:0}
+.tbl th:first-child button,.tbl th.p:first-child{padding-left:16px}.tbl th:last-child button,.tbl th.p:last-child{padding-right:16px}
+.tbl th.p{padding:12px}
+.tbl th button:hover{color:var(--text-highlight)}
+.tbl th[aria-sort="ascending"] button::after{content:" ↑"}.tbl th[aria-sort="descending"] button::after{content:" ↓"}
+.tbl th[aria-sort$="ending"]{color:var(--text-primary)}
+.tbl td{border-bottom:1px solid var(--border);padding:12px;vertical-align:top}
+.tbl td:first-child{padding-left:16px}.tbl td:last-child{padding-right:16px}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th.n button{text-align:right}
+.tbl tbody tr{transition:background var(--motion-snappy)}
+.tbl tbody tr[data-row]{cursor:pointer}
+.tbl tbody tr[data-row]:hover{background:var(--color-background-alpha)}
+.tbl tr.on{background:var(--color-primary-light-transparent)!important}
+.tbl .nm{font-weight:500}
+.tbl .dz{color:var(--text-disabled)}
+.spark{display:inline-block;height:8px;border-radius:var(--radius-xxs);background:var(--color-primary-50);vertical-align:middle;margin-right:8px;opacity:.8}
+.type{font-size:12px;line-height:16px;color:var(--text-secondary);text-transform:capitalize}
+
+/* formulas */
+pre.fx{margin:8px 0 0;padding:8px 12px;background:var(--color-grey-10);border:1px solid var(--border);border-radius:var(--radius-xs);font:400 12px/16px var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-primary)}
+/* Token colours read from Pigment's formula editor: blocks and dimensions dark blue, modifiers blue, functions purple,
+   separators dark red, operators red, literals bright red, comments plain. */
+.fx .r,.fxi .r{color:var(--fx-block)}.fx .k,.fxi .k{color:var(--fx-mod)}.fx .fn,.fxi .fn{color:var(--fx-fn)}.fx .p,.fxi .p{color:var(--fx-punct)}.fx .o,.fxi .o{color:var(--fx-op)}.fx .s,.fxi .s{color:var(--fx-lit)}.fx .c,.fxi .c{color:var(--text-primary)}
+.fxed{display:grid;grid-template-columns:24px minmax(0,1fr);background:var(--color-grey-10);border:1px solid var(--border);border-radius:var(--radius-xs);margin-top:8px;overflow:hidden}
+.fxed .fi{font:italic 400 14px/20px serif;color:var(--text-secondary);text-align:center;padding-top:4px}
+.fxed .fxb{background:var(--color-white);padding:8px 0;overflow-x:auto}
+.fxed .ln{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;font:400 12px/16px var(--font-mono);color:var(--text-primary)}
+.fxed .no{font:400 12px/16px var(--font-sans);color:var(--color-grey-30);text-align:right;user-select:none}
+.fxed .code{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:12px}
+.fxed mark{background:var(--color-cautious-10);box-shadow:inset 0 -2px 0 var(--color-chart-3);color:inherit;border-radius:var(--radius-xxs)}
+.fxi{font:400 12px/16px var(--font-mono);color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.fxi.open{white-space:pre-wrap;overflow-wrap:anywhere}
+button.fxi{border:0;background:none;padding:0;text-align:left;width:100%;cursor:pointer}
+.mk.mf{background:var(--fx-fn-bg);color:var(--fx-fn)}
+.mk{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--radius-circular);background:var(--fx-mod-bg);color:var(--fx-mod);font:400 12px/12px var(--font-mono);white-space:nowrap;flex:none}
+/* Blocks are coloured by type, as their Pigment icons are: metrics purple, transaction lists green, tables red, dimensions blue. */
+.t-metric.t-metric{color:var(--blk-metric)}.t-list.t-list{color:var(--blk-list)}.t-table.t-table{color:var(--blk-table)}.t-dimension.t-dimension{color:var(--blk-dim)}
+.bk{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 4px;border-radius:var(--radius-circular);background:color-mix(in srgb,currentColor 9%,transparent);font-size:12px;line-height:12px;white-space:nowrap;border:0;flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.bk svg{width:12px;height:12px;flex:none}
+button.bk{transition:box-shadow var(--motion-snappy)}button.bk:hover{box-shadow:inset 0 0 0 1px currentColor}
+.hic{display:inline-flex;align-items:center;gap:8px}.hic svg{width:16px;height:16px}
+.wl button{display:inline-flex;align-items:center;gap:4px}.wl button svg{width:12px;height:12px;flex:none}
+.dimtxt{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}.dimtxt svg{width:16px;height:16px;flex:none}
+.dk{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 4px;border-radius:var(--radius-circular);background:color-mix(in srgb,var(--blk-dim) 9%,transparent);color:var(--blk-dim);font-size:12px;line-height:12px;white-space:nowrap;border:0;flex:none}
+.dk svg{width:12px;height:12px}
+button.dk:hover{box-shadow:inset 0 0 0 1px var(--fx-block)}
+/* compact formula rows: one line each, click to open the formula */
+.ftool{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.ftool .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-xs);overflow:hidden}
+.seg button{border:0;background:var(--color-white);height:32px;padding:0 12px;font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary)}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--color-primary-10);color:var(--color-primary-50)}
+.gbtn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-xs);background:var(--color-white);font-size:12px;line-height:16px;font-weight:500;color:var(--text-primary);transition:background var(--motion-snappy)}
+.gbtn:hover{background:var(--color-background-alpha)}
+.gbtn svg{width:16px;height:16px}
+.gbtn.on{background:var(--color-primary-10);color:var(--color-primary-50);border-color:transparent}
+.frs{background:var(--color-white);border:1px solid var(--border);border-radius:var(--radius-xs)}
+.frs .fhd,.frh{display:grid;grid-template-columns:minmax(160px,28%) minmax(0,1fr) minmax(96px,20%) 64px 16px;gap:24px;align-items:center;padding:0 16px}
+.frs .fhd{position:sticky;top:var(--stick,96px);z-index:2;background:var(--color-white);border-bottom:1px solid var(--color-grey-20);border-radius:var(--radius-xs) var(--radius-xs) 0 0}
+.fhd button,.fhd span{border:0;background:none;padding:12px 0;font-size:11px;line-height:16px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary);text-align:left;border-radius:0}
+.fhd button:hover{color:var(--text-highlight)}
+.fhd .n{text-align:right}
+.fhd [aria-sort="ascending"]::after{content:" ↑"}.fhd [aria-sort="descending"]::after{content:" ↓"}
+.fr{border-bottom:1px solid var(--border)}
+.fr:last-child{border-bottom:0}
+.frh{width:100%;border:0;background:none;text-align:left;min-height:32px;padding-top:4px;padding-bottom:4px;transition:background var(--motion-snappy);color:inherit;border-radius:0}
+.frs.cozy .frh{min-height:48px}
+.frh:hover{background:var(--color-background-alpha)}
+.fr.open>.frh{background:var(--color-primary-light-transparent)}
+.frn{display:flex;align-items:center;gap:8px;min-width:0}
+.frn .t{display:flex;flex-direction:column;min-width:0}
+.frn b{font-weight:500;font-size:14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frn small{font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frs:not(.cozy) .frn small{display:none}
+.frm{display:flex;gap:4px;overflow:hidden;min-width:0}
+.frms{font-size:12px;line-height:16px;color:var(--text-secondary);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.frc svg{width:16px;height:16px;color:var(--text-secondary);transition:transform var(--motion-snappy);transform:rotate(-90deg)}
+.fr.open .frc svg{transform:none}
+.frb{padding:0 16px 16px 40px}
+.frb .chips{margin-top:8px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin-top:12px;font-size:12px;line-height:20px}
+.kv dt{color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.kv dd{margin:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+/* All Blocks: mirrors Pigment's own page */
+.abh{display:flex;align-items:center;gap:16px;margin:0 0 8px}
+.abh h2{font-size:24px;line-height:32px;font-weight:500;flex:1}
+.abh .tin{width:240px}
+.abt{display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--border);margin-bottom:12px;flex-wrap:wrap}
+.abt .ty{display:flex;gap:24px;flex:1;overflow-x:auto;scrollbar-width:none}
+.abt .ty button{border:0;background:none;padding:8px 0;font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary);border-bottom:2px solid transparent;white-space:nowrap;border-radius:0}
+.abt .ty button span{color:var(--color-grey-30);font-weight:500;margin-left:4px}
+.abt .ty button[aria-selected="true"]{color:var(--text-highlight);border-bottom-color:var(--color-primary-50)}
+.abt .acts{display:flex;gap:4px;padding-bottom:4px}
+.abt .acts .gbtn{border-color:transparent;background:none;color:var(--text-secondary)}
+.abt .acts .gbtn:hover{background:var(--color-background-alpha);color:var(--text-primary)}
+.abt .acts .gbtn.on{background:var(--color-primary-10);color:var(--color-primary-50)}
+.abf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--color-grey-10);padding:12px;margin-bottom:0}
+.fsel{display:inline-flex;align-items:center;height:28px;border:1px solid var(--color-grey-20);border-radius:var(--radius-xs);background:var(--color-white);padding:0 4px 0 8px;font-size:12px;line-height:16px;color:var(--text-secondary);gap:4px;position:relative}
+.fsel:focus-within{border-color:var(--color-primary-50)}
+.fsel select{appearance:none;-webkit-appearance:none;border:0;background:none;font:inherit;font-weight:500;color:var(--color-primary-50);padding:0 20px 0 0;height:100%;cursor:pointer;max-width:200px;outline:0}
+.fsel svg{width:12px;height:12px;position:absolute;right:8px;pointer-events:none}
+.abf .alink{margin-left:auto}
+.disp{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-xs);margin-bottom:12px;font-size:13px}
+.disp .opt{min-height:24px}
+.abs .tbl td{vertical-align:middle;padding-top:8px;padding-bottom:8px}
+.abs .tbl th button{min-height:24px;padding:4px 12px}
+.abs .tbl tbody tr:hover{background:var(--color-grey-10)}
+.abs .ro{opacity:0;color:var(--text-highlight);font-size:12px;font-weight:500;transition:opacity var(--motion-snappy)}
+.abs tr:hover .ro,.abs tr:focus-visible .ro{opacity:1}
+.abs .abwrap{border-top:0}
+.abs.cozy .tbl td{padding-top:12px;padding-bottom:12px}
+.abn{display:flex;align-items:center;gap:12px;min-width:200px}
+.abn .t{display:flex;flex-direction:column;min-width:0}
+.abn b{font-weight:500;font-size:14px;line-height:20px}
+.abn small{font-size:12px;line-height:16px;color:var(--text-secondary);max-width:42ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abs .fold{font-size:13px;color:var(--text-secondary);white-space:nowrap}
+.abs .fxi{max-width:420px}
+.fx mark{background:var(--color-cautious-10);box-shadow:inset 0 -2px 0 var(--color-chart-3);color:inherit;border-radius:var(--radius-xxs)}
+.flist{display:grid;gap:12px}
+.fcard{background:var(--color-white);border:1px solid var(--border);border-radius:var(--radius-xs);padding:12px 16px}
+.fhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.fhead b{font-size:14px;font-weight:500}
+.fhead .meta{font-size:12px;line-height:16px;color:var(--text-secondary)}
+.fhead .ms{margin-left:auto;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;color:var(--text-secondary);white-space:nowrap}
+
+/* where used */
+.where{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:24px}
+.where h3{font-size:11px;line-height:16px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary);font-weight:400;margin:0 0 4px}
+.where .big{font-size:28px;line-height:36px;font-weight:500;margin-bottom:8px}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.wl li{display:flex;gap:8px;align-items:baseline}
+.wl button{border:0;background:none;padding:0;text-align:left;color:var(--text-highlight);border-radius:var(--radius-xxs)}
+.wl button:hover{text-decoration:underline}
+.wl small{color:var(--text-disabled);font-size:12px}
+.combo{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.combo .tin{flex:1 1 320px;max-width:440px}
+
+/* stacked perf bars */
+.stk{display:grid;grid-template-columns:minmax(128px,32%) minmax(0,1fr) 64px;gap:12px;align-items:center;padding:4px 0;font-size:14px}
+.stk .bt{height:16px;background:transparent;border-radius:var(--radius-xxs);transform-origin:left;animation:grow 200ms ease-in-out both;animation-delay:calc(var(--i,0) * 40ms)}
+.stk .bt i{border-right:1px solid var(--color-white);animation:none}
+.stk .bl{border:0;background:none;text-align:left;padding:0;color:var(--text-highlight)}
+.stk .bl.t-metric{color:var(--blk-metric)}.stk .bl.t-list{color:var(--blk-list)}.stk .bl.t-dimension{color:var(--blk-dim)}
+.tips{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.tips li{font-size:14px;padding:12px 16px;border-radius:var(--radius-xs);background:var(--color-white);border:1px solid var(--border);color:var(--text-secondary)}
+.tips li b{font-weight:500;color:var(--text-primary)}
+
+.lcard{margin-bottom:32px}
+.lhead{display:flex;flex-direction:column}
+.empty{color:var(--text-secondary);padding:48px;text-align:center;background:var(--color-background-alpha);border-radius:var(--radius-xs)}
+.note{font-size:12px;line-height:16px;color:var(--text-disabled);margin-top:12px}
+
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}.stage+.stage::before{display:none}.where{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.g2,.ins{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.shell{flex-direction:column}.pane{position:relative;height:auto;width:auto!important;border-right:0;border-bottom:1px solid var(--border)}
+  .pane.closed .phead{flex-direction:row}.pane.closed .pt{display:inline}.grip{display:none}.pbody{max-height:60vh}
+  .top,.active,main{padding-left:16px;padding-right:16px}.where,.stages{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.bt i,.stk .bt{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="pane" id="pane" aria-label="Filters">
+  <div class="grip" id="grip" role="separator" aria-orientation="vertical" aria-label="Resize the filter pane" aria-valuemin="200" aria-valuemax="480" tabindex="0" title="Drag to resize. Double-click to reset."></div>
+  <div class="phead">
+    <button type="button" class="ibtn" id="ptog" aria-controls="pbody" aria-expanded="true" title="Collapse the filter pane"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11l-4.25 5v4l-2.5 1v-5z"/></svg></button>
+    <span class="pt">Filters</span><span class="badge" id="pbadge" hidden></span>
+    <button type="button" class="pclr" id="pclr" data-act="clearall" hidden>Clear all</button>
+  </div>
+  <div class="pbody" id="pbody">
+    <label class="tin"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search formulas" aria-label="Search formulas by name or text" autocomplete="off"><kbd title="Press / to search">/</kbd><button type="button" class="qx" id="qx" aria-label="Clear the search"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></label>
+    <p class="pcount" id="pcount"></p>
+    <div id="facets"></div>
+  </div>
+</aside>
+<div class="body">
+<header class="top">
+  <div class="row1">
+    <h1>Formula stats</h1>
+    <span class="samp" title="Workforce plan from the Blockflow sample, Lumina sales from the Lumina frame sample, and the Formula Lens examples. Timings are estimates.">Sample models · timings simulated</span>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Formula stats sections"></nav>
+</header>
+<div class="active" id="active"></div>
+<main id="main" aria-live="polite"><p class="empty">Loading the sample models…</p></main>
+</div>
+</div>
+<script src="formula-stats-data.js"></script>
+<script>
+{
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtN = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e5 ? Math.round(n / 1e3) + 'K' : Math.round(n).toLocaleString('en-US');
+const fmtMs = (n) => n >= 1000 ? (n / 1000).toFixed(2) + ' s' : n >= 10 ? Math.round(n) + ' ms' : n.toFixed(1) + ' ms';
+const pct = (a, b) => b ? Math.round(a * 100 / b) + '%' : '0%';
+const store = { get(k, d) { try { const v = localStorage.getItem('fs:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('fs:' + k, JSON.stringify(v)); } catch (e) {} } };
+const MODELS = window.FS_MODELS || [];
+
+/* ------------------------------------------------------------------ parser */
+const MOD_KW = ['BY', 'REMOVE', 'ADD', 'SELECT', 'FILTER', 'EXCLUDE', 'KEEP', 'TOPARENTLIST', 'TOSUBSET'];
+const METHODS = new Set(['SUM', 'AVG', 'AVERAGE', 'COUNT', 'COUNTA', 'COUNTBLANK', 'COUNTUNIQUE', 'MIN', 'MAX', 'FIRST', 'LAST', 'FIRSTNONBLANK', 'LASTNONBLANK', 'ANY', 'ALL', 'CONSTANT', 'SPLIT', 'TEXTLIST', 'MEDIAN']);
+const ALLOC = new Set(['CONSTANT', 'SPLIT']);
+const KW = new Set([...MOD_KW, ...METHODS, 'AND', 'OR', 'NOT', 'TRUE', 'FALSE', 'BLANK']);
+const TIME_FN = { CUMULATE: 'time', SHIFT: 'time', PREVIOUS: 'time', PREVIOUSBASE: 'time', MOVINGSUM: 'time', MOVINGAVERAGE: 'time', TIMEDIM: 'converted', ITEM: 'converted' };
+const FN_CAT = { CUMULATE: 'Time', SHIFT: 'Time', PREVIOUS: 'Time', MOVINGSUM: 'Time', TIMEDIM: 'Time', MONTHDIF: 'Time', IF: 'Logic', IFDEFINED: 'Logic', ISBLANK: 'Logic', ISDEFINED: 'Logic', ITEM: 'Lookup', ROUND: 'Math', ABS: 'Math', STARTSWITH: 'Text' };
+
+function tokenize(src) {
+  const t = [], s = src.replace(/\/\/[^\n]*/g, ' ');
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === "'" || c === '"') { let j = i + 1; while (j < s.length && s[j] !== c) j++; t.push({ k: c === "'" ? 'ref' : 'item', v: s.slice(i + 1, j) }); i = j + 1; continue; }
+    if (s.startsWith('->', i)) { t.push({ k: 'arrow', v: '->' }); i += 2; continue; }
+    if (/[A-Za-z_]/.test(c)) { let j = i; while (j < s.length && /\w/.test(s[j])) j++; t.push({ k: 'id', v: s.slice(i, j) }); i = j; continue; }
+    if (/\d/.test(c)) { let j = i; while (j < s.length && /[\d.]/.test(s[j])) j++; t.push({ k: 'num', v: s.slice(i, j) }); i = j; continue; }
+    const two = s.slice(i, i + 2);
+    if (two === '<=' || two === '>=' || two === '<>') { t.push({ k: 'op', v: two }); i += 2; continue; }
+    t.push({ k: /[+\-*/<>=&]/.test(c) ? 'op' : 'p', v: c }); i++;
+  }
+  return t;
+}
+/* Top-level comma-separated ranges between open index o and its matching close. */
+function splitArgs(T, o, open, close) {
+  let d = 0, s = o + 1; const out = [];
+  for (let i = o; i < T.length; i++) {
+    const v = T[i].v;
+    if (v === '(' || v === '[') d++;
+    else if (v === ')' || v === ']') { d--; if (d === 0) { out.push([s, i]); return { args: out, end: i }; } }
+    else if (v === ',' && d === 1) { out.push([s, i]); s = i + 1; }
+  }
+  out.push([s, T.length]); return { args: out, end: T.length - 1 };
+}
+function analyze(f, ctx, self) {
+  const T = tokenize(f);
+  const A = { mods: [], fns: [], tx: [], blocks: new Set(), dimRefs: new Set(), props: [], chains: [], ops: [], seq: [], arrow: false, arith: 0, tokens: T.length };
+  const isName = (x) => x && (x.k === 'ref' || (x.k === 'id' && !KW.has(x.v)));
+  const isDim = (n) => ctx.dims.has(n);
+  for (let i = 0; i < T.length;) {
+    const x = T[i];
+    if (isName(x) && !(T[i + 1] && T[i + 1].v === '(') && !(T[i - 1] && T[i - 1].v === '.')) {
+      const c = { parts: [x.v], item: null, at: i }; let j = i + 1;
+      while (T[j] && T[j].v === '.' && T[j + 1]) { const n = T[j + 1]; if (n.k === 'item') { c.item = n.v; j += 2; break; } if (isName(n)) { c.parts.push(n.v); j += 2; } else break; }
+      c.end = j; A.chains.push(c); i = j; continue;
+    }
+    if (x.k === 'op') A.arith++;
+    i++;
+  }
+  A.chains.forEach((c) => {
+    const h = c.parts[0], b = ctx.byName[h];
+    if (isDim(h)) { A.dimRefs.add(h); if (c.parts.length > 1 && !c.item) A.props.push({ on: h, prop: c.parts[1], dim: true }); }
+    else if (b && b !== self) { A.blocks.add(b.id); if (b.type === 'list' && c.parts.length > 1) A.props.push({ on: h, prop: c.parts[1], list: true }); }
+    else if (b && b === self && b.type === 'list' && c.parts.length > 1) A.props.push({ on: h, prop: c.parts[1], list: true, self: true });
+  });
+  const chainsIn = (s, e) => A.chains.filter((c) => c.at >= s && c.at < e);
+  const lastDim = (parts) => { for (let k = parts.length - 1; k >= 0; k--) if (isDim(parts[k])) return parts[k]; return ctx.loose ? parts[parts.length - 1] : null; };
+  const tx = (dim, op, o) => { if (dim) A.tx.push(Object.assign({ dim, op }, o || {})); };
+  /* functions */
+  T.forEach((x, i) => {
+    if (x.k !== 'id' || !(T[i + 1] && T[i + 1].v === '(') || KW.has(x.v)) return;
+    const name = x.v.toUpperCase(); A.fns.push(name); A.ops.push(name);
+    if (TIME_FN[name]) {
+      const { args } = splitArgs(T, i + 1);
+      const a = args[1]; if (!a) return;
+      const c = chainsIn(a[0], a[1])[0];
+      if (c) tx(name === 'ITEM' ? c.parts[0] : (lastDim(c.parts) || c.parts[c.parts.length - 1]), TIME_FN[name], { how: name });
+    }
+  });
+  /* modifiers */
+  let prev = null;
+  for (let i = 0; i < T.length; i++) {
+    if (T[i].v !== '[' || !T[i + 1] || T[i + 1].k !== 'id' || !MOD_KW.includes(T[i + 1].v)) continue;
+    const kw = T[i + 1].v; let j = i + 2, method = null;
+    if (T[j] && T[j].k === 'id' && METHODS.has(T[j].v)) { method = T[j].v === 'AVERAGE' ? 'AVG' : T[j].v; j++; }
+    if (T[j] && T[j].v === ':') j++;
+    const { args, end } = splitArgs(T, i);
+    if (args.length) args[0][0] = j;
+    /* the block this modifier applies to */
+    let subj = null;
+    const b4 = T[i - 1];
+    if (b4 && b4.v === ']' && prev) subj = prev.subj;
+    else if (b4 && b4.v === ')') { let d = 0, k = i - 1; for (; k >= 0; k--) { if (T[k].v === ')') d++; else if (T[k].v === '(') { d--; if (d === 0) break; } } const c = chainsIn(k, i - 1).find((c) => ctx.byName[c.parts[0]] && !isDim(c.parts[0])); subj = c ? ctx.byName[c.parts[0]] : null; }
+    else { const c = A.chains.find((c) => c.end === i); subj = c ? ctx.byName[c.parts[0]] || null : null; }
+    const subjDims = subj ? (subj.dims || []) : [];
+    const m = { kw, method, subj, roles: [], start: i, end };
+    args.forEach(([s, e]) => {
+      const cs = chainsIn(s, e); const ai = T.slice(s, e).findIndex((x) => x.k === 'arrow');
+      if (kw === 'BY') {
+        if (ai >= 0) {
+          A.arrow = true; m.arrow = true;
+          const before = cs.filter((c) => c.at < s + ai), after = cs.filter((c) => c.at > s + ai);
+          const mb = after[0] && ctx.byName[after[0].parts[0]];
+          const toDim = mb ? ((mb.deps || []).map((id) => ctx.byId[id]).find((x) => x && x.type === 'dimension') || {}).name || mb.name : after[0] && after[0].parts[0];
+          if (before.length) { tx(lastDim(before[0].parts) || before[0].parts[0], 'remapped', { to: toDim, via: mb && mb.name }); m.roles.push('remap'); }
+          else { tx(toDim, 'added', { via: mb && mb.name }); m.roles.push('pointer'); }
+          return;
+        }
+        const c = cs[0]; if (!c) return; const p = c.parts; const isList = ctx.lists.has(p[0]);
+        const to = lastDim(p);
+        if (ALLOC.has(method)) { tx(to, 'allocated', { to: p[0] }); m.roles.push('allocate'); }
+        else if (!method && to && subjDims.includes(to)) { tx(to, 'looked up', { to: p[0] }); m.roles.push('lookup'); }
+        else if (isList) { tx(to, 'landed', { from: p[0] }); m.roles.push('aggregate'); }
+        else if (p.length > 1) { if (p[0] === to) { tx(p[0], 'remapped', { to: p[p.length - 1] }); m.roles.push('remap'); } else { tx(p[0], 'aggregated', { to }); m.roles.push('aggregate'); } }
+        else if (subj && subj.type === 'list') { tx(p[0], 'landed', { from: subj.name }); m.roles.push('aggregate'); }
+        else { tx(p[0], 'aggregated', { to: p[0] }); m.roles.push('aggregate'); }
+      } else if (kw === 'REMOVE' || kw === 'KEEP') { cs.forEach((c) => tx(c.parts[0], 'removed', { kept: kw === 'KEEP' })); m.roles.push(kw); }
+      else if (kw === 'ADD') { cs.forEach((c) => tx(c.parts[0], 'added')); m.roles.push(kw); }
+      else if (kw === 'SELECT') {
+        const c = cs[0]; if (!c) return;
+        if (c.item) tx(c.parts[0], 'sliced', { item: c.item });
+        else if (c.parts.length > 1) tx(c.parts[0], 'remapped', { to: c.parts[c.parts.length - 1], how: 'SELECT' });
+        else { const b = ctx.byName[c.parts[0]]; if (b && b.dims && b.dims.length) b.dims.forEach((d) => tx(d, 'sliced', { via: b.name })); else tx(c.parts[0], 'sliced'); }
+        m.roles.push(kw);
+      } else if (kw === 'FILTER' || kw === 'EXCLUDE') {
+        const seen = new Set();
+        cs.forEach((c) => { const h = c.parts[0], b = ctx.byName[h];
+          if (isDim(h) || (ctx.loose && c.parts.length > 1 && !c.item)) { if (!seen.has(h)) { seen.add(h); tx(h, 'filtered'); } }
+          else if (b && b.type === 'metric') (b.dims || []).forEach((d) => { if (!seen.has(d)) { seen.add(d); tx(d, 'filtered', { via: b.name }); } }); });
+        m.roles.push(kw);
+      } else { cs.forEach((c) => tx(c.parts[0], 'remapped', { how: kw })); m.roles.push(kw); }
+    });
+    if (!m.roles.length) m.roles.push(kw === 'BY' ? 'aggregate' : kw);
+    m.roles.forEach((r) => A.ops.push(kw === 'BY' ? 'BY ' + r : kw));
+    if (prev && prev.end === i - 1) A.seq.push(prev.kw + ' → ' + kw);
+    A.mods.push(m); prev = m;
+  }
+  return A;
+}
+
+/* -------------------------------------------------------- model + estimates */
+const WGT = { 'BY aggregate': 1.2, 'BY allocate': 1.7, 'BY lookup': 0.9, 'BY remap': 1.6, 'BY pointer': 1.4, REMOVE: 0.8, ADD: 2.2, SELECT: 0.35, FILTER: 0.45, EXCLUDE: 0.45, KEEP: 0.8, TOPARENTLIST: 1, TOSUBSET: 1,
+  CUMULATE: 2.6, SHIFT: 1.8, PREVIOUS: 1.9, MOVINGSUM: 2, IF: 0.5, IFDEFINED: 0.35, ISBLANK: 0.2, ITEM: 1.1, TIMEDIM: 0.6, MONTHDIF: 0.6, ROUND: 0.2, STARTSWITH: 0.4 };
+const DENS = [1, 1, 1, 0.6, 0.4, 0.28, 0.2];
+const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
+function buildModel(m) {
+  const byId = {}, byName = {};
+  m.blocks.forEach((b) => { byId[b.id] = b; byName[b.name] = b; });
+  const ctx = { m, byId, byName, dims: new Set(m.blocks.filter((b) => b.type === 'dimension').map((b) => b.name)), lists: new Set(m.blocks.filter((b) => b.type === 'list').map((b) => b.name)), items: m.items || {}, loose: m.id === 'lens' };
+  const entries = [];
+  const mk = (b, p, f, kind) => { const e = { id: m.id + ':' + b.id + (p ? ':' + p.name : ''), model: m, ctx, block: b, prop: p, name: p ? b.name + '.' + p.name : b.name, f, kind }; e.a = analyze(f, ctx, b); entries.push(e); };
+  m.blocks.forEach((b) => {
+    if (b.f) mk(b, null, b.f, b.type === 'example' ? 'example' : 'metric');
+    (b.props || []).forEach((p) => { if (p.f) mk(b, p, p.f, b.type === 'list' ? 'list property' : 'dimension property'); });
+  });
+  ctx.entries = entries;
+  ctx.down = {}; m.blocks.forEach((b) => { ctx.down[b.id] = new Set(); });
+  m.blocks.forEach((b) => {
+    const ups = new Set(b.deps || []);
+    entries.filter((e) => e.block === b).forEach((e) => e.a.blocks.forEach((id) => ups.add(id)));
+    ups.delete(b.id); b._up = ups;
+    ups.forEach((u) => { if (ctx.down[u]) ctx.down[u].add(b.id); });
+  });
+  if (m.id !== 'lens') estimate(ctx);
+  return ctx;
+}
+function estimate(ctx) {
+  const cells = (dims) => { if (!dims.length) return 1; let n = 1; dims.forEach((d) => { n *= ctx.items[d] || 10; }); return Math.max(1, Math.round(n * (DENS[dims.length] || 0.15))); };
+  ctx.m.blocks.forEach((b) => { b._cells = b.type === 'list' ? b.rows : b.type === 'dimension' ? (b.items || 1) : b.type === 'metric' ? cells(b.dims || []) : 0; });
+  ctx.entries.forEach((e) => {
+    const b = e.block, target = e.prop ? (b.type === 'list' ? b.rows : b.items || 1) : b._cells || 1;
+    let src = 0; e.a.blocks.forEach((id) => { const x = ctx.byId[id]; if (x && x._cells) src = Math.max(src, x._cells); });
+    if (e.prop && b.type === 'list') src = Math.max(src, b.rows);
+    const tgt = e.a.tx.some((t) => t.op === 'landed') && src ? Math.min(target, Math.round(src * 1.1)) : target; /* rows land only where they exist */
+    const ops = e.a.ops.map((k) => ({ k, w: WGT[k] != null ? WGT[k] : 0.4 }));
+    const sw = ops.reduce((s, o) => s + o.w, 0) + e.a.arith * 0.08;
+    const work = tgt * 0.0011 + src * 0.0007, j = 0.88 + hash(e.id) * 0.24;
+    e.ms = (1.2 + work * (1 + sw)) * j; e.cells = tgt; e.src = src;
+    e.split = ops.map((o) => ({ k: o.k, ms: work * o.w * j }));
+    e.split.push({ k: 'read & arithmetic', ms: Math.max(0, e.ms - e.split.reduce((s, x) => s + x.ms, 0)) });
+  });
+  ctx.m.blocks.forEach((b) => { b._ms = ctx.entries.filter((e) => e.block === b).reduce((s, e) => s + e.ms, 0); });
+  ctx.m.blocks.forEach((b) => {
+    const seen = new Set(), st = [...ctx.down[b.id]];
+    while (st.length) { const x = st.pop(); if (seen.has(x)) continue; seen.add(x); if (ctx.down[x]) st.push(...ctx.down[x]); }
+    b._downAll = seen; b._chain = [...seen].reduce((s, id) => s + (ctx.byId[id]._ms || 0), 0) + (b._ms || 0);
+  });
+}
+const CTX = {}; MODELS.forEach((m) => { CTX[m.id] = buildModel(m); });
+
+/* --------------------------------------------------------------- vocabulary */
+const OPS = [
+  ['landed', 'Rows → cells', 'land', 'Transaction rows summed onto this dimension (BY from a list)'],
+  ['aggregated', 'Rolled up', 'reshape', 'Aggregated away into a coarser dimension (BY SUM, AVG, COUNT…)'],
+  ['removed', 'Removed', 'reshape', 'Dropped with REMOVE (or left out by KEEP)'],
+  ['looked up', 'Looked up', 'spread', 'Read through a property onto a finer dimension (BY with no method)'],
+  ['allocated', 'Allocated', 'spread', 'Copied or split down a mapping (BY CONSTANT / SPLIT)'],
+  ['added', 'Added', 'spread', 'A new dimension brought in (ADD, or BY -> a pointer)'],
+  ['remapped', 'Remapped', 'spread', 'Moved to other items of the same or a mapped dimension (BY ->, SELECT via a property)'],
+  ['sliced', 'Sliced', 'narrow', 'One item kept with SELECT, and the dimension removed'],
+  ['filtered', 'Filtered', 'narrow', 'Cells blanked by a FILTER or EXCLUDE condition'],
+  ['time', 'Through time', 'time', 'CUMULATE, SHIFT or PREVIOUS along the dimension'],
+  ['converted', 'Converted', 'time', 'A date or number turned into items (TIMEDIM, ITEM)'],
+];
+const OP_HAS = { landed: 'BY SUM, AVG… from a transaction list', aggregated: 'BY SUM, AVG, MIN, MAX, COUNT…', removed: 'REMOVE, KEEP', 'looked up': 'BY (no method)', allocated: 'BY CONSTANT, SPLIT',
+  added: 'ADD, BY ->', remapped: 'BY ->, SELECT via a property, TOPARENTLIST, TOSUBSET', sliced: 'SELECT an item', filtered: 'FILTER, EXCLUDE', time: 'CUMULATE, SHIFT, PREVIOUS, PREVIOUSBASE, MOVINGSUM, MOVINGAVERAGE', converted: 'TIMEDIM, ITEM' };
+const OPI = Object.fromEntries(OPS.map((o) => [o[0], o]));
+const FAM = { land: 'var(--land)', reshape: 'var(--reshape)', spread: 'var(--spread)', narrow: 'var(--narrow)', time: 'var(--time)', base: 'var(--base)' };
+const opFam = (k) => /^BY (aggregate)/.test(k) || k === 'REMOVE' || k === 'KEEP' ? 'reshape' : /^BY /.test(k) || k === 'ADD' || k === 'TOPARENTLIST' || k === 'TOSUBSET' ? 'spread' : k === 'SELECT' || k === 'FILTER' || k === 'EXCLUDE' ? 'narrow' : FN_CAT[k] === 'Time' || k === 'ITEM' ? 'time' : 'base';
+const STAGES = [
+  ['Land', 'Transaction rows become cells', ['landed'], 'land'],
+  ['Reshape', 'Dimensions rolled up or dropped', ['aggregated', 'removed'], 'reshape'],
+  ['Spread', 'Values carried onto more dimensions', ['looked up', 'allocated', 'added', 'remapped'], 'spread'],
+  ['Narrow', 'Only some items kept', ['sliced', 'filtered'], 'narrow'],
+  ['Through time', 'Cumulated, shifted, converted', ['time', 'converted'], 'time'],
+];
+const TABS = [['overview', 'Overview'], ['allblocks', 'All Blocks'], ['mods', 'Modifiers & functions'], ['dims', 'Dimensions'], ['blocks', 'Blocks & where used'], ['perf', 'Performance'], ['lists', 'Lists'], ['formulas', 'Formulas']];
+const MODEL_OPTS = [['workforce', 'Workforce plan'], ['lumina', 'Lumina sales'], ['lens', 'Lens examples']];
+
+/* -------------------------------------------------------------------- state */
+/* Several models can be picked at once; all are picked by default. */
+const ST = { models: store.get('models', null), tab: store.get('tab', 'overview'), sort: {}, dim: null, block: null, showAllDims: false,
+  open: new Set(), dense: store.get('dense', true) !== false, fsort: { k: 'ms', d: -1 }, fxAll: false };
+if (!Array.isArray(ST.models)) ST.models = MODEL_OPTS.map((o) => o[0]);
+ST.models = ST.models.filter((id) => MODEL_OPTS.some((o) => o[0] === id)); if (!ST.models.length) ST.models = MODEL_OPTS.map((o) => o[0]);
+const AB = Object.assign({ type: 'all', q: '', folder: '', dim: '', formula: '', pf: '', used: '', model: '', filt: true, disp: false, hide: ['reads', 'ms', 'items'] }, store.get('ab', {}) || {});
+if (!Array.isArray(AB.hide)) AB.hide = ['reads', 'ms', 'items'];
+if (!TABS.some((t) => t[0] === ST.tab)) ST.tab = 'overview';
+/* Filters live in the left pane, apply to every tab and are remembered in this browser. */
+const FKEYS = ['mods', 'fns', 'dims', 'ops', 'kinds'];
+const F = { q: '' }; FKEYS.forEach((k) => { F[k] = []; });
+(() => { const saved = store.get('filters', {}) || {}; FKEYS.forEach((k) => { if (Array.isArray(saved[k])) F[k] = saved[k].filter((x) => typeof x === 'string'); }); if (typeof saved.q === 'string') F.q = saved.q;
+  const old = store.get('mod', ''); if (old && !F.mods.length) F.mods = [old]; store.set('mod', ''); })();
+const PANE = Object.assign({ open: true, w: 256, closed: {}, sub: { BY: true }, more: {} }, store.get('pane', {}) || {});
+['sub', 'more'].forEach((k) => { if (!PANE[k] || typeof PANE[k] !== 'object') PANE[k] = {}; });
+PANE.w = Math.min(480, Math.max(200, +PANE.w || 256)); if (!PANE.closed || typeof PANE.closed !== 'object') PANE.closed = {};
+const ctxs = () => ST.models.map((id) => CTX[id]).filter(Boolean);
+const multi = () => ST.models.length > 1;
+const lensOnly = () => ST.models.length === 1 && ST.models[0] === 'lens';
+const methodKey = (m) => (['BY', 'REMOVE', 'ADD'].includes(m.kw) ? (m.method || (m.kw === 'BY' && m.roles.includes('lookup') ? 'none (lookup)' : m.kw === 'BY' && m.arrow ? 'none (mapping)' : 'default (SUM)')) : null);
+const edims = (e) => e._dims || (e._dims = new Set([...e.a.dimRefs, ...e.a.tx.map((t) => t.dim)]));
+const hasMod = (e, k) => { const i = k.indexOf('|'); if (i > 0) { const kw = k.slice(0, i), me = k.slice(i + 1); return e.a.mods.some((m) => m.kw === kw && methodKey(m) === me); }
+  return k === '->' ? e.a.arrow : k === 'none' ? !e.a.mods.length : e.a.mods.some((m) => m.kw === k); };
+/* Method family, for the sub-choices under BY, REMOVE and ADD. */
+const methFam = (me) => (ALLOC.has(me) ? 'Allocation' : /^none/.test(me) ? 'Lookup and mapping' : 'Aggregation');
+function match(e, skip) {
+  if (F.q && skip !== 'q') { const q = F.q.toLowerCase(); if (!e.name.toLowerCase().includes(q) && !e.f.toLowerCase().includes(q)) return false; }
+  if (F.mods.length && skip !== 'mods' && !F.mods.some((k) => hasMod(e, k))) return false;
+  if (F.fns.length && skip !== 'fns' && !F.fns.some((f) => e.a.fns.includes(f))) return false;
+  if (F.kinds.length && skip !== 'kinds' && !F.kinds.includes(e.kind)) return false;
+  const dOn = F.dims.length && skip !== 'dims', oOn = F.ops.length && skip !== 'ops';
+  if (dOn && oOn) { if (!e.a.tx.some((t) => F.dims.includes(t.dim) && F.ops.includes(t.op))) return false; }
+  else if (dOn) { if (!F.dims.some((d) => edims(e).has(d))) return false; }
+  else if (oOn) { if (!e.a.tx.some((t) => F.ops.includes(t.op))) return false; }
+  return true;
+}
+const nActive = () => FKEYS.reduce((s, k) => s + F[k].length, 0) + (F.q ? 1 : 0);
+function scope() {
+  const cs = ctxs(), all = cs.flatMap((c) => c.entries), ents = all.filter((e) => match(e));
+  const dims = new Set(); cs.forEach((c) => c.dims.forEach((d) => dims.add(d)));
+  return { cs, all, ents, dims, loose: cs.some((c) => c.loose) };
+}
+const txOf = (ents, S) => ents.flatMap((e) => e.a.tx.filter((t) => S.dims.has(t.dim) || e.ctx.loose).map((t) => Object.assign({ e }, t)));
+
+/* ----------------------------------------------------------------- helpers */
+function hl(f, marks) {
+  const re = /\/\/[^\n]*|'[^']*'|"[^"]*"|->|[A-Za-z_]\w*(?=\s*\()|[A-Za-z_]\w*|\d+(?:\.\d+)?|\s+|[\s\S]/g;
+  let out = '', m;
+  while ((m = re.exec(f))) {
+    const w = m[0]; let cls = '';
+    if (w.startsWith('//')) cls = 'c';
+    else if (w[0] === "'") cls = 'r';
+    else if (w[0] === '"') cls = 's';
+    else if (w === '->') cls = 'p';
+    else if (/^\d/.test(w)) cls = 's';
+    else if (/^[A-Za-z_]/.test(w)) cls = MOD_KW.includes(w) || METHODS.has(w) ? 'k' : (w === 'TRUE' || w === 'FALSE' || w === 'BLANK') ? 's' : (w === 'AND' || w === 'OR' || w === 'NOT') ? 'o' : /^[A-Z][A-Z0-9_]*$/.test(w) && f.slice(re.lastIndex).trimStart()[0] === '(' ? 'fn' : 'r';
+    else if (w === ':' || w === ',' || w === ';') cls = 'p';
+    else if (w === '.') cls = 'r';
+    else if (/^[+\-*/<>=&^]$/.test(w)) cls = 'o';
+    let h = esc(w);
+    if (marks && marks.some((x) => w === "'" + x + "'" || w === x)) h = '<mark>' + h + '</mark>';
+    out += cls ? '<span class="' + cls + '">' + h + '</span>' : h;
+  }
+  return out;
+}
+/* Pigment's block icons, copied from its block list. */
+const ICON = {
+  metric: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 1a2 2 0 0 1 2 2v2H5v10H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h10Z" fill="#E8CAFF"/><path d="M7 7v8h6a2 2 0 0 0 2-2V7H7Z" fill="#9207FF"/></svg>',
+  dimension: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 9h14v4a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9Z" fill="#C3E4FF"/><path d="M1 3a2 2 0 0 1 2-2h4v6H1V3ZM9 1h4a2 2 0 0 1 2 2v4H9V1Z" fill="#0094FF"/></svg>',
+  list: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4H1V3Z" fill="#15B891"/><path d="M1 9h14v4a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9Z" fill="#B8E8DC"/></svg>',
+  table: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 13a2 2 0 0 1-2 2H7V9h8v4Z" fill="#F01C80"/><path d="M3 15a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h2v14H3ZM15 7H7V1h6a2 2 0 0 1 2 2v4Z" fill="#FBC4DE"/></svg>',
+};
+const kindIcon = (k) => ICON[k === 'list property' ? 'list' : k === 'dimension property' ? 'dimension' : 'metric'];
+const typeIcon = (t) => ICON[t === 'example' ? 'metric' : t] || ICON.metric;
+const ic = (svg) => '<span class="ic">' + svg + '</span>';
+const tcls = (t) => ({ metric: 't-metric', example: 't-metric', list: 't-list', table: 't-table', dimension: 't-dimension' }[t] || '');
+const kcls = (k) => (k === 'list property' ? 't-list' : k === 'dimension property' ? 't-dimension' : 't-metric');
+const blockChip = (mid, b) => (ICON[b.type] || b.type === 'example' ? '<button type="button" class="bk ' + tcls(b.type) + '" data-block="' + esc(mid + ':' + b.id) + '" title="' + esc(b.type) + '">' + typeIcon(b.type) + esc(b.name) + '</button>'
+  : '<button type="button" class="chip" data-block="' + esc(mid + ':' + b.id) + '">' + esc(b.name) + ' · ' + esc(b.type) + '</button>');
+const dimChip = (d, btn) => btn ? '<button type="button" class="dk" data-dim="' + esc(d) + '">' + ICON.dimension + esc(d) + '</button>' : '<span class="dk">' + ICON.dimension + esc(d) + '</span>';
+/* The formula as Pigment's editor shows it: an f gutter, line numbers, white code area. */
+function editor(f, marks) {
+  const lines = hl(f, marks && marks.length ? marks : null).split('\n');
+  return '<div class="fxed"><span class="fi" aria-hidden="true">ƒ</span><div class="fxb fx">' + lines.map((l, i) => '<div class="ln"><span class="no">' + (i + 1) + '</span><span class="code">' + (l || ' ') + '</span></div>').join('') + '</div></div>';
+}
+/* One-line preview: leading comment lines are skipped so the formula itself shows. */
+const inl = (f, marks) => { const code = f.replace(/^(\s*\/\/[^\n]*\n)+/, ''); return hl((code.trim() ? code : f).replace(/\s*\n\s*/g, ' '), marks && marks.length ? marks : null); };
+const modTags = (e) => { const c = count(e.a.mods, (m) => m.kw + (m.method ? ' ' + m.method : '')); const t = c.slice(0, 3).map(([k, n]) => '<span class="mk">' + esc(k) + (n > 1 ? ' ×' + n : '') + '</span>');
+  if (c.length > 3) t.push('<span class="mk">+' + (c.length - 3) + '</span>'); if (!t.length && e.a.fns.length) t.push('<span class="mk mf">' + esc(e.a.fns[0]) + '</span>'); return t.join(''); };
+const FSORT = { name: (e) => e.name.toLowerCase(), f: (e) => e.f.length, mods: (e) => e.a.mods.length, ms: (e) => e.ms || 0 };
+/* Compact formula rows: one line each; click a row to open the formula and what it does. */
+function fxRows(E, o) {
+  o = o || {}; const marks = o.marks || [], lim = o.limit || E.length, s = ST.fsort;
+  const sorted = o.sort === false ? E : E.slice().sort((a, b) => { const x = FSORT[s.k](a), y = FSORT[s.k](b); return (x < y ? -1 : x > y ? 1 : 0) * s.d; });
+  const th = (k, l, n) => o.sort === false ? '<span' + (n ? ' class="n"' : '') + '>' + l + '</span>' : '<button type="button" data-fsort="' + k + '"' + (n ? ' class="n"' : '') + ' aria-sort="' + (s.k === k ? (s.d > 0 ? 'ascending' : 'descending') : 'none') + '">' + l + '</button>';
+  const rows = sorted.slice(0, lim).map((e) => {
+    const open = ST.open.has(e.id), sub = e.kind + (multi() ? ' · ' + e.model.name : '') + (e.block.folder ? ' · ' + e.block.folder : '') + (e.prop && e.prop.added ? ' · added for demo' : '');
+    const tx = e.a.tx.filter((t) => o.S.dims.has(t.dim) || e.ctx.loose);
+    const dims = [...edims(e)].filter((d) => o.S.dims.has(d) || e.ctx.loose);
+    const reads = [...e.a.blocks].map((id) => e.ctx.byId[id]).filter(Boolean);
+    const readBy = e.prop ? [] : [...(e.ctx.down[e.block.id] || [])].map((id) => e.ctx.byId[id]).filter(Boolean);
+    return '<div class="fr' + (open ? ' open' : '') + '"><button type="button" class="frh" data-fx="' + esc(e.id) + '" aria-expanded="' + open + '" title="' + esc(e.name) + '">' +
+      '<span class="frn">' + ic(kindIcon(e.kind)) + '<span class="t"><b class="' + kcls(e.kind) + '">' + esc(e.name) + '</b><small>' + esc(sub) + '</small></span></span>' +
+      '<span class="fxi fx">' + inl(e.f, marks) + '</span><span class="frm">' + modTags(e) + '</span><span class="frms">' + (e.ms != null ? fmtMs(e.ms) : '—') + '</span><span class="frc">' + CHEV + '</span></button>' +
+      (open ? '<div class="frb">' + editor(e.f, marks) +
+        '<dl class="kv"><dt>Steps</dt><dd>' + (opsChips(e) || '<span class="sub">Reads and arithmetic only</span>') + '</dd>' +
+        (tx.length ? '<dt>Dimensions</dt><dd>' + tx.slice(0, 8).map((t) => '<span class="chip">' + esc(t.dim) + ' ' + esc((OPI[t.op] || [0, t.op])[1].toLowerCase()) + (t.to && t.to !== t.dim ? ' → ' + esc(t.to) : '') + '</span>').join('') + '</dd>' : dims.length ? '<dt>Dimensions</dt><dd>' + dims.map((d) => dimChip(d, true)).join('') + '</dd>' : '') +
+        (reads.length ? '<dt>Reads</dt><dd>' + reads.slice(0, 8).map((b) => blockChip(e.model.id, b)).join('') + '</dd>' : '') +
+        (readBy.length ? '<dt>Read by</dt><dd>' + readBy.slice(0, 8).map((b) => blockChip(e.model.id, b)).join('') + (readBy.length > 8 ? '<span class="chip">+' + (readBy.length - 8) + '</span>' : '') + '</dd>' : '') +
+        (e.ms != null ? '<dt>Est. time</dt><dd>' + fmtMs(e.ms) + ' on ' + fmtN(e.cells) + (e.kind === 'list property' ? ' rows' : ' cells') + ' (simulated)</dd>' : '') + '</dl></div>' : '') + '</div>';
+  }).join('');
+  return '<div class="frs' + (ST.dense ? '' : ' cozy') + '"><div class="fhd">' + th('name', 'Name') + th('f', 'Formula') + th('mods', 'Modifiers') + th('ms', 'Est.', 1) + '<span></span></div>' + rows + '</div>' +
+    (E.length > lim ? '<p class="note"><button type="button" class="more" data-act="morefx">Show all ' + E.length + '</button> Showing ' + lim + '.</p>' : '');
+}
+const densSeg = () => '<span class="seg" role="group" aria-label="Row density"><button type="button" data-dense="1" aria-pressed="' + ST.dense + '">Compact</button><button type="button" data-dense="0" aria-pressed="' + !ST.dense + '">Comfortable</button></span>';
+function bars(rows, o) {
+  o = o || {}; const max = Math.max(1e-9, ...rows.map((r) => r.v));
+  if (!rows.length) return '<p class="sub">Nothing in this selection.</p>';
+  return '<div class="bars">' + rows.map((r, i) => {
+    const tag = r.go ? 'button' : 'div';
+    return '<' + tag + ' class="bar' + (r.on ? ' on' : '') + '"' + (r.go ? ' type="button" data-go="' + esc(r.go) + '"' : '') + ' style="--i:' + i + '">' +
+      '<span class="bl' + (o.mono ? ' m' : '') + (o.lc ? ' ' + o.lc : '') + '" title="' + esc(r.label) + '">' + esc(r.label) + '</span>' +
+      '<span class="bt"><i style="width:' + (r.v / max * 100).toFixed(1) + '%' + (r.c ? ';background:' + r.c : '') + '"></i></span>' +
+      '<span class="bv">' + esc(o.f ? o.f(r.v) : r.v) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</span></' + tag + '>';
+  }).join('') + '</div>';
+}
+function table(id, cols, rows, def) {
+  const s = ST.sort[id] || def || { k: cols[0].k, d: 1 };
+  rows = rows.slice().sort((a, b) => { const x = a[s.k], y = b[s.k]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * s.d; });
+  return '<div class="scroll"><table class="tbl" data-t="' + id + '"><thead><tr>' + cols.map((c) =>
+    '<th class="' + (c.n ? 'n' : '') + '" aria-sort="' + (s.k === c.k ? (s.d > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-sort="' + c.k + '" title="Sort by ' + esc(c.l) + '">' + esc(c.l) + '</button></th>').join('') +
+    '</tr></thead><tbody>' + rows.map((r) => '<tr' + (r._key ? ' data-row="' + esc(r._key) + '" tabindex="0"' : '') + (r._on ? ' class="on"' : '') + '>' +
+    cols.map((c) => '<td class="' + (c.n ? 'n' : '') + '">' + (c.f ? c.f(r) : esc(r[c.k])) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+const count = (arr, key) => { const m = new Map(); arr.forEach((x) => { const k = key(x); if (k != null) m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+const famChip = (k) => '<span class="chip m"><i class="dot" style="background:' + FAM[opFam(k)] + '"></i>' + esc(k) + '</span>';
+const opsChips = (e) => { const c = count(e.a.ops, (x) => x); return c.map(([k, n]) => famChip(k + (n > 1 ? ' ×' + n : ''))).join(''); };
+const ref = (e) => '<button type="button" class="bk ' + kcls(e.kind) + '" data-formula="' + esc(e.id) + '">' + kindIcon(e.kind) + esc(e.name) + '</button>';
+
+/* ------------------------------------------------------------- the views */
+/* a name in the matrix is a dimension unless a model knows it as another block */
+const blkType = (S, d) => { for (const c of S.cs || []) { const b = c.byName && c.byName[d]; if (b && ICON[b.type === 'example' ? 'metric' : b.type]) return b.type; } return 'dimension'; };
+function vOverview(S) {
+  const E = S.ents, T = txOf(E, S);
+  const mU = E.reduce((s, e) => s + e.a.mods.length, 0), fU = E.reduce((s, e) => s + e.a.fns.length, 0);
+  const modC = count(E.flatMap((e) => e.a.mods), (m) => m.kw), dimC = count(T, (t) => t.dim);
+  const perfE = E.filter((e) => e.ms != null), total = perfE.reduce((s, e) => s + e.ms, 0);
+  const topMod = modC[0], topDim = dimC[0];
+  const byM = E.flatMap((e) => e.a.mods).filter((m) => m.kw === 'BY'), sum = byM.filter((m) => m.method === 'SUM').length;
+  let find = 'No formulas match this filter.';
+  if (E.length && F.mods.length === 1 && F.mods[0] !== 'none') find = E.length + ' of ' + S.all.length + ' formulas use ' + modLabel(F.mods[0]) + (topDim ? '; in them, ' + topDim[0] + ' is transformed most (' + topDim[1] + ' times).' : '.');
+  else if (E.length && topMod) find = topMod[0] + ' does most of the reshaping: ' + topMod[1] + ' of ' + mU + ' modifier uses' + (topDim ? ', and ' + topDim[0] + ' is the dimension transformed most (' + topDim[1] + ' times).' : '.');
+  else if (E.length) find = E.length + ' formulas, none with a modifier.';
+  const k = [
+    [E.length + (E.length !== S.all.length ? '<small style="font-size:14px;color:var(--text-disabled)"> / ' + S.all.length + '</small>' : ''), 'formulas in view'],
+    [mU, 'modifier uses, ' + new Set(E.flatMap((e) => e.a.mods.map((m) => m.kw))).size + ' kinds'],
+    [fU, 'function calls, ' + new Set(E.flatMap((e) => e.a.fns)).size + ' functions'],
+    [new Set(T.map((t) => t.dim)).size, 'dimensions transformed'],
+    [perfE.length ? fmtMs(total) : '—', perfE.length ? 'simulated full recalc' : 'no sizes for examples'],
+  ];
+  /* transform map */
+  const rowsAll = dimC.map(([d]) => d), rows = ST.showAllDims ? rowsAll : rowsAll.slice(0, 12);
+  const grid = {}; T.forEach((t) => { const key = t.dim + '|' + t.op; grid[key] = (grid[key] || 0) + 1; });
+  const cols = OPS.filter((o) => T.some((t) => t.op === o[0]));
+  const max = Math.max(1, ...Object.values(grid));
+  const heat = rows.length ? '<div class="scroll"><table class="heat"><thead><tr><th></th>' + cols.map((o) => '<th title="' + esc(o[3]) + '" style="--fam:' + FAM[o[2]] + '"><span>' + esc(o[1]) + '</span>' + (OP_HAS[o[0]] ? '<small class="hx">' + esc(OP_HAS[o[0]]) + '</small>' : '') + '</th>').join('') + '<th></th></tr></thead><tbody>' +
+    rows.map((d) => { let tot = 0; const bt = blkType(S, d); return '<tr><th scope="row" title="' + esc(d) + '"><span class="hic ' + tcls(bt) + '">' + typeIcon(bt) + esc(d) + '</span></th>' + cols.map((o) => { const v = grid[d + '|' + o[0]] || 0; tot += v; const p = v ? Math.round(18 + 72 * v / max) : 0;
+      return '<td>' + (v ? '<button type="button" class="' + (p > 55 && ['land', 'reshape', 'narrow'].includes(o[2]) ? 'hi' : '') + '" style="--v:' + p + ';--fam:' + FAM[o[2]] + '" data-focus="' + esc(d) + '|' + o[0] + '" aria-label="' + esc(d + ', ' + o[1] + ': ' + v + ' formulas') + '">' + v + '</button>' : '<span class="z">0</span>') + '</td>'; }).join('') + '<td class="tot">' + tot + '</td></tr>'; }).join('') +
+    '</tbody></table></div>' + (rowsAll.length > 12 ? '<button type="button" class="chip" data-act="alldims" style="margin-top:8px">' + (ST.showAllDims ? 'Show the top 12' : 'Show all ' + rowsAll.length + ' dimensions') + '</button>' : '') : '<p class="empty">No dimension is transformed by the formulas in view.</p>';
+  const legend = '<div class="legend">' + [['land', 'Land'], ['reshape', 'Reshape'], ['spread', 'Spread'], ['narrow', 'Narrow'], ['time', 'Time']].map(([f, l]) => '<span><i style="background:' + FAM[f] + '"></i>' + l + '</span>').join('') + '<span>Click a cell to see its formulas.</span></div>';
+  /* stages */
+  const stages = '<div class="stagewrap"><div class="stages">' + STAGES.map((s, i) => {
+    const ts = T.filter((t) => s[2].includes(t.op)), dims = count(ts, (t) => t.dim).slice(0, 3), ex = ts[0];
+    return '<div class="stage" style="--fam:' + FAM[s[3]] + ';--i:' + i + '"><span class="flow"></span><div class="n">' + ts.length + '</div><div class="t">' + s[0] + '</div><div class="d">' + s[1] + '</div><div class="chips">' +
+      dims.map(([d, n]) => '<button type="button" class="chip" data-dim="' + esc(d) + '">' + esc(d) + ' ' + n + '</button>').join('') + '</div>' + (ex ? '<div class="note">e.g. ' + esc(ex.e.name) + '</div>' : '') + '</div>';
+  }).join('') + '</div></div>';
+  return '<p class="find">' + esc(find) + '</p><p class="lede">Every formula in the ' + esc(modelLabel()) + ' parsed for its modifiers, functions and the dimensions it reshapes.' + (nActive() ? ' Narrowed by the filters on the left.' : '') + '</p>' +
+    '<div class="kpis">' + k.map(([v, l]) => '<div class="kpi"><b>' + v + '</b><span>' + esc(l) + '</span></div>').join('') + '</div>' +
+    '<div class="card"><h2>How each dimension is transformed</h2><p class="sub">Rows are dimensions, columns are what formulas do to them. The number is how many formula steps do it.</p>' + heat + legend + '</div>' +
+    '<div class="sec"><h2>How data moves through the model</h2><p class="sub">The same transformations grouped into the five things formulas do to data, in the order data usually meets them.</p>' + stages + '</div>' +
+    '<div class="sec"><h2>What stands out</h2><p class="sub">Read from the counts above and the simulated timings.</p><ul class="ins">' + insights(S, T, sum, byM.length).join('') + '</ul></div>';
+}
+function insights(S, T, sum, nBy) {
+  const E = S.ents, out = [], li = (fam, t, d) => out.push('<li style="--fam:' + FAM[fam] + '"><b>' + esc(t) + '</b>' + d + '</li>');
+  if (nBy) li('reshape', 'How BY combines members', esc(sum) + ' of ' + nBy + ' BY uses name SUM. The other ' + esc(nBy - sum) + ' use AVG, COUNT, CONSTANT or no method; with no method BY becomes a lookup or allocation rather than a rollup.');
+  const dens = E.filter((e) => e.a.ops.some((k) => k === 'ADD' || k === 'BY allocate' || k === 'BY pointer'));
+  if (dens.length) li('spread', dens.length + (dens.length === 1 ? ' formula adds' : ' formulas add') + ' cells', 'ADD, BY CONSTANT/SPLIT and pointer mappings create cells that were not there before: ' + dens.slice(0, 3).map(ref).join(' ') + '. Check these first for sparsity.');
+  const time = T.filter((t) => t.op === 'time');
+  if (time.length) li('time', 'Time functions run in sequence', time.length + ' CUMULATE, SHIFT or PREVIOUS steps walk ' + esc([...new Set(time.map((t) => t.dim))].join(', ')) + ' item by item. They cannot run in parallel, so they weigh most per cell.');
+  const all = S.cs.flatMap((c) => c.m.blocks.filter((b) => b.type === 'metric' && !b.input && b.f && !c.down[b.id].size).map((b) => b.name));
+  if (all.length) li('narrow', all.length + ' calculated metrics feed nothing', 'No formula, table, board or frame reads ' + esc(all.slice(0, 4).join(', ')) + (all.length > 4 ? ' and ' + (all.length - 4) + ' more' : '') + '. They may be shown on a view this sample does not model, or be safe to retire.');
+  const hot = S.cs.flatMap((c) => c.m.blocks.filter((b) => b._chain && b.type === 'metric' && b.input)).sort((a, b) => b._chain - a._chain)[0];
+  if (hot) li('reshape', 'Costliest input to edit: ' + hot.name, 'A change to it re-runs ' + hot._downAll.size + ' downstream blocks, about ' + esc(fmtMs(hot._chain)) + ' simulated. This is where people typing into a board feel the wait.');
+  const lp = E.filter((e) => e.kind === 'list property' && e.ms).sort((a, b) => b.ms - a.ms)[0];
+  if (lp) li('land', 'Slowest transaction list property', ref(lp) + ' runs once per row across ' + esc(fmtN(lp.cells)) + ' rows, about ' + esc(fmtMs(lp.ms)) + ' each load (simulated).');
+  if (!out.length) li('base', 'Nothing to flag', 'Pick another application or clear the modifier filter.');
+  return out;
+}
+function vMods(S) {
+  const E = S.ents, mods = E.flatMap((e) => e.a.mods.map((m) => Object.assign({ e }, m)));
+  const modC = count(mods, (m) => m.kw), inF = (k) => E.filter((e) => e.a.mods.some((m) => m.kw === k)).length;
+  const meth = count(mods, (m) => (methodKey(m) ? m.kw + '|' + methodKey(m) : null));
+  const fns = count(E.flatMap((e) => e.a.fns), (f) => f), fIn = (f) => E.filter((e) => e.a.fns.includes(f)).length;
+  const seq = count(E.flatMap((e) => e.a.seq), (s) => s);
+  const perF = [0, 1, 2, 3, 4].map((n) => ({ label: n === 4 ? '4 or more' : n + (n === 1 ? ' modifier' : ' modifiers'), v: E.filter((e) => (n === 4 ? e.a.mods.length >= 4 : e.a.mods.length === n)).length }));
+  const kws = modC.map((x) => x[0]), mets = [...new Set(mods.map((m) => m.method).filter(Boolean))];
+  const mx = (rows, colsL, get, fam) => { const vals = []; rows.forEach((r) => colsL.forEach((c) => vals.push(get(r, c)))); const max = Math.max(1, ...vals);
+    return '<div class="scroll"><table class="heat"><thead><tr><th></th>' + colsL.map((c) => '<th class="fxk"><span>' + esc(c) + '</span></th>').join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr><th scope="row" class="fxk">' + esc(r) + '</th>' + colsL.map((c) => { const v = get(r, c), p = v ? Math.round(18 + 72 * v / max) : 0;
+      return '<td>' + (v ? '<span style="--v:' + p + ';--fam:' + (fam || 'var(--color-primary-50)') + '">' + v + '</span>' : '<span class="z">0</span>') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>'; };
+  const co = mx(kws, kws, (a, b) => E.filter((e) => e.a.mods.some((m) => m.kw === a) && e.a.mods.some((m) => m.kw === b)).length);
+  const mm = mets.length ? mx(kws.filter((k) => mods.some((m) => m.kw === k && m.method)), mets, (k, me) => mods.filter((m) => m.kw === k && m.method === me).length, 'var(--reshape)') : '<p class="sub">No explicit methods in view.</p>';
+  const top = modC[0];
+  return '<p class="find">' + (top ? esc(top[0]) + ' is in ' + inF(top[0]) + ' of ' + E.length + ' formulas; ' + (fns[0] ? esc(fns[0][0]) + ' is the most used function.' : 'no functions are used.') : 'No modifiers in this selection.') + '</p>' +
+    '<p class="lede">Click a modifier to filter every tab to the formulas that use it. Counts are modifier uses; the small number is how many formulas.</p>' +
+    '<div class="grid g2"><div class="card"><h2>Modifiers</h2><p class="sub">Uses, and formulas that contain each</p>' + bars(modC.map(([k, v]) => ({ label: k, v, sub: inF(k) + ' formulas', go: 'mod:' + k, on: F.mods.includes(k), c: FAM[opFam(k === 'BY' ? 'BY aggregate' : k)] })), { mono: true, lc: 'fxk' }) + '</div>' +
+    '<div class="card"><h2>Aggregation and allocation methods</h2><p class="sub">The method after BY, REMOVE or ADD, including when it is left out. Click to filter.</p>' + bars(meth.map(([k, v]) => ({ label: k.replace('|', ' '), v, go: 'mod:' + k, on: F.mods.includes(k), c: /none/.test(k) || /CONSTANT|SPLIT/.test(k) ? 'var(--spread)' : 'var(--reshape)' })), { mono: true, lc: 'fxk' }) + '</div></div>' +
+    '<div class="grid g2 sec"><div class="card"><h2>Which modifiers appear together</h2><p class="sub">Formulas that use both. The diagonal is formulas that use each one.</p>' + co + '</div>' +
+    '<div class="card"><h2>Modifier × method</h2><p class="sub">How each modifier combines members</p>' + mm + '</div></div>' +
+    '<div class="grid g3 sec"><div class="card"><h2>Functions</h2><p class="sub">Calls, and formulas that use each</p>' + bars(fns.map(([k, v]) => ({ label: k, v, sub: fIn(k) + ' formulas', go: 'fns:' + k, on: F.fns.includes(k), c: FAM[opFam(k)] })), { mono: true, lc: 'fxf' }) + '</div>' +
+    '<div class="card"><h2>Chained modifiers</h2><p class="sub">One modifier straight after another, like <code>[REMOVE…][BY…]</code></p>' + bars(seq.map(([k, v]) => ({ label: k, v })), { mono: true, lc: 'fxk' }) + '</div>' +
+    '<div class="card"><h2>Modifiers per formula</h2><p class="sub">Most formulas need one or two</p>' + bars(perF) + '</div></div>';
+}
+function dimStats(S) {
+  const T = txOf(S.ents, S), out = {};
+  const get = (d) => out[d] || (out[d] = { dim: d, items: null, blocks: 0, formulas: new Set(), landed: 0, aggregated: 0, into: 0, removed: 0, spread: 0, added: 0, narrowed: 0, time: 0, props: 0, maps: new Map(), tx: [] });
+  S.cs.forEach((c) => {
+    c.dims.forEach((d) => { const x = get(d); if (c.items[d] != null) x.items = (x.items || 0) + c.items[d]; });
+    c.m.blocks.forEach((b) => (b.dims || []).forEach((d) => { if (c.dims.has(d)) get(d).blocks++; }));
+  });
+  if (S.loose) T.forEach((t) => get(t.dim));
+  T.forEach((t) => { const x = out[t.dim]; if (!x) return; x.formulas.add(t.e.id); x.tx.push(t);
+    if (t.op === 'landed') x.landed++; else if (t.op === 'aggregated') { x.aggregated++; if (t.to && t.to !== t.dim) { x.maps.set(t.dim + ' → ' + t.to, (x.maps.get(t.dim + ' → ' + t.to) || 0) + 1); if (out[t.to]) out[t.to].into++; } }
+    else if (t.op === 'removed') x.removed++; else if (t.op === 'added') x.added++; else if (t.op === 'sliced' || t.op === 'filtered') x.narrowed++; else if (t.op === 'time' || t.op === 'converted') x.time++;
+    else { x.spread++; if (t.to) x.maps.set(t.dim + ' → ' + t.to, (x.maps.get(t.dim + ' → ' + t.to) || 0) + 1); } });
+  S.ents.forEach((e) => e.a.props.forEach((p) => { if (p.dim && out[p.on]) { out[p.on].props++; out[p.on].formulas.add(e.id); } }));
+  return Object.values(out).map((x) => Object.assign(x, { nf: x.formulas.size, touches: x.tx.length, topMap: [...x.maps.entries()].sort((a, b) => b[1] - a[1])[0] }));
+}
+function vDims(S) {
+  let rows = dimStats(S);
+  if (!rows.length) return '<p class="empty">No dimensions match.</p>';
+  const maxB = Math.max(1, ...rows.map((r) => r.blocks));
+  const sel = rows.find((r) => r.dim === ST.dim) || rows.slice().sort((a, b) => b.touches - a.touches)[0];
+  rows.forEach((r) => { r._key = 'dim:' + r.dim; r._on = r === sel; r.items = r.items == null ? -1 : r.items; r.top = r.topMap ? r.topMap[0] : ''; });
+  const z = (k) => (r) => r[k] ? r[k] : '<span class="dz">0</span>';
+  const cols = [
+    { k: 'dim', l: 'Dimension', f: (r) => '<span class="nm hic t-dimension">' + ICON.dimension + esc(r.dim) + '</span>' },
+    { k: 'items', l: 'Items', n: 1, f: (r) => r.items < 0 ? '<span class="dz">—</span>' : fmtN(r.items) },
+    { k: 'blocks', l: 'Blocks on it', n: 1, f: (r) => '<span class="spark" style="width:' + Math.round(40 * r.blocks / maxB) + 'px"></span>' + r.blocks },
+    { k: 'nf', l: 'Formulas', n: 1 }, { k: 'touches', l: 'Transforms', n: 1 },
+    { k: 'landed', l: 'Rows in', n: 1, f: z('landed') }, { k: 'aggregated', l: 'Rolled up', n: 1, f: z('aggregated') }, { k: 'into', l: 'Rolled into', n: 1, f: z('into') },
+    { k: 'removed', l: 'Removed', n: 1, f: z('removed') }, { k: 'spread', l: 'Looked up / allocated', n: 1, f: z('spread') }, { k: 'added', l: 'Added', n: 1, f: z('added') },
+    { k: 'narrowed', l: 'Sliced / filtered', n: 1, f: z('narrowed') }, { k: 'time', l: 'Time', n: 1, f: z('time') }, { k: 'props', l: 'Property reads', n: 1, f: z('props') },
+    { k: 'top', l: 'Main mapping', f: (r) => r.top ? '<span class="chip">' + esc(r.top) + '</span>' : '' },
+  ];
+  const byOp = count(sel.tx, (t) => t.op);
+  const carriers = S.cs.flatMap((c) => c.m.blocks.filter((b) => (b.dims || []).includes(sel.dim)));
+  const folders = count(carriers, (b) => b.folder);
+  const detail = '<div class="card"><h2 class="hic t-dimension">' + ICON.dimension + esc(sel.dim) + '</h2><p class="sub">' + (sel.items > 0 ? fmtN(sel.items) + ' items · ' : '') + sel.blocks + ' blocks carry it · ' + sel.nf + ' formulas touch it</p><div class="grid g2"><div>' +
+    bars(byOp.map(([k, v]) => ({ label: OPI[k] ? OPI[k][1] : k, v, c: FAM[OPI[k] ? OPI[k][2] : 'base'], go: 'focus:' + sel.dim + '|' + k }))) +
+    (sel.maps.size ? '<p class="sub" style="margin-top:12px">Mappings used</p><div class="chips">' + [...sel.maps.entries()].sort((a, b) => b[1] - a[1]).map(([m, n]) => '<span class="chip">' + esc(m) + ' · ' + n + '</span>').join('') + '</div>' : '') +
+    '</div><div><p class="sub">Where its blocks live</p>' + bars(folders.map(([k, v]) => ({ label: k, v }))) + '<p class="sub" style="margin-top:12px">Formulas that transform it</p><div class="chips">' + [...new Set(sel.tx.map((t) => t.e))].slice(0, 14).map(ref).join('') + '</div></div></div></div>';
+  return '<p class="find">' + esc(sel.dim) + ' is transformed ' + sel.touches + ' times across ' + sel.nf + ' formulas' + (byOp[0] ? ', most often ' + esc((OPI[byOp[0][0]] || [0, byOp[0][0]])[1].toLowerCase()) + '.' : '.') + '</p>' +
+    '<p class="lede">Sort by any column to see which dimensions carry the model, which get rolled away and which get spread. Click a row for its detail.</p>' + detail +
+    '<div class="card sec">' + table('dims', cols, rows, { k: 'touches', d: -1 }) + '</div>';
+}
+function usage(c, b) {
+  const direct = [...c.down[b.id]].map((id) => c.byId[id]);
+  const formulas = c.entries.filter((e) => e.block !== b && (e.a.blocks.has(b.id) || (b.type === 'dimension' && (e.a.dimRefs.has(b.name) || e.a.tx.some((t) => t.dim === b.name || t.to === b.name)))));
+  const showT = ['table', 'board', 'frame', 'analysis', 'app'];
+  const shown = new Map(); direct.filter((x) => showT.includes(x.type)).forEach((x) => shown.set(x.id, { x, via: null }));
+  direct.filter((x) => x.type === 'table').forEach((t) => c.down[t.id].forEach((id) => { const x = c.byId[id]; if (showT.includes(x.type) && !shown.has(id)) shown.set(id, { x, via: t.name }); }));
+  return { direct, formulas, shown: [...shown.values()], all: b._downAll ? b._downAll.size : direct.length, up: [...(b._up || [])].map((id) => c.byId[id]).filter(Boolean) };
+}
+function vBlocks(S) {
+  if (lensOnly()) return '<p class="empty">The Formula Lens examples are standalone formulas with no model around them, so nothing reads them. Add Workforce plan or Lumina sales in the Application filter to see where blocks are used.</p>';
+  const cand = S.cs.flatMap((c) => c.m.blocks.filter((b) => ['metric', 'list', 'dimension'].includes(b.type)).map((b) => ({ c, b })));
+  if (!cand.length) return '<p class="empty">No blocks in this application.</p>';
+  const key = (x) => x.c.m.id + ':' + x.b.id;
+  let pick = cand.find((x) => key(x) === ST.block);
+  if (!pick) pick = cand.filter((x) => x.b.type === 'metric').map((x) => { const u = usage(x.c, x.b); return { x, s: u.formulas.length + 2 * u.shown.length }; }).sort((a, b) => b.s - a.s).map((y) => y.x)[0] || cand[0];
+  const u = usage(pick.c, pick.b), b = pick.b;
+  const list = (arr, fn) => arr.length ? '<ul class="wl">' + arr.slice(0, 12).map(fn).join('') + (arr.length > 12 ? '<li><small>and ' + (arr.length - 12) + ' more</small></li>' : '') + '</ul>' : '<p class="sub">None</p>';
+  const blk = (x) => '<li><button type="button" class="' + tcls(x.type) + '" data-block="' + esc(pick.c.m.id + ':' + x.id) + '">' + (ICON[x.type] || '') + esc(x.name) + '</button><small>' + esc(x.type) + '</small></li>';
+  const where = '<div class="card"><div class="combo"><span>Where is</span><label class="tin"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input id="bpick" list="blist" value="' + esc(b.name) + '" autocomplete="off" aria-label="Pick a block"></label><span>used?</span>' +
+    '<datalist id="blist">' + cand.map((x) => '<option value="' + esc(x.b.name) + '">' + esc(x.c.m.name) + ' · ' + esc(x.b.type) + '</option>').join('') + '</datalist></div>' +
+    '<div class="chips" style="margin-top:12px"><span class="bk ' + tcls(b.type) + '">' + typeIcon(b.type) + esc(b.type) + '</span><span class="chip">' + esc(pick.c.m.name) + '</span>' + (b.folder ? '<span class="chip">' + esc(b.folder) + '</span>' : '') + (b.dims || []).map((d) => dimChip(d, true)).join('') + '</div>' +
+    (b.f ? editor(b.f) : '') +
+    '<div class="where"><div><h3>Reads from</h3><div class="big">' + u.up.length + '</div>' + list(u.up, blk) + '</div>' +
+    '<div><h3>Used in formulas</h3><div class="big">' + u.formulas.length + '</div>' + (u.formulas.length ? '<ul class="wl">' + u.formulas.slice(0, 12).map((e) => '<li><button type="button" class="' + kcls(e.kind) + '" data-formula="' + esc(e.id) + '">' + kindIcon(e.kind) + esc(e.name) + '</button><small>' + esc(e.a.mods.map((m) => m.kw).join(' ')) + '</small></li>').join('') + '</ul>' : '<p class="sub">None</p>') + '</div>' +
+    '<div><h3>Shown in tables, boards, frames</h3><div class="big">' + u.shown.length + '</div>' + list(u.shown, (s) => '<li><button type="button" class="' + tcls(s.x.type) + '" data-block="' + esc(pick.c.m.id + ':' + s.x.id) + '">' + (ICON[s.x.type] || '') + esc(s.x.name) + '</button><small>' + esc(s.x.type) + (s.via ? ' via ' + esc(s.via) : '') + '</small></li>') + '</div>' +
+    '<div><h3>Everything downstream</h3><div class="big">' + u.all + '</div><p class="sub">' + (b._chain ? 'A change here re-runs about ' + fmtMs(b._chain) + ' of formulas (simulated).' : 'Blocks that recalculate when it changes.') + '</p></div></div>' +
+    '</div>' + (u.formulas.length ? '<div class="sec"><h2>How it is read</h2><p class="sub" style="margin-bottom:12px">' + u.formulas.length + ' formula' + (u.formulas.length === 1 ? '' : 's') + ' read ' + esc(b.name) + '. Click one to open it.</p>' + fxRows(u.formulas, { S, marks: [b.name], limit: ST.fxAll ? 999 : 25 }) + '</div>' : '');
+  let rows = cand.map((x) => { const uu = usage(x.c, x.b); const es = x.c.entries.filter((e) => e.block === x.b);
+    const flag = x.b.type === 'metric' && !uu.direct.length ? 'Feeds nothing' : uu.all >= Math.max(10, x.c.m.blocks.length * 0.3) ? 'Hub' : x.b.input ? 'Input' : '';
+    return { _key: 'block:' + key(x), _on: x === pick, name: x.b.name, type: x.b.type, model: x.c.m.name, dims: (x.b.dims || []).length, mods: es.reduce((s, e) => s + e.a.mods.length, 0), fns: es.reduce((s, e) => s + e.a.fns.length, 0), up: uu.up.length, used: uu.formulas.length, shown: uu.shown.length, down: uu.all, flag }; });
+  if (F.q) { const hit = rows.filter((r) => r.name.toLowerCase().includes(F.q.toLowerCase())); if (hit.length) rows = hit; }
+  const z = (k) => (r) => r[k] ? r[k] : '<span class="dz">0</span>';
+  const cols = [{ k: 'name', l: 'Block', f: (r) => '<span class="nm hic ' + tcls(r.type) + '">' + (ICON[r.type] || '') + esc(r.name) + '</span>' }, { k: 'type', l: 'Type', f: (r) => '<span class="type">' + esc(r.type) + '</span>' }];
+  if (multi()) cols.push({ k: 'model', l: 'Application' });
+  cols.push({ k: 'dims', l: 'Dims', n: 1, f: z('dims') }, { k: 'mods', l: 'Modifiers', n: 1, f: z('mods') }, { k: 'fns', l: 'Functions', n: 1, f: z('fns') }, { k: 'up', l: 'Reads', n: 1, f: z('up') }, { k: 'used', l: 'Used in formulas', n: 1, f: z('used') }, { k: 'shown', l: 'In tables / boards', n: 1, f: z('shown') }, { k: 'down', l: 'Downstream', n: 1, f: z('down') },
+    { k: 'flag', l: 'Flag', f: (r) => r.flag ? '<span class="chip' + (r.flag === 'Feeds nothing' ? ' warn' : '') + '">' + esc(r.flag) + '</span>' : '' });
+  return '<p class="find">' + esc(b.name) + ' is read by ' + u.formulas.length + ' formula' + (u.formulas.length === 1 ? '' : 's') + ' and shown in ' + u.shown.length + ' table' + (u.shown.length === 1 ? '' : 's') + ', board' + (u.shown.length === 1 ? '' : 's') + ' or frame' + (u.shown.length === 1 ? '' : 's') + '.</p>' +
+    '<p class="lede">Pick any metric, list or dimension to see what it reads, which formulas read it, and which tables, boards and frames show it, including through a table.</p>' + where +
+    '<div class="card sec"><h2>Every block</h2><p class="sub">Sort to find hubs, unused metrics and the busiest inputs. Click a row to open it above.</p>' + table('blocks', cols, rows, { k: 'down', d: -1 }) + '</div>';
+}
+function vPerf(S) {
+  const E = S.ents.filter((e) => e.ms != null);
+  const banner = '<div class="banner"><b>Simulated.</b><span>Estimated from each formula’s modifiers and functions and the sample model’s dimension sizes, to show relative weight. These are not Pigment timings; Pigment’s own profiler measures real calculations.</span></div>';
+  if (!E.length) return banner + '<p class="empty">The Formula Lens examples have no model sizes. Pick Workforce plan or Lumina sales.</p>';
+  const total = E.reduce((s, e) => s + e.ms, 0), sorted = E.slice().sort((a, b) => b.ms - a.ms), top = sorted.slice(0, 12), max = top[0].ms;
+  const byOp = {}; E.forEach((e) => e.split.forEach((s) => { byOp[s.k] = (byOp[s.k] || 0) + s.ms; }));
+  const opRows = Object.entries(byOp).sort((a, b) => b[1] - a[1]);
+  const modRows = opRows.filter(([k]) => /^(BY |REMOVE|ADD|SELECT|FILTER|EXCLUDE|KEEP|TO)/.test(k)), fnRows = opRows.filter(([k]) => !/^(BY |REMOVE|ADD|SELECT|FILTER|EXCLUDE|KEEP|TO)/.test(k) && k !== 'read & arithmetic');
+  const blocks = S.cs.flatMap((c) => c.m.blocks.filter((b) => b._chain && b.type === 'metric' && b.input)).sort((a, b) => b._chain - a._chain);
+  const stk = top.map((e) => '<div class="stk"><button type="button" class="bl hic ' + kcls(e.kind) + '" data-formula="' + esc(e.id) + '" style="border:0;background:none;text-align:left;padding:0" title="' + esc(e.name) + '">' + kindIcon(e.kind) + '<span class="stn">' + esc(e.name) + '</span></button><span class="bt">' +
+    e.split.filter((s) => s.ms > 0).map((s, i) => '<i style="--i:' + i + ';width:' + (s.ms / max * 100).toFixed(2) + '%;background:' + FAM[s.k === 'read & arithmetic' ? 'base' : opFam(s.k)] + '" title="' + esc(s.k + ': ' + fmtMs(s.ms)) + '"></i>').join('') + '</span><span class="bv">' + fmtMs(e.ms) + '</span></div>').join('');
+  const tips = sorted.slice(0, 4).map((e) => tip(e)).filter(Boolean);
+  const rows = E.map((e) => { const main = e.split.filter((s) => s.k !== 'read & arithmetic').sort((a, b) => b.ms - a.ms)[0];
+    return { _key: 'formula:' + e.id, name: e.name, kind: e.kind, cells: e.cells, src: e.src, ms: e.ms, share: e.ms / total, chain: e.block._chain || 0, main: main ? main.k : '—' }; });
+  const cols = [{ k: 'name', l: 'Formula', f: (r) => '<span class="nm hic ' + kcls(r.kind) + '">' + kindIcon(r.kind) + esc(r.name) + '</span>' }, { k: 'kind', l: 'Kind', f: (r) => '<span class="type">' + esc(r.kind) + '</span>' },
+    { k: 'cells', l: 'Cells / rows', n: 1, f: (r) => fmtN(r.cells) }, { k: 'src', l: 'Source cells', n: 1, f: (r) => r.src ? fmtN(r.src) : '<span class="dz">—</span>' },
+    { k: 'ms', l: 'Est. time', n: 1, f: (r) => fmtMs(r.ms) }, { k: 'share', l: 'Share', n: 1, f: (r) => '<span class="spark" style="width:' + Math.max(2, Math.round(r.share * 160)) + 'px"></span>' + (r.share * 100).toFixed(1) + '%' },
+    { k: 'chain', l: 'Cost of a change', n: 1, f: (r) => fmtMs(r.chain) }, { k: 'main', l: 'Heaviest step', f: (r) => r.main === '—' ? '<span class="dz">—</span>' : famChip(r.main) }];
+  return banner + '<p class="find">' + esc(sorted[0].name) + ' is the heaviest formula at about ' + fmtMs(sorted[0].ms) + ', ' + pct(sorted[0].ms, total) + ' of a full recalculation.</p>' +
+    '<div class="kpis"><div class="kpi"><b>' + fmtMs(total) + '</b><span>full recalc, ' + E.length + ' formulas</span></div><div class="kpi"><b>' + fmtMs(sorted[0].ms) + '</b><span>slowest formula</span></div>' +
+    '<div class="kpi"><b>' + (blocks[0] ? fmtMs(blocks[0]._chain) : '—') + '</b><span>costliest input to edit: ' + (blocks[0] ? '<span class="hic t-metric">' + ICON.metric + esc(blocks[0].name) + '</span>' : '') + '</span></div>' +
+    '<div class="kpi"><b>' + esc(modRows[0] ? modRows[0][0] : '—') + '</b><span>most expensive modifier step</span></div><div class="kpi"><b>' + esc(fnRows[0] ? fnRows[0][0] : '—') + '</b><span>most expensive function</span></div></div>' +
+    '<div class="card"><h2>Slowest formulas, split by step</h2><p class="sub">Each bar is one formula; colours show which modifier or function family the time goes to.</p>' + stk +
+    '<div class="legend">' + [['land', 'Land'], ['reshape', 'Reshape'], ['spread', 'Spread'], ['narrow', 'Narrow'], ['time', 'Time functions'], ['base', 'Reading and arithmetic']].map(([f, l]) => '<span><i style="background:' + FAM[f] + '"></i>' + l + '</span>').join('') + '</div></div>' +
+    '<div class="grid g2 sec"><div class="card"><h2>Time by modifier step</h2><p class="sub">Summed over every formula in view</p>' + bars(modRows.map(([k, v]) => ({ label: k, v, c: FAM[opFam(k)] })), { mono: true, lc: 'fxk', f: fmtMs }) + '</div>' +
+    '<div class="card"><h2>Time by function</h2><p class="sub">Time functions run item by item, so they weigh most per cell</p>' + bars(fnRows.map(([k, v]) => ({ label: k, v, c: FAM[opFam(k)] })), { mono: true, lc: 'fxf', f: fmtMs }) + '</div></div>' +
+    (tips.length ? '<div class="sec"><h2>Where to look first</h2><ul class="tips">' + tips.join('') + '</ul></div>' : '') +
+    '<div class="card sec"><h2>Every formula</h2><p class="sub">Cost of a change adds the formula’s own time to everything downstream of its block.</p>' + table('perf', cols, rows, { k: 'ms', d: -1 }) + '</div>';
+}
+function tip(e) {
+  const main = e.split.filter((s) => s.k !== 'read & arithmetic').sort((a, b) => b.ms - a.ms)[0];
+  const n = '<b>' + esc(e.name) + '</b> (' + fmtMs(e.ms) + '): ';
+  if (!main) return '<li>' + n + 'mostly reading ' + fmtN(e.src || e.cells) + ' cells. Check that its dimensions are all needed.</li>';
+  const k = main.k;
+  if (k === 'CUMULATE' || k === 'SHIFT' || k === 'PREVIOUS') return '<li>' + n + esc(k) + ' walks ' + fmtN(e.cells) + ' cells month by month. Narrow it to forecast months, or cumulate before adding dimensions like Job Level.</li>';
+  if (k === 'ADD' || k === 'BY allocate' || k === 'BY pointer') return '<li>' + n + 'the ' + esc(k) + ' step creates cells. Make sure every new item needs a value; filter first if not.</li>';
+  if (k === 'BY aggregate' && e.src > e.cells * 3) return '<li>' + n + 'rolls ' + fmtN(e.src) + ' source cells or rows into ' + fmtN(e.cells) + '. Filter the source before the BY, or aggregate once in a shared metric and reuse it.</li>';
+  if (k === 'BY lookup') return '<li>' + n + 'looks a value up for every one of ' + fmtN(e.cells) + ' cells. Fine when sparse; put an IF guard on the sparse side first.</li>';
+  if (k === 'IF') return '<li>' + n + 'IF evaluates on every cell. Let the sparse condition lead so blank cells are skipped.</li>';
+  return '<li>' + n + 'most time is in ' + esc(k) + ' across ' + fmtN(e.cells) + ' cells.</li>';
+}
+function vLists(S) {
+  const every = S.cs.flatMap((c) => c.m.blocks.filter((b) => b.type === 'list' || b.type === 'dimension').map((b) => ({ c, b })));
+  const lists = every.filter(({ b }) => b.type === 'list' || (b.props || []).some((p) => p.f));
+  if (!every.length) return '<p class="empty">The Formula Lens examples have no transaction or dimension lists. Pick Workforce plan or Lumina sales.</p>';
+  /* Simulated weight of each list: its own property formulas, plus every metric formula that runs over it. */
+  const prow = every.map(({ c, b }) => {
+    const own = c.entries.filter((e) => e.block === b && e.prop), ownMs = own.reduce((t, e) => t + (e.ms || 0), 0);
+    const onIt = b.type === 'dimension' ? c.m.blocks.filter((m) => m.type === 'metric' && (m.dims || []).includes(b.name)) : [];
+    const onSet = new Set(onIt), carried = c.entries.filter((e) => !e.prop && onSet.has(e.block)), carriedMs = carried.reduce((t, e) => t + (e.ms || 0), 0);
+    const readers = c.entries.filter((e) => e.block !== b && (e.a.props.some((r) => r.on === b.name) || (e.a.refs || []).includes(b.name) || edims(e).has(b.name))).length;
+    return { _key: 'open:' + c.m.id + ':' + b.id, b, name: b.name, type: b.type === 'list' ? 'Transaction list' : 'Dimension', model: c.m.name, size: b.type === 'list' ? (b.rows || 0) : (b.items || 0),
+      props: (b.props || []).length, fprops: own.length, ownMs, metrics: onIt.length, cells: onIt.reduce((t, m) => t + (m._cells || 0), 0), carriedMs, readers, total: ownMs + carriedMs };
+  });
+  const lcols = [{ k: 'name', l: 'List', f: (r) => '<span class="nm hic ' + tcls(r.b.type) + '">' + (ICON[r.b.type] || '') + esc(r.name) + '</span>' },
+    { k: 'type', l: 'Type', f: (r) => '<span class="type">' + esc(r.type) + '</span>' }].concat(multi() ? [{ k: 'model', l: 'Application' }] : []).concat([
+    { k: 'size', l: 'Rows / items', n: 1, f: (r) => fmtN(r.size) },
+    { k: 'props', l: 'Properties', n: 1, f: (r) => r.props ? fmtN(r.props) + (r.fprops ? ' <span class="dz">(' + r.fprops + ' ƒ)</span>' : '') : '<span class="dz">—</span>' },
+    { k: 'ownMs', l: 'Own property calc', n: 1, f: (r) => r.ownMs ? fmtMs(r.ownMs) : '<span class="dz">—</span>' },
+    { k: 'metrics', l: 'Metrics on it', n: 1, f: (r) => r.b.type === 'dimension' ? fmtN(r.metrics) : '<span class="dz">n/a</span>' },
+    { k: 'cells', l: 'Cells it spans', n: 1, f: (r) => r.cells ? fmtN(r.cells) : '<span class="dz">—</span>' },
+    { k: 'carriedMs', l: 'Calc on it', n: 1, f: (r) => r.carriedMs ? fmtMs(r.carriedMs) : '<span class="dz">—</span>' },
+    { k: 'readers', l: 'Formulas reading it', n: 1, f: (r) => r.readers ? fmtN(r.readers) : '<span class="dz">0</span>' }]);
+  const nT = prow.filter((r) => r.b.type === 'list').length, nD = prow.length - nT;
+  const heavyD = prow.filter((r) => r.b.type === 'dimension').sort((a, b) => b.carriedMs - a.carriedMs)[0];
+  const bigT = prow.filter((r) => r.b.type === 'list').sort((a, b) => b.size - a.size)[0];
+  const banner = '<div class="banner"><b>Simulated.</b><span>Times are estimated from list sizes and each formula’s modifiers and functions, to show relative weight. They are not Pigment timings.</span></div>';
+  const kpis = '<div class="kpis"><div class="kpi"><b>' + nT + '</b><span>transaction lists</span></div><div class="kpi"><b>' + nD + '</b><span>dimension lists</span></div>' +
+    '<div class="kpi"><b>' + (bigT ? fmtN(bigT.size) : '—') + '</b><span>rows in the largest list' + (bigT ? ': ' + esc(bigT.name) : '') + '</span></div>' +
+    '<div class="kpi"><b>' + (heavyD && heavyD.carriedMs ? fmtMs(heavyD.carriedMs) : '—') + '</b><span>calc riding on the heaviest dimension' + (heavyD ? ': ' + esc(heavyD.name) : '') + '</span></div>' +
+    '<div class="kpi"><b>' + fmtMs(prow.reduce((t, r) => t + r.ownMs, 0)) + '</b><span>all list property formulas, per load</span></div></div>';
+  const perf = '<div class="card sec"><h2>Every list, by weight</h2><p class="sub">Calc on it adds up the metric formulas that run over a dimension, so a large or busy dimension shows here even with no formulas of its own. Click a row to see where it is used.</p>' +
+    table('lists', lcols, prow, { k: 'total', d: -1 }) + '</div>';
+  const tl = lists.filter((x) => x.b.type === 'list'), fprops = tl.flatMap((x) => x.b.props.filter((p) => p.f)), added = fprops.filter((p) => p.added).length;
+  const inView = new Set(S.ents.map((e) => e.id)), filt = nActive() > 0;
+  const cards = lists.sort((a, b) => (a.b.type === 'list' ? 0 : 1) - (b.b.type === 'list' ? 0 : 1)).map(({ c, b }) => {
+    const ents = c.entries.filter((e) => e.block === b && e.prop), maxMs = Math.max(1, ...ents.map((e) => e.ms || 0));
+    const usedBy = (p) => c.entries.filter((e) => e.a.props.some((r) => r.on === b.name && r.prop === p.name) && !(e.block === b && e.prop === p));
+    const shown = filt ? b.props.filter((p) => ents.some((e) => e.prop === p && inView.has(e.id))) : b.props;
+    if (!shown.length) return '';
+    const rows = shown.map((p) => { const e = ents.find((x) => x.prop === p), u = usedBy(p);
+      return '<tr><td><span class="nm">' + esc(p.name) + '</span>' + (p.added ? ' <span class="chip add" title="Added to this sample to illustrate. Not in Pigment.">added for demo</span>' : '') + '</td><td><span class="type">' + (p.f ? 'Formula' : b.type === 'list' ? 'Imported' : 'Property') + (p.dt ? ' · ' + esc(p.dt) : '') + '</span></td>' +
+        '<td>' + (p.f ? '<button type="button" class="fxi fx' + (ST.open.has('lp:' + c.m.id + b.id + p.name) ? ' open' : '') + '" data-lp="' + esc('lp:' + c.m.id + b.id + p.name) + '" title="Click to show the whole formula">' + (ST.open.has('lp:' + c.m.id + b.id + p.name) ? hl(p.f) : inl(p.f)) + '</button>' : '<span class="dz">—</span>') + '</td>' +
+        '<td class="n">' + (e && e.ms != null ? '<span class="spark" style="width:' + Math.max(3, Math.round(60 * e.ms / maxMs)) + 'px;background:' + FAM[opFam((e.split.filter((s) => s.k !== 'read & arithmetic').sort((a, b) => b.ms - a.ms)[0] || { k: 'x' }).k)] + '"></span>' + fmtMs(e.ms) : '<span class="dz">—</span>') + '</td>' +
+        '<td>' + (u.length ? '<div class="chips">' + u.slice(0, 5).map(ref).join('') + (u.length > 5 ? '<span class="chip">+' + (u.length - 5) + '</span>' : '') + '</div>' : '<span class="dz">Not read</span>') + '</td></tr>'; }).join('');
+    const tot = ents.reduce((s, e) => s + (e.ms || 0), 0);
+    return '<div class="card lcard"><div class="lhead"><h2 class="hic ' + tcls(b.type) + '">' + (ICON[b.type] || '') + esc(b.name) + '</h2><span class="sub" style="margin:0">' + (b.type === 'list' ? 'Transaction list · ' + fmtN(b.rows || 0) + ' rows' : 'Dimension · ' + fmtN(b.items || 0) + ' items') + ' · ' + b.props.length + ' properties · ' + ents.length + (ents.length === 1 ? ' formula' : ' formulas') + (tot ? ' · about ' + fmtMs(tot) + ' per load (simulated)' : '') + (multi() ? ' · ' + esc(c.m.name) : '') + '</span></div>' +
+      '<div class="scroll"><table class="tbl"><thead><tr><th class="p">Property</th><th class="p">Kind</th><th class="p" style="min-width:280px;width:40%">Formula</th><th class="n p">Est. per load</th><th class="p">Read by</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }).join('') || '<p class="empty">No transaction list or dimension property formula matches the filters.</p>';
+  const slow = S.cs.flatMap((c) => c.entries.filter((e) => (e.kind === 'list property' || e.kind === 'dimension property') && e.ms)).sort((a, b) => b.ms - a.ms)[0];
+  return banner + '<p class="find">' + nT + ' transaction lists and ' + nD + ' dimension lists' + (heavyD && heavyD.carriedMs ? '; ' + esc(heavyD.name) + ' carries the most calculation, about ' + fmtMs(heavyD.carriedMs) + ' across ' + heavyD.metrics + ' metrics.' : '.') + '</p>' +
+    '<p class="lede">A property formula runs once per row or item, every time the list loads or a value it reads changes, so size matters more than formula length. A dimension also costs through every metric that runs over it. ' + (slow ? esc(slow.name) + ' is the slowest property formula, at about ' + fmtMs(slow.ms) + ' per load. ' : '') + (added ? added + ' properties were <b>added to the sample for this demo</b> to show lookups, conversions and flags; nothing was written to Pigment.' : '') + '</p>' +
+    kpis + perf + '<div class="sec"><h2>Properties, list by list</h2></div>' + cards;
+}
+function vFormulas(S) {
+  const E = S.ents, marks = F.dims.concat(F.fns), lim = ST.fxAll ? 999 : (ST.dense ? 200 : 100), allOpen = E.slice(0, lim).every((e) => ST.open.has(e.id));
+  return '<p class="find">' + E.length + ' of ' + S.all.length + ' formula' + (S.all.length === 1 ? '' : 's') + (nActive() ? ' match the filters.' : ' in the ' + esc(modelLabel()) + '.') + '</p><p class="lede">One line per formula, coloured as in Pigment’s formula editor. Click a row to open the whole formula, its steps, and what it reads. Narrow the list with the filters on the left.</p>' +
+    (E.length ? '<div class="ftool">' + densSeg() + '<button type="button" class="gbtn" data-act="' + (allOpen ? 'collapseall' : 'expandall') + '">' + (allOpen ? 'Collapse all' : 'Expand all') + '</button><span class="sp"></span><span class="sub">' + Math.min(E.length, lim) + ' shown</span></div>' + fxRows(E, { S, marks, limit: lim }) : '<p class="empty">No formulas match. Clear a filter or the search.</p>');
+}
+/* All Blocks: mirrors Pigment's own All Blocks page: type tabs with counts, Find a Block, a filter row whose chips depend on the tab,
+   and a Display panel of column toggles. Built on the sample models, so Shared, View Library and AI are left out. */
+const AB_TYPES = [['all', 'All types'], ['list', 'Transactions'], ['dimension', 'Dimensions'], ['metric', 'Metrics'], ['table', 'Tables']];
+const ABC = { desc: 'Description', folder: 'Folder', used: 'Used in', reads: 'Referenced blocks', ms: 'Est. time', model: 'Application', dims: 'Dimensions', formula: 'Formula', mods: 'Modifiers',
+  props: 'Properties', pf: 'Formulas', items: 'Number of items', metrics: 'Metrics' };
+const AB_COLS = { all: ['folder', 'used', 'reads', 'ms', 'model'], list: ['props', 'pf', 'items', 'folder', 'used', 'model'], dimension: ['props', 'pf', 'items', 'folder', 'used', 'model'],
+  metric: ['dims', 'formula', 'mods', 'folder', 'used', 'ms', 'model'], table: ['metrics', 'folder', 'model'] };
+const AB_F = { all: ['folder', 'used', 'model'], list: ['pf', 'folder', 'used', 'model'], dimension: ['pf', 'folder', 'used', 'model'], metric: ['formula', 'dim', 'folder', 'used', 'model'], table: ['folder', 'model'] };
+const abType = (b) => (b.type === 'example' ? 'metric' : b.type);
+function abRows(S) {
+  const hit = nActive() ? new Set(S.ents.map((e) => e.block)) : null;
+  return S.cs.flatMap((c) => c.m.blocks.filter((b) => ['list', 'dimension', 'metric', 'table', 'example'].includes(b.type)).map((b) => {
+    const es = c.entries.filter((e) => e.block === b), u = c.loose ? { formulas: [], shown: [], all: 0, direct: [], up: [] } : usage(c, b);
+    return { c, b, es, t: abType(b), used: u.formulas.length + u.shown.length, reads: u.up.length, feeds: c.loose || u.direct.length > 0, hit: !hit || hit.has(b) };
+  })).filter((r) => r.hit);
+}
+function vAllBlocks(S) {
+  const all = abRows(S), A = AB, T = A.type, FK = AB_F[T];
+  const on = (k) => FK.includes(k) && A[k];
+  const passQ = (r) => !A.q || r.b.name.toLowerCase().includes(A.q.toLowerCase()) || (r.b.desc || '').toLowerCase().includes(A.q.toLowerCase());
+  const pass = (r) => (T === 'all' || r.t === T) && passQ(r) && (!on('folder') || r.b.folder === A.folder) && (!on('dim') || (r.b.dims || []).includes(A.dim)) && (!on('model') || r.c.m.id === A.model) &&
+    (!on('formula') || (A.formula === 'with' ? !!r.b.f : !r.b.f)) && (!on('pf') || (A.pf === 'with' ? r.es.length > 0 : !r.es.length)) &&
+    (!on('used') || (A.used === 'used' ? r.used > 0 : r.t === 'metric' && !r.feeds));
+  const rows = all.filter(pass);
+  const nType = (t) => all.filter((r) => (t === 'all' || r.t === t) && passQ(r)).length;
+  const inT = all.filter((r) => T === 'all' || r.t === T);
+  const folders = [...new Set(inT.map((r) => r.b.folder).filter(Boolean))].sort(), dims = [...new Set(inT.flatMap((r) => r.b.dims || []))].sort();
+  const chip = (k, label, opts) => '<label class="fsel">' + esc(label) + ':<select data-ab="' + k + '" aria-label="' + esc(label) + '"><option value="">All</option>' + opts.map(([v, l]) => '<option value="' + esc(v) + '"' + (A[k] === v ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' + CHEV + '</label>';
+  const CH = { formula: () => chip('formula', 'Formula', [['with', 'With formula'], ['without', 'Without formula']]), dim: () => chip('dim', 'Dimensions', dims.map((d) => [d, d])),
+    pf: () => chip('pf', 'Formulas', [['with', 'With property formulas'], ['without', 'Without']]), folder: () => chip('folder', 'Folder', folders.map((f) => [f, f])),
+    used: () => chip('used', 'Usage', [['used', 'Used somewhere'], ['unused', 'Feeds nothing']]), model: () => (multi() ? chip('model', 'Application', S.cs.map((c) => [c.m.id, c.m.name])) : '') };
+  const nf = FK.filter((k) => A[k]).length;
+  const filt = A.filt ? '<div class="abf">' + FK.map((k) => CH[k]()).join('') + (nf ? '<button type="button" class="alink" data-act="abclear">Clear filters</button>' : '') + '</div>' : '';
+  const avail = AB_COLS[T].filter((k) => k !== 'model' || multi()), cols = avail.filter((k) => !A.hide.includes(k)), showDesc = !A.hide.includes('desc');
+  const tg = (k) => '<label class="tgl"><input type="checkbox" data-abcol="' + k + '"' + (A.hide.includes(k) ? '' : ' checked') + '>' + esc(ABC[k]) + '</label>';
+  const disp = A.disp ? '<div class="disp" role="group" aria-label="Configure display"><span class="dh">Configure display</span><span class="ds">' + esc(AB_TYPES.find((x) => x[0] === T)[1]) + '</span>' + tg('desc') + avail.map(tg).join('') + '<span class="ds">Rows</span>' + densSeg() + '</div>' : '';
+  const s = ST.sort.ab;
+  const key = { name: (r) => r.b.name.toLowerCase(), dims: (r) => (r.b.dims || []).length, folder: (r) => (r.b.folder || '').toLowerCase(), formula: (r) => (r.b.f || '').length, mods: (r) => r.es.reduce((x, e) => x + e.a.mods.length, 0),
+    used: (r) => r.used, reads: (r) => r.reads, ms: (r) => r.b._ms || 0, model: (r) => r.c.m.name, props: (r) => (r.b.props || []).length, pf: (r) => r.es.length, items: (r) => r.b.items || r.b.rows || 0, metrics: (r) => (r.b.deps || []).length };
+  if (s && key[s.k]) rows.sort((a, b) => { const x = key[s.k](a), y = key[s.k](b); return (x < y ? -1 : x > y ? 1 : 0) * s.d; });
+  const th = (k, l, n) => '<th class="' + (n ? 'n' : '') + '" aria-sort="' + (s && s.k === k ? (s.d > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-absort="' + k + '">' + esc(l) + '</button></th>';
+  const dz = '<span class="dz">—</span>';
+  const cell = (k, r) => {
+    const b = r.b;
+    if (k === 'dims') return '<td>' + ((b.dims || []).length ? '<span class="dimtxt t-dimension" title="' + esc(b.dims.join(', ')) + '">' + ICON.dimension + b.dims.length + (b.dims.length === 1 ? ' Dimension' : ' Dimensions') + ' · ' + esc(b.dims.join(', ')) + '</span>' : dz) + '</td>';
+    if (k === 'folder') return '<td><span class="fold">' + esc(b.folder || '—') + '</span></td>';
+    if (k === 'formula') return '<td>' + (b.f ? '<span class="fxi fx">' + inl(b.f) + '</span>' : b.input ? '<span class="sub">Input</span>' : dz) + '</td>';
+    if (k === 'mods') { const t = r.es.map(modTags).filter(Boolean)[0]; return '<td><span class="frm">' + (t || dz) + '</span></td>'; }
+    if (k === 'used') return '<td class="n">' + (r.c.loose ? dz : r.used ? r.used : r.t === 'metric' && !r.feeds ? '<span class="chip warn">Feeds nothing</span>' : '<span class="dz">0</span>') + '</td>';
+    if (k === 'reads') return '<td class="n">' + (r.reads || '<span class="dz">0</span>') + '</td>';
+    if (k === 'ms') return '<td class="n">' + (b._ms ? fmtMs(b._ms) : dz) + '</td>';
+    if (k === 'model') return '<td><span class="fold">' + esc(r.c.m.name) + '</span></td>';
+    if (k === 'props') { const p = b.props || []; return '<td><span class="fold" title="' + esc(p.map((x) => x.name).join(', ')) + '">' + (p.length ? p.length + ' · ' + esc(p.slice(0, 3).map((x) => x.name).join(', ')) + (p.length > 3 ? '…' : '') : '—') + '</span></td>'; }
+    if (k === 'pf') return '<td>' + (r.es.length ? '<span class="frm">' + r.es.slice(0, 2).map((e) => '<span class="mk">ƒ ' + esc(e.prop.name) + '</span>').join('') + (r.es.length > 2 ? '<span class="mk">+' + (r.es.length - 2) + '</span>' : '') + '</span>' : dz) + '</td>';
+    if (k === 'items') return '<td class="n">' + (b.type === 'list' ? fmtN(b.rows || 0) : b.items != null ? fmtN(b.items) : '—') + '</td>';
+    if (k === 'metrics') { const m = (b.deps || []).map((id) => r.c.byId[id]).filter((x) => x && x.type === 'metric'); return '<td><div class="chips" style="flex-wrap:nowrap;overflow:hidden;max-width:420px">' + (m.length ? m.slice(0, 3).map((x) => '<span class="bk t-metric">' + ICON.metric + esc(x.name) + '</span>').join('') + (m.length > 3 ? '<span class="chip">+' + (m.length - 3) + '</span>' : '') : dz) + '</div></td>'; }
+    return '<td></td>';
+  };
+  const lim = ST.fxAll ? 9999 : 300;
+  const body = rows.slice(0, lim).map((r) => '<tr data-row="open:' + esc(r.c.m.id + ':' + r.b.id) + '" tabindex="0"><td><span class="abn">' + ic(typeIcon(r.b.type)) + '<span class="t"><b class="' + tcls(r.b.type) + '">' + esc(r.b.name) + '</b>' + (showDesc ? '<small>' + esc(r.b.desc || (r.b.type === 'example' ? 'Formula Lens example · ' + (r.b.folder || '') : '')) + '</small>' : '') + '</span></span></td>' + cols.map((k) => cell(k, r)).join('') + '<td class="n"><span class="ro">Open</span></td></tr>').join('');
+  return '<div class="abh"><h2>All Blocks</h2><label class="tin"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input id="abq" type="search" placeholder="Find a Block" aria-label="Find a block" value="' + esc(A.q) + '" autocomplete="off"></label></div>' +
+    '<div class="abt"><div class="ty" role="tablist" aria-label="Block types">' + AB_TYPES.map(([t, l]) => '<button type="button" role="tab" data-abtype="' + t + '" aria-selected="' + (T === t) + '">' + esc(l) + '<span>' + nType(t) + '</span></button>').join('') + '</div>' +
+    '<div class="acts"><button type="button" class="gbtn' + (A.filt ? ' on' : '') + '" data-act="abfilt" aria-pressed="' + A.filt + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11l-4.25 5v4l-2.5 1v-5z"/></svg>Filter' + (nf ? ' <span class="badge">' + nf + '</span>' : '') + '</button>' +
+    '<button type="button" class="gbtn' + (A.disp ? ' on' : '') + '" data-act="abdisp" aria-pressed="' + A.disp + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Display</button></div></div>' +
+    disp + filt +
+    (rows.length ? '<div class="abs' + (ST.dense ? '' : ' cozy') + '"><div class="scroll"><table class="tbl"><thead><tr>' + th('name', 'Name') + cols.map((k) => th(k, ABC[k], ['used', 'reads', 'ms', 'items'].includes(k))).join('') + '<th class="p"></th></tr></thead><tbody>' + body + '</tbody></table></div></div>' +
+      (rows.length > lim ? '<p class="note"><button type="button" class="more" data-act="morefx">Show all ' + rows.length + '</button></p>' : '') +
+      '<p class="note">' + rows.length + ' of ' + all.length + ' blocks in the ' + esc(modelLabel()) + '. Shared, View Library and AI are not in the sample, so they are left out. Click a block to see where it is used.' + (nActive() ? ' Only blocks with a formula that matches the filters on the left are listed.' : '') + '</p>'
+      : '<p class="empty">No blocks match. Clear a filter or the search.</p>');
+}
+const VIEWS = { overview: vOverview, allblocks: vAllBlocks, mods: vMods, dims: vDims, blocks: vBlocks, perf: vPerf, lists: vLists, formulas: vFormulas };
+const modLabel = (m) => (m === '->' ? 'BY -> mappings' : m === 'none' ? 'no modifier' : m.replace('|', ' '));
+const modelLabel = () => (ST.models.length === MODEL_OPTS.length ? 'three sample applications' : ST.models.map((id) => (MODELS.find((m) => m.id === id) || {}).name).join(' and ') + (multi() ? ' samples' : ' sample'));
+
+/* ------------------------------------------------------------------ render */
+const CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+const FLABEL = { mods: 'Modifier', fns: 'Function', dims: 'Dimension', ops: 'Transformation', kinds: 'Formula kind' };
+const valLabel = (k, v) => (k === 'mods' ? modLabel(v) : k === 'ops' ? (OPI[v] || [0, v])[1] : v);
+function facetValues(S, key) {
+  const c = new Map(), add = (v) => { if (v != null) c.set(v, (c.get(v) || 0) + 1); };
+  S.all.forEach((e) => {
+    if (key === 'mods') { new Set(e.a.mods.map((m) => m.kw)).forEach(add); if (e.a.arrow) add('->'); if (!e.a.mods.length) add('none'); }
+    else if (key === 'fns') new Set(e.a.fns).forEach(add);
+    else if (key === 'dims') edims(e).forEach((d) => { if (S.dims.has(d) || e.ctx.loose) add(d); });
+    else if (key === 'ops') new Set(e.a.tx.map((t) => t.op)).forEach(add);
+    else if (key === 'kinds') add(e.kind);
+  });
+  let vals = [...c.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+  if (key === 'mods') vals = [...MOD_KW, '->', 'none'].filter((k) => c.has(k));
+  if (key === 'ops') vals = OPS.map((o) => o[0]).filter((k) => c.has(k));
+  F[key].forEach((v) => { if (!vals.includes(v)) vals.push(v); });
+  return vals;
+}
+function facetHas(key, e, v) {
+  if (key === 'mods') return hasMod(e, v);
+  if (key === 'fns') return e.a.fns.includes(v);
+  if (key === 'kinds') return e.kind === v;
+  if (key === 'dims') return F.ops.length ? e.a.tx.some((t) => t.dim === v && F.ops.includes(t.op)) : edims(e).has(v);
+  if (key === 'ops') return F.dims.length ? e.a.tx.some((t) => t.op === v && F.dims.includes(t.dim)) : e.a.tx.some((t) => t.op === v);
+  return false;
+}
+function renderPane(S) {
+  const pane = $('#pane');
+  pane.classList.toggle('closed', !PANE.open); pane.style.setProperty('--pw', PANE.w + 'px');
+  const tog = $('#ptog'); tog.setAttribute('aria-expanded', String(PANE.open)); tog.title = PANE.open ? 'Collapse the filter pane' : 'Expand the filter pane';
+  $('#grip').setAttribute('aria-valuenow', String(PANE.w));
+  const n = nActive(); $('#pbadge').hidden = !n; $('#pbadge').textContent = n; $('#pclr').hidden = !n;
+  if (document.activeElement !== $('#q') && $('#q').value !== F.q) $('#q').value = F.q;
+  $('#q').closest('.tin').classList.toggle('has', !!$('#q').value);
+  $('#pcount').textContent = 'Showing ' + S.ents.length + ' of ' + S.all.length + ' formulas';
+  const opt = (key, o) => '<label class="opt' + (!o.n && !o.on ? ' z' : '') + '"><input type="checkbox" data-f="' + key + '" value="' + esc(o.v) + '"' + (o.on ? ' checked' : '') + (o.ind ? ' data-ind="1"' : '') + '>' +
+    (o.icon ? ic(o.icon) : o.dot ? '<span class="dot" style="background:' + o.dot + '"></span>' : '') + (o.sub ? '<span class="ol2"><span class="ol ' + (o.cls || '') + '" title="' + esc(o.l) + '">' + esc(o.l) + '</span><span class="osub" title="' + esc(o.sub) + '">' + esc(o.sub) + '</span></span>' : '<span class="ol ' + (o.cls || '') + '" title="' + esc(o.l) + '">' + esc(o.l) + '</span>') + '<span class="on">' + o.n + '</span></label>';
+  /* Every section has its own Select all and Clear. */
+  const bulk = (key, title, canAll, canNone, noneTip) => '<span class="fgas"><button type="button" class="fga" data-fall="' + key + '"' + (canAll ? '' : ' disabled') + ' aria-label="Select all ' + esc(title) + '">All</button>' +
+    '<button type="button" class="fga" data-fnone="' + key + '"' + (canNone ? '' : ' disabled') + (noneTip ? ' title="' + esc(noneTip) + '"' : '') + ' aria-label="Clear ' + esc(title) + '">Clear</button></span>';
+  const grp = (key, title, body, sel, extra) => {
+    const closed = !!PANE.closed[key];
+    return '<section class="fg" data-key="' + key + '"><div class="ow"><button type="button" class="fgh" data-fg="' + key + '" aria-expanded="' + !closed + '">' + esc(title) + (sel ? ' <span class="badge">' + sel + '</span>' : '') + CHEV + '</button>' + (extra || '') + '</div>' +
+      (closed ? '' : '<div class="fgo" role="group" aria-label="' + esc(title) + '">' + body + '</div>') + '</section>';
+  };
+  const cnt = (key, v) => S.all.filter((e) => match(e, key) && facetHas(key, e, v)).length;
+  /* Long lists show their top 8 (plus anything picked) until "Show more". */
+  const facet = (key, deco) => {
+    const opts = facetValues(S, key).map((v) => Object.assign({ v, l: valLabel(key, v), on: F[key].includes(v), n: cnt(key, v) }, deco ? deco(v) : {}));
+    if (!opts.length) return '';
+    const more = !!PANE.more[key], extra = opts.length - 8, shown = more || extra <= 2 ? opts : opts.filter((o, i) => i < 8 || o.on);
+    return grp(key, FLABEL[key], shown.map((o) => opt(key, o)).join('') + (extra > 2 ? '<button type="button" class="more" data-more="' + key + '">' + (more ? 'Show fewer' : 'Show ' + extra + ' more') + '</button>' : ''), F[key].length,
+      bulk(key, FLABEL[key], opts.some((o) => !o.on), F[key].length > 0));
+  };
+  /* Modifiers, with their aggregation and allocation methods as sub-choices. */
+  const mods = () => {
+    const vals = facetValues(S, 'mods').filter((v) => v.indexOf('|') < 0);
+    const body = vals.map((v) => {
+      const n = cnt('mods', v), kids = new Map(), tot = new Map();
+      if (['BY', 'REMOVE', 'ADD'].includes(v)) S.all.forEach((e) => { const ok = match(e, 'mods'); new Set(e.a.mods.filter((m) => m.kw === v).map(methodKey)).forEach((me) => { if (!me) return; tot.set(me, (tot.get(me) || 0) + 1); kids.set(me, (kids.get(me) || 0) + (ok ? 1 : 0)); }); });
+      F.mods.forEach((x) => { const i = x.indexOf('|'); if (i > 0 && x.slice(0, i) === v && !kids.has(x.slice(i + 1))) { kids.set(x.slice(i + 1), 0); tot.set(x.slice(i + 1), 0); } });
+      const anyKid = [...kids.keys()].some((me) => F.mods.includes(v + '|' + me)), open = anyKid || !!PANE.sub[v];
+      const row = opt('mods', { v, l: modLabel(v), on: F.mods.includes(v) || anyKid, ind: anyKid, n, cls: 'm mod b' });
+      if (!kids.size) return '<div class="ow"><span class="sx" aria-hidden="true"></span>' + row + '</div>';
+      const fams = ['Aggregation', 'Allocation', 'Lookup and mapping'].map((fm) => [fm, [...kids.entries()].filter(([me]) => methFam(me) === fm).sort((a, b) => tot.get(b[0]) - tot.get(a[0]) || (a[0] < b[0] ? -1 : 1))]).filter((x) => x[1].length);
+      return '<div class="ow"><button type="button" class="sx" data-sub="' + v + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Hide' : 'Show') + ' ' + v + ' methods">' + CHEV + '</button>' + row + '</div>' +
+        (open ? '<div class="subs">' + fams.map(([fm, ks]) => '<span class="subh">' + fm + '</span>' + ks.map(([me, kn]) => opt('mods', { v: v + '|' + me, l: me, on: F.mods.includes(v + '|' + me), n: kn, cls: 'm mod' })).join('')).join('') + '</div>' : '');
+    }).join('');
+    const tops = vals.filter((v) => v.indexOf('|') < 0);
+    return grp('mods', 'Modifier', body, F.mods.length, bulk('mods', 'Modifier', tops.some((v) => !F.mods.includes(v)), F.mods.length > 0));
+  };
+  const allM = ST.models.length === MODEL_OPTS.length;
+  const models = grp('model', 'Application', MODEL_OPTS.map(([id, l]) => opt('model', { v: id, l, on: ST.models.includes(id), n: CTX[id] ? CTX[id].entries.length : 0 })).join(''), allM ? 0 : ST.models.length,
+    bulk('model', 'Application', !allM, ST.models.length > 1, 'Keeps the first application: at least one stays selected'));
+  const pb = $('#pbody'), py = pb ? pb.scrollTop : 0, inner = {};
+  $('#facets').querySelectorAll('.fg').forEach((g) => { const o = g.querySelector('.fgo'); if (o && o.scrollTop) inner[g.dataset.key] = o.scrollTop; });
+  $('#facets').innerHTML = models + mods() + facet('fns', () => ({ cls: 'm fn' })) + facet('dims', () => ({ icon: ICON.dimension, cls: 'blk' })) +
+    facet('ops', (v) => ({ dot: FAM[(OPI[v] || [0, 0, 'base'])[2]], sub: OP_HAS[v] })) + facet('kinds', (v) => ({ icon: kindIcon(v), cls: kcls(v) }));
+  $('#facets').querySelectorAll('input[data-ind]').forEach((i) => { i.indeterminate = true; });
+  $('#facets').querySelectorAll('.fg').forEach((g) => { const o = g.querySelector('.fgo'); if (o && inner[g.dataset.key]) o.scrollTop = inner[g.dataset.key]; });
+  if (pb) pb.scrollTop = py;
+}
+/* Tab icons: Pigment's own block icons where the tab is about one block type, simple line icons otherwise. */
+const LINE = (d) => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const TAB_ICON = {
+  overview: LINE('<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>'),
+  allblocks: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6.5" height="6.5" rx="1.5" fill="#9207FF"/><rect x="8.5" y="1" width="6.5" height="6.5" rx="1.5" fill="#0094FF"/><rect x="1" y="8.5" width="6.5" height="6.5" rx="1.5" fill="#15B891"/><rect x="8.5" y="8.5" width="6.5" height="6.5" rx="1.5" fill="#F01C80"/></svg>',
+  mods: LINE('<path d="M2 4h7M12 4h2M2 12h2M7 12h7"/><circle cx="10.5" cy="4" r="1.5"/><circle cx="5.5" cy="12" r="1.5"/>').replace('currentColor', '#0B8A0B'),
+  dims: ICON.dimension,
+  blocks: LINE('<circle cx="3.5" cy="8" r="1.75"/><circle cx="12.5" cy="3.5" r="1.75"/><circle cx="12.5" cy="12.5" r="1.75"/><path d="M5.2 7.2l5.6-2.9M5.2 8.8l5.6 2.9"/>'),
+  perf: LINE('<path d="M2.5 11.5a5.5 5.5 0 1 1 11 0"/><path d="M8 11.5l3-4"/><circle cx="8" cy="11.5" r=".6" fill="currentColor"/>'),
+  lists: ICON.list,
+  formulas: null,
+};
+const tabIcon = (id) => (TAB_ICON[id] ? '<span class="ti">' + TAB_ICON[id] + '</span>' : '<span class="ti fx" aria-hidden="true">ƒx</span>');
+function renderHead(S) {
+  $('#tabs').innerHTML = TABS.map(([id, l]) => '<button type="button" role="tab" data-tab="' + id + '" aria-selected="' + (ST.tab === id) + '">' + tabIcon(id) + esc(l) + '</button>').join('');
+  const n = nActive(), chips = [];
+  if (F.q) chips.push('<button type="button" class="achip" data-unf="q|" aria-label="Remove search ' + esc(F.q) + '">“' + esc(F.q) + '”<i>×</i></button>');
+  FKEYS.forEach((k) => F[k].forEach((v) => chips.push('<button type="button" class="achip" data-unf="' + k + '|' + esc(v) + '" aria-label="Remove ' + esc(FLABEL[k] + ' ' + valLabel(k, v)) + '">' + esc(valLabel(k, v)) + '<i>×</i></button>')));
+  $('#active').innerHTML = n ? '<span>Showing ' + S.ents.length + ' of ' + S.all.length + ' formulas</span>' + chips.join('') + '<button type="button" class="alink" data-act="clearall">Clear all</button>'
+    : '<span>All ' + S.all.length + ' formulas in the ' + esc(modelLabel()) + '. Use the filters on the left to narrow every tab.</span>';
+}
+let lastY = 0;
+function render(keepScroll) {
+  const S = scope(), ae = document.activeElement, aid = ae && ae.id, caret = ae && ae.selectionStart;
+  renderPane(S); renderHead(S);
+  const y = window.scrollY;
+  try { $('#main').innerHTML = VIEWS[ST.tab](S); frameCards($('#main')); }
+  catch (err) { $('#main').innerHTML = '<p class="empty">This view hit an error: ' + esc(err.message) + '</p>'; console.error(err); }
+  if (keepScroll) window.scrollTo(0, y);
+  if (aid === 'abq' && $('#abq')) { const x = $('#abq'); x.focus(); try { x.setSelectionRange(caret, caret); } catch (e) {} }
+  document.documentElement.style.setProperty('--stick', $('.top').offsetHeight + 'px');
+  store.set('models', ST.models); store.set('tab', ST.tab); store.set('filters', F); store.set('pane', PANE); store.set('ab', AB); store.set('dense', ST.dense);
+}
+/* Pigment rule: a section header sits outside and 12px above its bordered surface. */
+function frameCards(root) {
+  root.querySelectorAll('.card').forEach((c) => {
+    const head = []; let n = c.firstElementChild;
+    while (n && (n.tagName === 'H2' || n.classList.contains('sub') || n.classList.contains('lhead'))) { head.push(n); n = n.nextElementSibling; }
+    const surf = document.createElement('div'); surf.className = 'surf' + (n && n.classList.contains('scroll') && !n.nextElementSibling ? ' flush' : '');
+    while (n) { const nx = n.nextElementSibling; surf.appendChild(n); n = nx; }
+    if (head.length) { const h = document.createElement('header'); h.className = 'sh'; head.forEach((x) => h.appendChild(x)); c.prepend(h); }
+    c.appendChild(surf);
+  });
+}
+function go(tab) { ST.tab = tab; ST.fxAll = false; render(); window.scrollTo(0, 0); }
+/* A modifier and its own methods: picking a method narrows the modifier, picking the modifier clears its methods. */
+function toggleMod(v) {
+  const i = v.indexOf('|');
+  if (i > 0) { const p = v.slice(0, i); F.mods = F.mods.filter((x) => x !== p); toggleF('mods', v); }
+  else if (F.mods.includes(v)) F.mods = F.mods.filter((x) => x !== v);
+  else F.mods = F.mods.filter((x) => x.indexOf(v + '|') !== 0).concat(v);
+}
+function toggleF(key, v) { const i = F[key].indexOf(v); if (i >= 0) F[key].splice(i, 1); else F[key].push(v); }
+function clearAll() { FKEYS.forEach((k) => { F[k] = []; }); F.q = ''; $('#q').value = ''; }
+
+/* ------------------------------------------------------------------ events */
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('button,[data-row]'); if (!t) return;
+  const d = t.dataset;
+  if (t.id === 'ptog') { PANE.open = !PANE.open; render(true); }
+  else if (d.fg) { PANE.closed[d.fg] = !PANE.closed[d.fg]; renderPane(scope()); store.set('pane', PANE); }
+  else if (d.sub) { const kids = F.mods.some((x) => x.indexOf(d.sub + '|') === 0); PANE.sub[d.sub] = kids ? false : !PANE.sub[d.sub]; if (kids) F.mods = F.mods.filter((x) => x.indexOf(d.sub + '|') !== 0); render(true); }
+  else if (d.more) { PANE.more[d.more] = !PANE.more[d.more]; renderPane(scope()); store.set('pane', PANE); }
+  else if (d.act === 'allmodels' || d.fall === 'model') { ST.models = MODEL_OPTS.map((o) => o[0]); render(true); }
+  else if (d.fnone === 'model') { ST.models = [ST.models[0] || MODEL_OPTS[0][0]]; ST.block = null; ST.dim = null; AB.model = ''; render(true); }
+  else if (d.fall) { const S = scope(), k = d.fall;
+    F[k] = k === 'mods' ? facetValues(S, 'mods').filter((v) => v.indexOf('|') < 0) : facetValues(S, k).filter((v) => F[k].includes(v) || S.all.some((e) => match(e, k) && facetHas(k, e, v)));
+    render(true); }
+  else if (d.fnone) { F[d.fnone] = []; render(true); }
+  else if (d.fx) { if (ST.open.has(d.fx)) ST.open.delete(d.fx); else ST.open.add(d.fx); render(true); }
+  else if (d.lp) { if (ST.open.has(d.lp)) ST.open.delete(d.lp); else ST.open.add(d.lp); render(true); }
+  else if (d.fsort) { const s = ST.fsort; ST.fsort = { k: d.fsort, d: s.k === d.fsort ? -s.d : (d.fsort === 'name' ? 1 : -1) }; render(true); }
+  else if (d.dense != null) { ST.dense = d.dense === '1'; render(true); }
+  else if (d.act === 'expandall') { const S = scope(); S.ents.slice(0, ST.fxAll ? 999 : (ST.dense ? 200 : 100)).forEach((e) => ST.open.add(e.id)); render(true); }
+  else if (d.act === 'collapseall') { ST.open.clear(); render(true); }
+  else if (d.act === 'morefx') { ST.fxAll = true; render(true); }
+  else if (d.abtype) { AB.type = d.abtype; ST.sort.ab = null; render(true); }
+  else if (d.absort) { const s = ST.sort.ab; ST.sort.ab = !s || s.k !== d.absort ? { k: d.absort, d: 1 } : s.d > 0 ? { k: d.absort, d: -1 } : null; render(true); }
+  else if (d.act === 'abfilt') { AB.filt = !AB.filt; render(true); }
+  else if (d.act === 'abdisp') { AB.disp = !AB.disp; render(true); }
+  else if (d.act === 'abclear') { ['folder', 'dim', 'formula', 'pf', 'used', 'model'].forEach((k) => { AB[k] = ''; }); render(true); }
+  else if (d.unf != null) { const i = d.unf.indexOf('|'), k = d.unf.slice(0, i), v = d.unf.slice(i + 1); if (k === 'q') { F.q = ''; $('#q').value = ''; } else F[k] = F[k].filter((x) => x !== v); render(true); }
+  else if (d.act === 'clearall') { clearAll(); render(true); }
+  else if (d.tab) go(d.tab);
+  else if (d.sort) { const id = t.closest('table').dataset.t, s = ST.sort[id] || {}; ST.sort[id] = { k: d.sort, d: s.k === d.sort ? -s.d : (/^(name|dim|type|model|kind|flag|top|main)$/.test(d.sort) ? 1 : -1) }; render(true); }
+  else if (d.focus) { const [dim, op] = d.focus.split('|'); F.dims = [dim]; F.ops = op ? [op] : []; go('formulas'); }
+  else if (d.dim) { ST.dim = d.dim; go('dims'); }
+  else if (d.block) { ST.block = d.block; go('blocks'); }
+  else if (d.formula) { const e = scope().all.find((x) => x.id === d.formula); if (!e) return; F.q = e.name; $('#q').value = e.name; if (!match(e)) { FKEYS.forEach((k) => { F[k] = []; }); } ST.open.add(e.id); go('formulas'); }
+  else if (d.go) { const i = d.go.indexOf(':'), k = d.go.slice(0, i), v = d.go.slice(i + 1);
+    if (k === 'mod') { toggleMod(v); render(true); }
+    else if (k === 'fns') { toggleF(k, v); render(true); }
+    else if (k === 'focus') { const [dim, op] = v.split('|'); F.dims = [dim]; F.ops = [op]; go('formulas'); } }
+  else if (d.act === 'alldims') { ST.showAllDims = !ST.showAllDims; render(true); }
+  else if (d.row) { const [k, ...rest] = d.row.split(':'); const v = rest.join(':');
+    if (k === 'dim') { ST.dim = v; render(true); }
+    else if (k === 'block') { ST.block = v; render(); window.scrollTo(0, 0); }
+    else if (k === 'formula') { const e = scope().all.find((x) => x.id === v); if (e) { F.q = e.name; $('#q').value = e.name; if (!match(e)) { FKEYS.forEach((kk) => { F[kk] = []; }); } ST.open.add(e.id); go('formulas'); } }
+    else if (k === 'open') { ST.block = v; go('blocks'); } }
+});
+document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('tr[data-row]')) { ev.preventDefault(); ev.target.click(); } });
+document.addEventListener('change', (ev) => {
+  const t = ev.target;
+  if (t.dataset && t.dataset.f) {
+    if (t.dataset.f === 'model') { const has = ST.models.includes(t.value); if (has && ST.models.length === 1) { t.checked = true; return; } /* keep at least one model */
+      ST.models = has ? ST.models.filter((x) => x !== t.value) : MODEL_OPTS.map((o) => o[0]).filter((x) => x === t.value || ST.models.includes(x)); ST.block = null; ST.dim = null; AB.model = ''; }
+    else if (t.dataset.f === 'mods') toggleMod(t.value); else toggleF(t.dataset.f, t.value);
+    render(true); return; }
+  if (t.dataset && t.dataset.ab) { AB[t.dataset.ab] = t.value; render(true); return; }
+  if (t.dataset && t.dataset.abcol) { const k = t.dataset.abcol; AB.hide = t.checked ? AB.hide.filter((x) => x !== k) : AB.hide.concat(k); render(true); return; }
+  if (t.id === 'bpick') { const S = scope(); const c = S.cs.find((c) => c.byName[t.value]); if (c) { ST.block = c.m.id + ':' + c.byName[t.value].id; render(true); } }
+});
+let qt = null;
+const qHas = () => $('#q').closest('.tin').classList.toggle('has', !!$('#q').value);
+$('#q').addEventListener('input', (ev) => { qHas(); clearTimeout(qt); qt = setTimeout(() => { F.q = ev.target.value.trim(); render(true); }, 160); });
+$('#qx').addEventListener('click', (ev) => { ev.stopPropagation(); $('#q').value = ''; F.q = ''; qHas(); render(true); $('#q').focus(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === '/' && !ev.metaKey && !ev.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { ev.preventDefault(); if (!PANE.open) { PANE.open = true; render(true); } $('#q').focus(); } });
+document.addEventListener('input', (ev) => { if (ev.target.id !== 'abq') return; clearTimeout(qt); qt = setTimeout(() => { AB.q = ev.target.value.trim(); render(true); }, 160); });
+/* Resize the pane by dragging its right edge (or arrow keys on the handle); double-click resets. */
+{
+  const grip = $('#grip'), pane = $('#pane'); let drag = false;
+  const setW = (w, save) => { PANE.w = Math.round(Math.min(480, Math.max(200, w))); pane.style.setProperty('--pw', PANE.w + 'px'); grip.setAttribute('aria-valuenow', String(PANE.w)); if (save) store.set('pane', PANE); };
+  grip.addEventListener('pointerdown', (e) => { drag = true; grip.classList.add('drag'); grip.setPointerCapture(e.pointerId); e.preventDefault(); });
+  grip.addEventListener('pointermove', (e) => { if (drag) setW(e.clientX - pane.getBoundingClientRect().left); });
+  const end = () => { if (!drag) return; drag = false; grip.classList.remove('drag'); store.set('pane', PANE); };
+  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  grip.addEventListener('dblclick', () => setW(256, true));
+  grip.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setW(PANE.w + (e.key === 'ArrowRight' ? 16 : -16), true); } });
+}
+if (!MODELS.length) $('#main').innerHTML = '<p class="empty">The sample models did not load. Reload the page.</p>';
+else render();
+}
+</script>
+</body>
+</html>
